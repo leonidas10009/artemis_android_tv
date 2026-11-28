@@ -1,11 +1,16 @@
 # Investigación previa — Artemis TV (Android TV)
 
 > Documento de ingeniería para la edición dedicada de **Artemis** para Android TV.
-> Fecha: **2026-11-28**
+> Fecha de investigación: **2026-11-28**; actualizado: **2026-11-29**.
 > Base analizada: `E:\ProyectoProgramacion\apolo_V2026\artemis_V2026\Artemis\moonlight-android-moonlight-noir`
 > Destino: `E:\ProyectoProgramacion\apolo_V2026\artemis_android_tv`
 > Repositorio: <https://github.com/leonidas10009/artemis_android_tv>
 > Autor: análisis técnico de la base Artemis 2026 / Moonlight v12.2.
+
+> **Nota de estado (2026-11-29):** este documento recoge la **investigación
+> inicial**. La implementación publicada es **1.0.2-TV** (versionCode 3). El
+> estado actual, las releases y la checklist pendiente están en
+> [`MEMORIA_ARTEMIS_TV.md`](MEMORIA_ARTEMIS_TV.md).
 
 ---
 
@@ -309,7 +314,7 @@ con la app móvil. Es esperado en dos paquetes distintos.
 | applicationId | `com.leonidas10009.artemis2026.tv` |
 | Debug | `com.leonidas10009.artemis2026.tv.debug` |
 | Label | **Artemis TV** |
-| Versión inicial | **1.0.0-TV** (`versionCode 1`) |
+| Versión actual | **1.0.2-TV** (`versionCode 3`) |
 | Firma | misma keystore de Artemis 2026 (misma clave, paquete distinto) |
 | Salida | `Release\artemis-tv.apk`, `Release\artemis-tv-debug.apk` |
 
@@ -393,7 +398,7 @@ decidir comportamiento. Esto permite:
 
 | Archivo | Cambio |
 |---|---|
-| `app/build.gradle` | applicationId `.tv`, versión 1.0.0-TV, label Artemis TV, salida `artemis-tv.apk`, un solo flavor `nonRoot_game` |
+| `app/build.gradle` | applicationId `.tv`, versión 1.0.2-TV, label Artemis TV, salida `artemis-tv.apk`, un solo flavor `nonRoot_game` |
 | `keystore.properties` | Ruta a la keystore de Artemis 2026 |
 | `local.properties` | SDK local |
 | `AndroidManifest.xml` | `leanback required=true`, landscape, sin `POST_NOTIFICATIONS`, banner TV |

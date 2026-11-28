@@ -1,163 +1,26 @@
-# Artemis TV
+# README histórico de Artemis TV
 
-[![Release](https://img.shields.io/github/v/release/leonidas10009/artemis_android_tv?label=release)](https://github.com/leonidas10009/artemis_android_tv/releases)
-[![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE.txt)
-[![Platform](https://img.shields.io/badge/platform-Android%20TV-green)](https://github.com/leonidas10009/artemis_android_tv/releases)
+> **Archivo no vigente.** Este documento era el README de la versión inicial
+> **1.0.0-TV** (2026-11-28). Se conserva únicamente como referencia histórica;
+> no debe usarse para instalar ni para conocer el estado actual.
 
-Edición **dedicada a Android TV** de **Artemis 2026**, el cliente de streaming
-para **Apollo/Sunshine** basado en **Moonlight**.
+La documentación vigente está en:
 
-> **Versión:** `1.0.0-TV` (versionCode `1`)
-> **Paquete release:** `com.leonidas10009.artemis2026.tv`
-> **Paquete debug:** `com.leonidas10009.artemis2026.tv.debug`
-> **Base:** Artemis `1.0.3` + Moonlight `v12.2` (`b48494c`)
-> **Repositorio:** <https://github.com/leonidas10009/artemis_android_tv>
-> **Releases:** <https://github.com/leonidas10009/artemis_android_tv/releases>
-> **Investigación técnica:** [`INVESTIGACION_ANDROID_TV.md`](INVESTIGACION_ANDROID_TV.md)
-> **Memoria de la edición TV:** [`MEMORIA_ARTEMIS_TV.md`](MEMORIA_ARTEMIS_TV.md)
+- [`README.md`](README.md) — guía actual, instalación y variantes de APK
+  (**1.0.2-TV**).
+- [`MEMORIA_ARTEMIS_TV.md`](MEMORIA_ARTEMIS_TV.md) — estado, releases,
+  compilación, checklist de pruebas y limitaciones.
+- [`CHANGELOG.md`](CHANGELOG.md) — historial de cambios 1.0.0-TV → 1.0.2-TV.
+- [`INVESTIGACION_ANDROID_TV.md`](INVESTIGACION_ANDROID_TV.md) — investigación
+  inicial y decisiones de diseño.
 
-**Fork no oficial.** No está afiliado a ClassicOldSong, Moonlight Stream,
-LizardByte ni Google. Artemis TV conserva la licencia GPLv3 del proyecto base.
-
----
-
-## Qué es Artemis TV
-
-Artemis TV es la misma base de streaming de Artemis 2026, pero con una capa de
-interacción diseñada para un televisor y un mando a distancia:
-
-- Manifiesto **TV-only**: exige `android.software.leanback`, no exige táctil.
-- Banner de TV propio (`ARTEMIS TV`, 320×180).
-- Navegación completa por **D-pad**, con foco visible en tarjetas, toolbar y
-  botones.
-- **Acciones de PC y app en diálogos nativos** enfocables (no bottom sheets
-  táctiles).
-- **Mantener OK** (o Menú/Y) abre las opciones del elemento enfocado.
-- Fila de acciones siempre visible: **Añadir PC, Ajustes, Perfiles, Ayuda**.
-- Pantalla de perfiles TV-first con botón **Nuevo perfil**.
-- Menú en juego sin opciones táctiles inútiles.
-- Corrección del botón **OK/Select por HDMI-CEC** en la actividad de juego.
-- Resolución por defecto **1080p60** en instalaciones nuevas.
-- Acción **Añadir al inicio de Android TV** para apps compatibles.
-- Overscan seguro de 24 dp y textos/tarjetas a 10 pies.
-
-**Lo que no cambia:** el pipeline de vídeo, audio, red, mandos, portapapeles,
-Virtual Display, SBS 3D y el protocolo Apollo son los mismos que en Artemis
-2026. La edición TV es un proyecto independiente para no arriesgar la app
-móvil.
-
-> Las datos de la app TV (PCs emparejados, perfiles y ajustes) son independientes
-> de la app móvil porque el paquete es distinto. Es el comportamiento esperado.
+Para la base móvil Artemis 2026, consulta `MEMORIA_ARTEMIS.md`,
+`CHANGELOG_ARTEMIS_BASE.md` y el repositorio
+<https://github.com/leonidas10009/Artemis-2026>.
 
 ---
 
-## Requisitos
-
-- Android TV / Google TV / Fire TV con **Android 5.0 (API 21)** o superior.
-- Un PC con **Apollo 2026** (o Sunshine) en la misma red local.
-- Mando de TV, gamepad Bluetooth/USB o teclado.
-- Para instalar por USB/ADB: depuración activada en la TV.
-
-No requiere pantalla táctil. No requiere Google Play.
-
----
-
-## Instalación
-
-### APK firmado
-
-Descarga `artemis-tv.apk` desde
-[Releases](https://github.com/leonidas10009/artemis_android_tv/releases) y
-sideloadéalo con `adb` o con un instalador de APK de la TV:
-
-```powershell
-adb install -r artemis-tv.apk
-```
-
-### Compilar desde fuente
-
-Requisitos: JDK 17+ (se usa el JBR de Android Studio), SDK Android 37,
-NDK 29.0.14206865 y Gradle Wrapper 9.7.1.
-
-```powershell
-cd E:\ProyectoProgramacion\apolo_V2026\artemis_android_tv
-$env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
-
-.\gradlew.bat :app:assembleNonRoot_gameDebug --no-daemon
-.\gradlew.bat :app:assembleNonRoot_gameRelease --no-daemon
-```
-
-Salida:
-
-| Archivo | Origen | Firma |
-|---|---|---|
-| `Release\artemis-tv.apk` | release arm64-v8a | keystore de Artemis 2026 |
-| `Release\artemis-tv-debug.apk` | debug arm64-v8a | clave debug de Android |
-
-Las demás ABI quedan en `app\build\outputs\apk\nonRoot_game\`.
-
-`local.properties` debe apuntar al SDK local. `keystore.properties` no se
-versiona: contiene la ruta y las contraseñas de firma.
-
----
-
-## Estructura
-
-```
-artemis_android_tv/
-├─ app/
-│  ├─ src/main/java/com/limelight/       # cliente Artemis (motor intacto)
-│  ├─ src/main/res/                      # recursos TV-first
-│  ├─ src/main/jni/                      # núcleo nativo vendorizado
-│  └─ src/nonRoot_game/AndroidManifest.xml
-├─ INVESTIGACION_ANDROID_TV.md           # auditoría y decisiones
-├─ MEMORIA_ARTEMIS_TV.md                 # estado, build y mantenimiento
-├─ README_ARTEMIS_BASE.md                # README de la base móvil
-├─ CHANGELOG_ARTEMIS_BASE.md             # changelog de la base móvil
-├─ Release/                              # APKs exportados (no versionados)
-└─ gradle/                               # wrapper
-```
-
----
-
-## Documentación
-
-- [`INVESTIGACION_ANDROID_TV.md`](INVESTIGACION_ANDROID_TV.md): análisis
-  previo, brechas, requisitos de Android TV, decisiones de arquitectura,
-  matriz de cambios, riesgos y plan de pruebas.
-- [`MEMORIA_ARTEMIS_TV.md`](MEMORIA_ARTEMIS_TV.md): estado actual, comandos,
-  artefactos, checklist de regresión y mantenimiento.
-- [`MEMORIA_ARTEMIS.md`](MEMORIA_ARTEMIS.md): memoria técnica de la base
-  Artemis 2026 (motor, mandos, actualización, incidencias).
-
----
-
-## Limitaciones conocidas
-
-- **No se ha probado todavía en una TV física** en este entorno. La compilación
-  release/debug y la validación estática están completas; falta la checklist de
-  dispositivo (ver `MEMORIA_ARTEMIS_TV.md`).
-- Los **canales de Android TV** dependen del lanzador. En lanzadores que no los
-  soportan, la acción "Añadir al inicio de Android TV" muestra un aviso y no
-  rompe nada. Además, las preview programs están deprecadas en algunas
-  versiones de Android TV.
-- El **long-press de OK** puede variar entre mandos. Por eso existen las
-  alternativas **Menú** y **Y** del gamepad.
-- El teclado en pantalla depende del **IME de Leanback** de la TV. Si no
-  aparece, se puede usar un teclado USB/Bluetooth o `adb shell input text`.
-- El PiP está desactivado: la mayoría de Android TV no lo soporta.
-- La app TV y la app móvil tienen paquetes distintos y no comparten datos.
-
----
-
-## Atribución y licencia
-
-- **Moonlight Android:** <https://github.com/moonlight-stream/moonlight-android>
-- **Artemis / Moonlight Noir:** <https://github.com/ClassicOldSong/moonlight-android>
-- **Apollo 2026:** <https://github.com/leonidas10009/Apollo_2026>
-- **Apollo original:** <https://github.com/ClassicOldSong/Apollo>
-- **Artemis 2026 (base móvil):** <https://github.com/leonidas10009/Artemis-2026>
-- **Esta edición TV:** <https://github.com/leonidas10009/artemis_android_tv>
+## Licencia
 
 El proyecto conserva la licencia **GPLv3** del árbol de Moonlight/Artemis.
 Consulta [`LICENSE.txt`](LICENSE.txt).

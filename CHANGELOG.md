@@ -1,5 +1,10 @@
 # Changelog — Artemis TV
 
+> **Última release:** [v1.0.2-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.2-TV)
+> (2026-11-29).
+> **Estado:** publicada; pendiente la validación física en el Xiaomi TV Box S
+> 2.ª gen y el resto de la checklist de `MEMORIA_ARTEMIS_TV.md`.
+
 ## 1.0.2-TV (versionCode 3) — 2026-11-29
 
 ### Corregido
@@ -43,7 +48,8 @@
 ### Notas
 
 - Xiaomi TV Box S 2.ª gen: usar la variante de 32 bits o la universal.
-- Para evitar fallos de decoder en ese box, seleccionar **Prefer H.264**.
+- En 1.0.1 el workaround recomendado era **Prefer H.264**; la causa se corrige
+  en **1.0.2-TV** con el workaround de HEVC Amlogic.
 
 ---
 

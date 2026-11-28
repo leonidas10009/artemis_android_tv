@@ -7,6 +7,8 @@ versionCode     : 3
 Base            : Artemis 1.0.3 + Moonlight v12.2
 Firma release   : keystore de Artemis 2026 (CN=Artemis 2026)
 Firma debug     : Android Debug
+Fecha           : 2026-11-29
+Release         : https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.2-TV
 
 VARIANTES
 ---------
@@ -68,7 +70,8 @@ NOVEDADES PRINCIPALES
 
 LIMITACIONES CONOCIDAS
 ----------------------
-- Validado en emulador Google TV API 36 (tv_1080p); falta TV física.
+- Validado en emulador Google TV API 36 (tv_1080p); falta la prueba de vídeo
+  en el Xiaomi TV Box S 2.ª gen físico y el resto de la checklist de TV.
 - 4K real requiere TV con decoder hardware y red suficiente.
 - Touchpad PS5 pendiente de validación con mando físico.
 - Cerrar siempre la sesión con Back -> Disconnect/Quit Session antes de

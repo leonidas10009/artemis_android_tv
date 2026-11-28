@@ -21,6 +21,20 @@ LizardByte ni Google. Artemis TV conserva la licencia GPLv3 del proyecto base.
 
 ---
 
+## Estado actual
+
+- **1.0.2-TV publicada** (2026-11-29): incluye el workaround de HEVC Amlogic
+  para evitar la pantalla negra o el efecto diapositiva en Xiaomi TV Box S
+  2.ª gen, Xiaomi TV Stick, Onn 4K y Chromecast 4K.
+- **Release:** [v1.0.2-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.2-TV),
+  tag `v1.0.2-TV`, commit `7ad8d5a`.
+- **Pendiente:** confirmación de vídeo en el **Xiaomi TV Box S 2.ª gen físico**
+  y resto de la checklist de TV física (`MEMORIA_ARTEMIS_TV.md`, sección 5.2).
+- **Si el vídeo sigue en negro:** en Ajustes → **Change codec settings**,
+  selecciona **Prefer H.264**.
+
+---
+
 ## Qué es Artemis TV
 
 Artemis TV es la misma base de streaming de Artemis 2026, pero con una capa de
@@ -154,9 +168,9 @@ artemis_android_tv/
 │  └─ src/nonRoot_game/AndroidManifest.xml
 ├─ INVESTIGACION_ANDROID_TV.md           # auditoría y decisiones
 ├─ MEMORIA_ARTEMIS_TV.md                 # estado, build y mantenimiento
-├─ README_ARTEMIS_BASE.md                # README de la base móvil
+├─ README_ARTEMIS_BASE.md                # snapshot histórico 1.0.0-TV (no vigente)
 ├─ CHANGELOG_ARTEMIS_BASE.md             # changelog de la base móvil
-├─ Release/                              # APKs exportados (no versionados)
+├─ Release/                              # APKs exportados (versionados y assets de release)
 └─ gradle/                               # wrapper
 ```
 
@@ -181,8 +195,12 @@ artemis_android_tv/
 ## Limitaciones conocidas
 
 - **Validado en emulador Google TV API 36; falta TV física.** La compilación
-  release/debug y la validación en `tv_1080p` están completas; queda la
-  checklist de dispositivo (ver `MEMORIA_ARTEMIS_TV.md`).
+  release/debug y la validación en `tv_1080p` están completas; queda la prueba
+  de vídeo en el **Xiaomi TV Box S 2.ª gen** y la checklist de dispositivo
+  (ver `MEMORIA_ARTEMIS_TV.md`, sección 5.2).
+- **HEVC en Amlogic.** 1.0.2-TV omite las extensiones low-latency de MediaCodec
+  en `c2.amlogic.hevc.decoder`. Si aun así el box se queda en negro, usa
+  **Prefer H.264**; H.264 no pasa por ese decoder.
 - **Lista de apps dependiente de Apollo.** El endpoint `/applist` del host
   ejecuta `proc::refresh()` de forma síncrona y puede tardar más que un
   timeout normal. Artemis TV espera hasta 20 s y, si no llega, muestra

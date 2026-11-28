@@ -11,10 +11,17 @@
 
 ## 0. Resumen ejecutivo
 
-- **Estado:** edición TV creada, adaptada, compilada y firmada.
+- **Estado (2026-11-29):** edición TV compilada, firmada y publicada. La última
+  release es **v1.0.2-TV**, con el workaround de HEVC para decoders Amlogic.
+  Queda pendiente la comprobación final en el **Xiaomi TV Box S 2.ª gen**
+  físico y el resto de la checklist 5.2.
+- **Release actual:** `v1.0.2-TV` (release ID `461936798`), tag `v1.0.2-TV`,
+  commit `7ad8d5a`.
 - **Release:** `Release\artemis-tv.apk` (arm64-v8a, firmado con la keystore
   de Artemis 2026).
 - **Debug:** `Release\artemis-tv-debug.apk` (arm64-v8a, clave debug).
+- **APK recomendado para el Mi Box:** `artemis-tv-universal.apk`; alternativa
+  de 32 bits: `artemis-tv-armeabi-v7a.apk`.
 - **Paquete:** `com.leonidas10009.artemis2026.tv` (`...tv.debug` en debug).
 - **Manifiesto:** TV-only (`android.software.leanback required=true`),
   landscape, banner propio, sin `POST_NOTIFICATIONS`.
@@ -22,10 +29,23 @@
   perfiles TV-first, menú en juego sin opciones táctiles.
 - **Entrada:** OK/Select por HDMI-CEC remapeado a Enter; PiP desactivado en TV.
 - **Defaults:** 1080p60 en instalaciones nuevas.
+- **Vídeo:** workaround Amlogic HEVC low-latency en 1.0.2-TV. Si el box sigue
+  en negro, **Ajustes → Change codec settings → Prefer H.264**.
 - **Validación:** build release/debug correctos, R8/lintVital correctos,
   firma verificada y prueba funcional en **Google TV API 36 x86_64**
   (`tv_1080p`): emparejamiento, lista de apps, foco D-pad, long-press OK,
-  gamepad A/B y acciones TV. **Pendiente:** TV física y checklist 5.2.
+  gamepad A/B, acciones TV y arranque de 1.0.2-TV. **Pendiente:** prueba de
+  vídeo en el Mi Box físico y checklist 5.2.
+
+### 0.1 Historial de releases
+
+| Release | Fecha | Contenido |
+|---|---|---|
+| `v1.0.0-TV` | 2026-11-28 | Edición TV inicial: UI D-pad, diálogos, perfiles, CEC, 4K, touchpad PS5. |
+| `v1.0.1-TV` | 2026-11-29 | Long-press OK al soltar, botón **Salir**, navegación ARRIBA. |
+| `v1.0.2-TV` | 2026-11-29 | Workaround **Amlogic HEVC low-latency** (pantalla negra/diapositiva). |
+
+**Última release:** <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.2-TV>
 
 ---
 
@@ -285,6 +305,17 @@ MediaCodec activa el modo low-latency (`vendor.low-latency.enable`). El
 encoder del host puede seguir enviando HEVC sin errores, por eso el log de
 Apollo no muestra el fallo.
 
+Evidencia de la sesión del **2026-11-29 00:20** con el Mi Box:
+
+- Apollo: `CLIENT CONNECTED` a las 00:20:38, encoder `hevc_nvenc` 8-bit,
+  captura 1280x720@60, 10 Mbps, `rfi` activo.
+- `CLIENT DISCONNECTED` a las 00:23:13: el host siguió emitiendo **2 min 35 s**
+  mientras el cliente estaba en negro. No fue un corte de red ni del host.
+- El `yuv444` 10-bit que aparece antes en el log era la **prueba de encoders**
+  de Apollo, no la sesión real.
+- El decoder Amlogic se quedaba sin entregar frames; el workaround elimina
+  las opciones low-latency y mantiene la prioridad en tiempo real.
+
 Corrección en `MediaCodecHelper.setDecoderLowLatencyOptions()`:
 
 - Se detecta `video/hevc` + prefijo `omx.amlogic`/`c2.amlogic`.
@@ -440,6 +471,8 @@ además con `-PuniversalApk`. El manifiesto usa el placeholder
 - [ ] Validar la navegación ARRIBA/ABAJO y el foco con un mando de TV físico.
 - [ ] Diálogos `SeekBarPreference` (deadzone/bitrate) con remoto y gamepad.
 - [ ] Vídeo H.264/HEVC, audio estéreo/5.1, mando Bluetooth/USB.
+- [ ] **Mi Box S 2.ª gen:** confirmar que 1.0.2-TV emite vídeo HEVC sin
+  pantalla negra; si falla, probar **Prefer H.264** y registrar el resultado.
 - [ ] Back abre el menú en juego; OK del remoto llega como Enter (CEC).
 - [ ] Cambio de resolución/refresco/HDR.
 - [ ] Canales de Android TV en Google TV/Shield/Fire TV.
@@ -459,8 +492,9 @@ además con `-PuniversalApk`. El manifiesto usa el placeholder
 ## 6. Limitaciones y riesgos
 
 1. **TV física pendiente.** Se validó en el emulador **Google TV API 36**
-   (`tv_1080p`), no en una TV física. La checklist 5.2 sigue siendo
-   obligatoria antes de publicar una release estable.
+   (`tv_1080p`), no en una TV física. Las releases 1.0.x están publicadas como
+   versiones de prueba; no se consideran estables hasta completar la checklist
+   5.2 y confirmar el **Xiaomi TV Box S 2.ª gen** con 1.0.2-TV.
 2. **Lista de apps dependiente del host.** Apollo ejecuta `proc::refresh()` de
    forma síncrona dentro de `/applist`; si tarda más de 20 s, el cliente
    mostrará el aviso de reintento. La solución de fondo es del host: cachear o
@@ -479,6 +513,10 @@ además con `-PuniversalApk`. El manifiesto usa el placeholder
 8. **Paquete distinto.** No actualiza la app móvil ni comparte datos.
 9. **PiP desactivado.** Es intencional en TV.
 10. **Keystore.** No está en el repositorio; `keystore.properties` está ignorado.
+11. **HEVC en Amlogic.** El workaround de 1.0.2-TV omite las extensiones
+    low-latency de MediaCodec en `c2.amlogic.hevc.decoder`; está compilado y
+    probado el arranque en el AVD, pero **falta validarlo en el Mi Box S 2.ª
+    gen físico**. Si el vídeo sigue en negro, usar **Prefer H.264**.
 
 ### 6.1 Integración pendiente en el servidor
 
@@ -501,25 +539,44 @@ obligatorios; el filtrado anti-drift y los perfiles se aplican en el servidor.
 
 - Repositorio: <https://github.com/leonidas10009/artemis_android_tv>
 - Rama principal: `main`.
-- APKs: publicar en **Releases** como `artemis-tv.apk` y
-  `artemis-tv-debug.apk`.
+- APKs: se publican como **assets** de la release y también se conservan en
+  `Release/` dentro del repositorio para mantener la copia exacta de cada
+  build. GitHub avisa del tamaño del universal (>50 MB), pero acepta el push.
 - No subir:
   - `keystore.properties`
   - `local.properties`
   - `keystore/`
   - `build/`, `.gradle/`
-  - APKs (están en `.gitignore`; usar Releases).
 
-### 7.1 Primer push
+### 7.1 Publicación de una nueva release
 
 ```powershell
 cd E:\ProyectoProgramacion\apolo_V2026\artemis_android_tv
-git init -b main
 git add -A
-git commit -m "Artemis TV 1.0.0-TV: Android TV edition"
-git remote add origin https://github.com/leonidas10009/artemis_android_tv.git
-git push -u origin main
+git commit -m "Artemis TV X.Y.Z-TV: resumen del cambio"
+git tag -a vX.Y.Z-TV -m "Artemis TV X.Y.Z-TV"
+git push origin main
+git push origin refs/tags/vX.Y.Z-TV
 ```
+
+Después se crea la release en GitHub con los seis assets:
+
+- `artemis-tv.apk`
+- `artemis-tv-universal.apk`
+- `artemis-tv-armeabi-v7a.apk`
+- `artemis-tv-debug.apk`
+- `LEEME_APK_TV.txt`
+- `SHA256SUMS.txt`
+
+### 7.2 Releases publicadas
+
+| Release | ID | URL |
+|---|---:|---|
+| `v1.0.0-TV` | `461905313` | <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.0-TV> |
+| `v1.0.1-TV` | `461928692` | <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.1-TV> |
+| `v1.0.2-TV` | `461936798` | <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.2-TV> |
+
+`v1.0.2-TV` es la release marcada como **latest**.
 
 ---
 
@@ -563,10 +620,17 @@ git push -u origin main
 
 ---
 
-## 10. Estado final
+## 10. Estado final (2026-11-29)
 
-La edición TV está **lista para validación en dispositivo**. El motor de
-streaming se conserva sin cambios y la experiencia de 10 pies está cubierta:
-foco, acciones, perfiles, ajustes, alta manual, menú en juego y CEC. El
-siguiente paso es instalar `artemis-tv-debug.apk` en una TV/emulador TV y
-recorrer la checklist 5.2 antes de publicar la release como estable.
+La edición TV está **compilada, firmada y publicada** como **1.0.2-TV**. El
+motor de streaming se conserva sin cambios y la experiencia de 10 pies está
+cubierta: foco, acciones, perfiles, ajustes, alta manual, menú en juego, CEC y
+el workaround de HEVC Amlogic.
+
+- **Release latest:** [v1.0.2-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.2-TV)
+  (release ID `461936798`, tag `v1.0.2-TV`, commit `7ad8d5a`).
+- **APK recomendado:** `artemis-tv-universal.apk`.
+- **Pendiente:** prueba de vídeo en el **Xiaomi TV Box S 2.ª gen físico** y la
+  checklist 5.2 completa. Si HEVC sigue en negro, usar **Prefer H.264**.
+- La release se considera **de prueba** hasta completar esa validación; no se
+  etiquetará como estable antes.
