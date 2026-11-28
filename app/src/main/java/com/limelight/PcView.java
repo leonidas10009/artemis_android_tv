@@ -28,6 +28,7 @@ import com.limelight.preferences.StreamSettings;
 import com.limelight.profiles.ProfilesManager;
 import com.limelight.ui.AdapterFragment;
 import com.limelight.ui.AdapterFragmentCallbacks;
+import com.limelight.ui.TvGridView;
 import com.limelight.utils.Dialog;
 import com.limelight.utils.HelpLauncher;
 import com.limelight.utils.ServerHelper;
@@ -93,7 +94,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
     private ShortcutHelper shortcutHelper;
     private ComputerManagerService.ComputerManagerBinder managerBinder;
     private AbsListView pcGridListView;
-    private boolean initialFocusRequested;
+    private boolean initialFocusDone;
     private boolean freezeUpdates, runningPolling, inForeground, completeOnCreateCalled;
     private boolean hideHelpForFireTv;
     private ComputerDetails.AddressTuple pendingPairingAddress;
@@ -1206,14 +1207,17 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
             if (computer != null) {
                 showPcActions(computer);
             }
-        }, this::focusNearestActionButton);
+        });
+        if (listView instanceof TvGridView) {
+            ((TvGridView) listView).setUpFocusTarget(findViewById(R.id.tvAddPcButton));
+        }
         UiHelper.applyStatusBarPadding(listView);
         updateInitialFocus();
         listView.post(this::updateInitialFocus);
     }
 
     private void updateInitialFocus() {
-        if (pcGridListView == null) {
+        if (pcGridListView == null || initialFocusDone) {
             return;
         }
 
@@ -1231,54 +1235,8 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         if (focused == null || focused.getId() == R.id.tvAddPcButton) {
             pcGridListView.setSelection(0);
             pcGridListView.requestFocus();
+            initialFocusDone = true;
         }
-    }
-
-    /**
-     * Moves focus from the first grid row to the nearest action-row button
-     * horizontally above the selected card.
-     */
-    private boolean focusNearestActionButton(AbsListView listView) {
-        int[] location = new int[2];
-        View selected = listView.getSelectedView();
-        int targetX;
-        if (selected != null) {
-            selected.getLocationOnScreen(location);
-            targetX = location[0] + selected.getWidth() / 2;
-        } else {
-            targetX = listView.getWidth() / 2;
-        }
-
-        int[] buttonIds = {
-                R.id.tvAddPcButton,
-                R.id.tvSettingsButton,
-                R.id.tvProfilesButton,
-                R.id.tvHelpButton
-        };
-
-        View best = null;
-        int bestDistance = Integer.MAX_VALUE;
-        for (int id : buttonIds) {
-            View button = findViewById(id);
-            if (button == null) {
-                continue;
-            }
-            button.getLocationOnScreen(location);
-            int centerX = location[0] + button.getWidth() / 2;
-            int distance = Math.abs(centerX - targetX);
-            if (distance < bestDistance) {
-                bestDistance = distance;
-                best = button;
-            }
-        }
-
-        if (best != null) {
-            // Post so the window has left touch mode before requesting focus.
-            final View target = best;
-            target.post(target::requestFocus);
-            return true;
-        }
-        return false;
     }
 
     public static class ComputerObject {

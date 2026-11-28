@@ -313,10 +313,10 @@ $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
 - R8: correcto.
 - Firma release: verificada v1/v2.
 - APKs finales:
-  - `Release\artemis-tv.apk`: **40.538.383 bytes** (38,66 MiB),
-    SHA-256 `F7DC1CD40AD22A8F7F4BF7888F7E1046E4114CBD3D229600112DC6E11DEA9836`.
-  - `Release\artemis-tv-debug.apk`: **47.381.232 bytes** (45,19 MiB),
-    SHA-256 `74BD12AEC7C0005E2CF633E67AD6E7C218A2404E248E6B29EC54350E368F0E63`.
+  - `Release\artemis-tv.apk`: **40.538.568 bytes** (38,66 MiB),
+    SHA-256 `E56709E12938D3587BB2DBCA68ED40BD47FE94D4BA3BEF99EFED97B525FE188E`.
+  - `Release\artemis-tv-debug.apk`: **47.380.811 bytes** (45,19 MiB),
+    SHA-256 `ED827F35BF75ED707ED622E8F009044DF860D5DC39FAF9BE2409D8CDDBCD10A3`.
 
 > Los APKs están en `.gitignore` (`*.apk`). Se publican como assets de GitHub
 > Releases, no dentro del historial Git.
@@ -354,8 +354,8 @@ $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
 - [x] Instalación y arranque de `PcView` en Google TV.
 - [x] Foco inicial en la primera tarjeta y foco visible ámbar.
 - [x] Fila de acciones (Añadir PC, Ajustes, Perfiles, Ayuda) y hint bar.
-- [x] Navegación D-pad por tarjetas y action row (en el AVD, UP desde la
-  primera fila no siempre mueve el foco; RIGHT sí. Pendiente TV física).
+- [x] Navegación D-pad por tarjetas y action row. ARRIBA desde la primera fila
+  enfoca Add PC; ABAJO vuelve a la parrilla (validado en AVD Google TV).
 - [x] OK corto, long-press OK y acciones de PC en diálogo TV.
 - [x] Long-press OK en apps y acciones de app en diálogo TV.
 - [x] Gamepad: A activa, B vuelve; probado en PcView, diálogos y Details.
@@ -366,7 +366,9 @@ $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
 - [x] Acción TV "Add to Android TV home" visible en el diálogo de app.
 - [x] `StreamSettings` abierto desde la action row y foco D-pad en la primera
   preferencia.
-- [x] Alta manual: campo IP enfocado y layout TV con Proceed/Cancel.
+- [x] Diálogo de **Video resolution** abierto con OK y cerrado con gamepad B.
+- [x] Perfiles: pantalla abierta, **New Profile** enfocado y B para volver.
+- [x] Alta manual: campo IP enfocado y B para volver.
 - [x] Descubrimiento mDNS del host.
 - [x] Salida y reentrada sin perder el foco de la parrilla.
 
@@ -375,9 +377,8 @@ $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
 - [ ] Tile/banner en el launcher de un Google TV ya configurado (el AVD estaba
   en el asistente inicial de Google TV; la app se lanzó por ADB).
 - [ ] Perfiles: crear, activar, editar y borrar en TV.
-- [ ] Validar UP desde la primera fila de la parrilla a la action row en una TV
-  física (en el AVD puede requerir RIGHT por el modo táctil del emulador).
-- [ ] Diálogos de preferencias (ListPreference/SeekBar) con remoto y gamepad.
+- [ ] Validar la navegación ARRIBA/ABAJO y el foco con un mando de TV físico.
+- [ ] Diálogos `SeekBarPreference` (deadzone/bitrate) con remoto y gamepad.
 - [ ] Vídeo H.264/HEVC, audio estéreo/5.1, mando Bluetooth/USB.
 - [ ] Back abre el menú en juego; OK del remoto llega como Enter (CEC).
 - [ ] Cambio de resolución/refresco/HDR.
@@ -487,6 +488,7 @@ git push -u origin main
 | `app/src/main/AndroidManifest.xml` | TV-only, actividades, banner |
 | `utils/TvUiHelper.java` | Detección TV, long-press, Menú/Y |
 | `utils/TvActionDialog.java` | Diálogos de acciones TV |
+| `ui/TvGridView.java` | ARRIBA desde la primera fila enfoca Add PC |
 | `PcView.java` | Inicio, foco, action row, acciones de PC |
 | `AppView.java` | Apps, foco, acciones, canal TV |
 | `GameMenu.java` | Menú en juego TV-first |
