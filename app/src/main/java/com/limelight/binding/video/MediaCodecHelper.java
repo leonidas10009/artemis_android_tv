@@ -530,9 +530,29 @@ public class MediaCodecHelper {
                 ) && !isAdreno620;
     }
 
+    private static boolean isAmlogicHevcDecoder(MediaFormat videoFormat, MediaCodecInfo decoderInfo) {
+        String mimeType = videoFormat.getString(MediaFormat.KEY_MIME);
+        return "video/hevc".equalsIgnoreCase(mimeType) &&
+                isDecoderInList(amlogicDecoderPrefixes, decoderInfo.getName());
+    }
+
     public static boolean setDecoderLowLatencyOptions(MediaFormat videoFormat, MediaCodecInfo decoderInfo, boolean ultraLowLatency, int tryNumber) {
         // Options here should be tried in the order of most to least risky. The decoder will use
         // the first MediaFormat that doesn't fail in configure().
+
+        // Amlogic's HEVC decoder can stop producing output frames (black screen) or
+        // drop to a slideshow when MediaCodec low-latency mode is enabled. This is a
+        // known issue on Mi Box S 2nd gen (S905X4), Xiaomi TV Stick, Onn 4K and
+        // Chromecast 4K. Keep realtime priority, but skip every low-latency
+        // extension for HEVC on these decoders.
+        if (isAmlogicHevcDecoder(videoFormat, decoderInfo)) {
+            if (tryNumber == 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                LimeLog.info("Skipping HEVC low-latency options on Amlogic decoder: " + decoderInfo.getName());
+                videoFormat.setInteger(MediaFormat.KEY_PRIORITY, 0);
+                return true;
+            }
+            return false;
+        }
 
         boolean setNewOption = false;
 

@@ -1,5 +1,26 @@
 # Changelog — Artemis TV
 
+## 1.0.2-TV (versionCode 3) — 2026-11-29
+
+### Corregido
+
+- **Pantalla negra al iniciar el stream en decoders Amlogic HEVC.** El decoder
+  `c2.amlogic.hevc.decoder` se quedaba sin emitir frames cuando MediaCodec
+  activaba el modo low-latency. Ahora Artemis TV mantiene la prioridad en
+  tiempo real pero **omite las extensiones low-latency** de HEVC en Amlogic.
+  Afecta a Xiaomi TV Box S 2.ª gen (S905X4), Xiaomi TV Stick, Onn 4K y
+  Chromecast 4K. El arreglo mantiene RFI activo y no toca H.264.
+- El log del cliente muestra `Skipping HEVC low-latency options on Amlogic
+  decoder` cuando se aplica el modo seguro.
+
+### Notas
+
+- Si tu TV/box sigue en negro, selecciona **Prefer H.264** en Change codec
+  settings; H.264 no usa esta ruta.
+- Las variantes de APK no cambian: universal, armeabi-v7a y arm64.
+
+---
+
 ## 1.0.1-TV (versionCode 2) — 2026-11-29
 
 ### Corregido

@@ -7,7 +7,7 @@
 Edición **dedicada a Android TV** de **Artemis 2026**, el cliente de streaming
 para **Apollo/Sunshine** basado en **Moonlight**.
 
-> **Versión:** `1.0.1-TV` (versionCode `2`)
+> **Versión:** `1.0.2-TV` (versionCode `3`)
 > **Paquete release:** `com.leonidas10009.artemis2026.tv`
 > **Paquete debug:** `com.leonidas10009.artemis2026.tv.debug`
 > **Base:** Artemis `1.0.3` + Moonlight `v12.2` (`b48494c`)
@@ -94,6 +94,17 @@ Para conocer la ABI de la TV:
 ```powershell
 adb shell getprop ro.product.cpu.abi
 ```
+
+### Pantalla negra o vídeo congelado en Amlogic
+
+Si el stream se queda en negro en un **Xiaomi TV Box S 2.ª gen**, Xiaomi TV
+Stick, Onn 4K o Chromecast 4K con Google TV, usa **1.0.2-TV o superior**. Esa
+versión desactiva el modo low-latency de MediaCodec para HEVC en decoders
+Amlogic (`c2.amlogic.hevc.decoder`), que es la causa conocida de la pantalla
+negra y del efecto diapositiva.
+
+Si aún falla, en **Ajustes → Change codec settings** selecciona
+**Prefer H.264**. H.264 no usa esa ruta y funciona en todos los boxes Amlogic.
 
 ### Compilar desde fuente
 

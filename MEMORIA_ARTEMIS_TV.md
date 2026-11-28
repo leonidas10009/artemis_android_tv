@@ -1,10 +1,10 @@
 # MEMORIA ARTEMIS TV 2026
 
 > Documento de trabajo de la **edición Android TV** de Artemis 2026.
-> Última actualización: **2026-11-28**.
+> Última actualización: **2026-11-29**.
 > Proyecto: `E:\ProyectoProgramacion\apolo_V2026\artemis_android_tv`
 > Repositorio: <https://github.com/leonidas10009/artemis_android_tv>
-> Versión: **Artemis TV 1.0.1-TV (versionCode 2)**
+> Versión: **Artemis TV 1.0.2-TV (versionCode 3)**
 > Base: **Artemis 1.0.3** + **Moonlight v12.2** (`b48494c`).
 
 ---
@@ -34,8 +34,8 @@
 | Elemento | Valor |
 |---|---|
 | Producto | Artemis TV |
-| Versión | **1.0.1-TV** |
-| versionCode | **2** |
+| Versión | **1.0.2-TV** |
+| versionCode | **3** |
 | Paquete release | `com.leonidas10009.artemis2026.tv` |
 | Paquete debug | `com.leonidas10009.artemis2026.tv.debug` |
 | Label | **Artemis TV** |
@@ -89,7 +89,7 @@ El motor de streaming es el mismo: no se tocaron
 ### 3.1 Proyecto y manifiesto
 
 - Nuevo proyecto Gradle autónomo en `artemis_android_tv`.
-- `applicationId` `.tv`, label **Artemis TV**, versión `1.0.1-TV`.
+- `applicationId` `.tv`, label **Artemis TV**, versión `1.0.2-TV`.
 - Un solo flavor `nonRoot_game`; se eliminó el flavor `root`.
 - Exportación automática a `Release\artemis-tv.apk` y
   `Release\artemis-tv-debug.apk`.
@@ -272,6 +272,37 @@ manteniendo pulsado Options/Start.
 > el touchpad del PS5; la corrección está compilada y documentada, pero debe
 > probarse en una TV/mando real.
 
+### 3.9 Pantalla negra en HEVC con decoders Amlogic
+
+Síntoma: al iniciar el stream, el host sigue emitiendo (`CLIENT CONNECTED`,
+encoder activo, sin desconexión) pero el cliente se queda en negro o muestra
+una diapositiva. Afecta a boxes Amlogic con Google TV, especialmente
+**Xiaomi TV Box S 2.ª gen (S905X4, `jaws`)**, Xiaomi TV Stick, Onn 4K y
+Chromecast 4K.
+
+Causa: el decoder `c2.amlogic.hevc.decoder` deja de producir frames cuando
+MediaCodec activa el modo low-latency (`vendor.low-latency.enable`). El
+encoder del host puede seguir enviando HEVC sin errores, por eso el log de
+Apollo no muestra el fallo.
+
+Corrección en `MediaCodecHelper.setDecoderLowLatencyOptions()`:
+
+- Se detecta `video/hevc` + prefijo `omx.amlogic`/`c2.amlogic`.
+- En el primer intento se mantiene `KEY_PRIORITY=0` (tiempo real) y se
+  devuelve `true` sin añadir ninguna extensión low-latency.
+- En intentos posteriores se devuelve `false`, de modo que el decoder se
+  configura sin opciones de baja latencia.
+- Se conserva RFI y no se modifica H.264.
+
+Log esperado en el cliente:
+
+```text
+Skipping HEVC low-latency options on Amlogic decoder: c2.amlogic.hevc.decoder
+```
+
+Si el box sigue en negro, **Prefer H.264** sigue siendo el modo de
+emergencia: H.264 no pasa por esta ruta y funciona en todos los Amlogic.
+
 ---
 
 ## 4. Compilación
@@ -314,17 +345,17 @@ $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
 - Firma release: verificada v1/v2.
 - APKs finales:
   - `Release\artemis-tv.apk` (arm64-v8a, Leanback obligatorio):
-    **40.538.952 bytes** (38,66 MiB),
-    SHA-256 `17EB17F05CEF311F7FCB1D75FDCAC08B520B8CBDB5748AAE1B05A4D8B3831963`.
+    **40.539.185 bytes** (38,66 MiB),
+    SHA-256 `F2D95FB64461A7329BC3131CC1EFC2284B1D3BE85658450D2866AF2204781C8D`.
   - `Release\artemis-tv-universal.apk` (todas las ABIs, Leanback no
-    obligatorio): **104.351.131 bytes** (99,52 MiB),
-    SHA-256 `7D12E2BDA8F619985B0207DD63B04AFB4CBEEAA24D8535962D1D515D1CCDA067`.
+    obligatorio): **104.351.367 bytes** (99,52 MiB),
+    SHA-256 `5D806B916773EC94560C48C562F92A4739083CE3A0C0DD8F4D43B386684183C4`.
   - `Release\artemis-tv-armeabi-v7a.apk` (32 bits, Leanback no obligatorio):
-    **37.741.139 bytes** (35,99 MiB),
-    SHA-256 `87B4EE23D6C3EB2A238D11F2C0965F4CF0329BDBC5367ED77F84048D040E3CA4`.
+    **37.741.371 bytes** (35,99 MiB),
+    SHA-256 `498D0B12356085FF934960FCEEBF20FCBE79818536E417DEB74E3B0C58C84FC9`.
   - `Release\artemis-tv-debug.apk` (arm64-v8a):
-    **43.607.175 bytes** (41,59 MiB),
-    SHA-256 `36EA91C3847BA482A0E76C613CB11A412934E05D8E4F99BDE83CBBC757A2DB9F`.
+    **43.607.260 bytes** (41,59 MiB),
+    SHA-256 `536C2EE1D9AF6200FC5E05D60679D930FCF705EFAC435FECB67F45DF9F60F648`.
 
 > Los APKs están en `.gitignore` (`*.apk`). Se publican como assets de GitHub
 > Releases, no dentro del historial Git.
@@ -334,7 +365,7 @@ $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
 `aapt dump badging` confirma:
 
 - `package: com.leonidas10009.artemis2026.tv.debug`
-- `versionName='1.0.1-TV'`, `versionCode='2'`
+- `versionName='1.0.2-TV'`, `versionCode='3'`
 - `application-label:'Artemis TV'`
 - `banner='res/drawable-xhdpi-v4/atv_banner.png'`
 - `leanback-launchable-activity: com.limelight.PcView`
@@ -383,6 +414,9 @@ además con `-PuniversalApk`. El manifiesto usa el placeholder
 - [x] Long-press OK abre el menú al **soltar**; no activa la primera opción y
   permite bajar con D-pad.
 - [x] Botón **Salir** cierra la app y vuelve al launcher de Google TV.
+- [x] Workaround **Amlogic HEVC**: se omiten las extensiones low-latency de
+  MediaCodec en `c2.amlogic.hevc.decoder`; compilado en 1.0.2-TV. Pendiente de
+  validar en el Mi Box S 2.ª gen físico.
 - [x] Emparejamiento con Apollo (`GAMING-RTX`, 192.168.18.3).
 - [x] Apertura de `AppView` tras emparejar.
 - [x] Lista de apps cargada correctamente tras subir el timeout de `/applist`
