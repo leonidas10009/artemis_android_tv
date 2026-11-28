@@ -239,6 +239,22 @@ D-pad, pero:
 - **Rendimiento:** los TV boxes son más lentos que un móvil; conviene no
   añadir animaciones costosas ni bibliotecas nuevas.
 
+### 3.10 Hallazgo posterior: `/applist` y timeout de 7 s
+
+Durante la validación en Google TV se reprodujo el bloqueo de "Refreshing
+apps…". El cliente registraba `SocketTimeoutException` en
+`https://host:47984/applist`, mientras el poll HTTP a `47989` funcionaba. El
+host aceptaba TCP/TLS en 47984, pero no devolvía la respuesta HTTP a tiempo:
+Apollo ejecuta `proc::refresh()` de forma síncrona dentro del handler
+`/applist`, y ese refresh puede esperar al driver de display virtual o a la
+terminación de apps. Con `NvHTTP.READ_TIMEOUT = 7000`, el cliente cerraba
+antes de recibir la lista y reintentaba indefinidamente.
+
+Corrección de la edición TV: cliente OkHttp dedicado con **20 s** de read
+timeout solo para `/applist`, aviso a los **30 s** con Reintentar/Atrás y
+cierre del spinner. Con eso la lista cargó en el emulador Google TV. La
+solución de fondo corresponde al host (cachear o desacoplar el refresh).
+
 ---
 
 ## 4. Requisitos de Android TV aplicables

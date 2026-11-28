@@ -58,6 +58,10 @@
     <string name="applist_menu_quit_and_start">Cerrar juego actual e iniciar</string>
     <string name="applist_menu_cancel">Cancelar</string>
     <string name="applist_refresh_title">Lista de aplicaciones</string>
+    <string name="applist_timeout_title">La lista de apps tarda demasiado</string>
+    <string name="applist_timeout_message">El host aceptó la conexión pero no devolvió la lista de apps. Comprueba que Apollo esté en ejecución y que los puertos TCP 47984 y 47989 estén permitidos en el firewall del PC. También puedes reiniciar Apollo e intentarlo de nuevo.</string>
+    <string name="retry">Reintentar</string>
+    <string name="back">Atrás</string>
     <string name="applist_refresh_msg">Actualizando lista de aplicaciones…</string>
     <string name="applist_refresh_error_title">Error</string>
     <string name="applist_refresh_error_msg">Error al cargar lista de aplicaciones</string>

@@ -19,6 +19,11 @@ Primera edición dedicada a Android TV.
 - Corrección de OK/Select por HDMI-CEC.
 - Overscan de 24 dp.
 - Resolución por defecto 1080p60.
+- **Lista de apps tolerante a latencia:** read timeout de `/applist` a 20 s,
+  aviso a los 30 s con **Reintentar / Atrás**.
+- **Gamepad en UI:** A activa, B vuelve; long-press OK sin clic fantasma.
+- **Diálogos de preferencias:** A/B instalados también en ventanas de
+  `ListPreference`/`SeekBarPreference`.
 
 ### Cambiado
 

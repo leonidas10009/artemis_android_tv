@@ -57,6 +57,7 @@ import android.text.InputType;
 import android.util.TypedValue;
 import android.view.ContextMenu;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -185,6 +186,14 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         if (addPcButton != null) {
             addPcButton.setOnClickListener(v -> openAddComputer());
         }
+
+        // The action row scrolls horizontally on narrow TVs, but the scroll
+        // container itself must never become a D-pad focus stop.
+        View actionScroll = findViewById(R.id.tvActionScroll);
+        if (actionScroll != null) {
+            actionScroll.setFocusable(false);
+            actionScroll.setFocusableInTouchMode(false);
+        }
         View settingsButton = findViewById(R.id.tvSettingsButton);
         if (settingsButton != null) {
             settingsButton.setOnClickListener(v -> openSettings());
@@ -303,6 +312,15 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         }
 
         return super.onOptionsItemSelected(item);
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (TvUiHelper.handleUiBackKey(this, event)) {
+            return true;
+        }
+        // Gamepad A -> click, for every focusable view in this screen.
+        return super.dispatchKeyEvent(TvUiHelper.remapUiKey(event));
     }
 
     @Override
@@ -714,6 +732,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         dialogBuilder.setNegativeButton(getString(R.string.cancel), (dialog, which) -> dialog.dismiss());
         AlertDialog dialog = dialogBuilder.create();
         dialog.show();
+        TvUiHelper.installDialogKeyHandling(dialog);
 
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String pin = otpInput.getText().toString();
@@ -1190,6 +1209,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         });
         UiHelper.applyStatusBarPadding(listView);
         updateInitialFocus();
+        listView.post(this::updateInitialFocus);
     }
 
     private void updateInitialFocus() {
@@ -1209,9 +1229,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         }
 
         if (focused == null || focused.getId() == R.id.tvAddPcButton) {
-            if (pcGridListView.getSelectedItemPosition() == AdapterView.INVALID_POSITION) {
-                pcGridListView.setSelection(0);
-            }
+            pcGridListView.setSelection(0);
             pcGridListView.requestFocus();
         }
     }

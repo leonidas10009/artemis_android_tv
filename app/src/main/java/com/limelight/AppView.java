@@ -28,6 +28,7 @@ import com.limelight.utils.TvUiHelper;
 import com.limelight.utils.UiHelper;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.Service;
 import android.content.ComponentName;
 import android.content.Intent;
@@ -44,6 +45,7 @@ import android.os.IBinder;
 import android.os.Looper;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -51,6 +53,7 @@ import android.view.ViewGroup;
 import android.widget.AbsListView;
 import android.widget.AdapterView;
 import android.widget.AdapterView.OnItemClickListener;
+import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -78,6 +81,9 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
     private boolean suspendGridUpdates;
     private boolean inForeground;
     private boolean showHiddenApps;
+    private boolean appListLoaded;
+    private AlertDialog appListTimeoutDialog;
+    private final Handler appListTimeoutHandler = new Handler(Looper.getMainLooper());
     private HashSet<Integer> hiddenAppIds = new HashSet<>();
 
     private PreferenceConfiguration prefConfig;
@@ -92,6 +98,8 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
     private final static int ADD_TO_TV_HOME_ID = 9;
     private final static int START_WITH_VDISPLAY = 20;
     private final static int START_WITH_QUIT_VDISPLAY = 21;
+
+    private static final long APP_LIST_TIMEOUT_MS = 30000;
 
     public final static String HIDDEN_APPS_PREF_FILENAME = "HiddenApps";
 
@@ -281,6 +289,7 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
                 try {
                     updateUiWithAppList(NvHTTP.getAppListByReader(new StringReader(details.rawAppList)));
                     updateUiWithServerinfo(details);
+                    onAppListLoaded();
 
                     if (blockingLoadSpinner != null) {
                         blockingLoadSpinner.dismiss();
@@ -361,6 +370,15 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
         // Bind to the computer manager service
         bindService(new Intent(this, ComputerManagerService.class), serviceConnection,
                 Service.BIND_AUTO_CREATE);
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (TvUiHelper.handleUiBackKey(this, event)) {
+            return true;
+        }
+        // Gamepad A -> click, for every focusable view in this screen.
+        return super.dispatchKeyEvent(TvUiHelper.remapUiKey(event));
     }
 
     private void updateEmptyState() {
@@ -446,6 +464,7 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
             lastRawApplist = CacheHelper.readInputStreamToString(CacheHelper.openCacheFileForInput(getCacheDir(), "applist", uuidString));
             List<NvApp> applist = NvHTTP.getAppListByReader(new StringReader(lastRawApplist));
             updateUiWithAppList(applist);
+            onAppListLoaded();
             LimeLog.info("Loaded applist from cache");
         } catch (IOException | XmlPullParserException e) {
             if (lastRawApplist != null) {
@@ -459,14 +478,111 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
     }
 
     private void loadAppsBlocking() {
+        appListLoaded = false;
+        if (appGridAdapter != null) {
+            appGridAdapter.setLoading(true);
+        }
         blockingLoadSpinner = SpinnerDialog.displayDialog(this, getResources().getString(R.string.applist_refresh_title),
                 getResources().getString(R.string.applist_refresh_msg), true);
+        scheduleAppListTimeout();
+    }
+
+    private void scheduleAppListTimeout() {
+        appListTimeoutHandler.removeCallbacks(appListTimeoutRunnable);
+        if (!appListLoaded) {
+            appListTimeoutHandler.postDelayed(appListTimeoutRunnable, APP_LIST_TIMEOUT_MS);
+        }
+    }
+
+    private final Runnable appListTimeoutRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (isFinishing() || appListLoaded || blockingLoadSpinner == null) {
+                return;
+            }
+
+            blockingLoadSpinner.dismiss();
+            blockingLoadSpinner = null;
+
+            // Stop the skeleton loop so the TV shows a stable state behind the
+            // explanatory dialog instead of animating forever.
+            if (appGridAdapter != null) {
+                appGridAdapter.setLoading(false);
+            }
+
+            showAppListTimeoutDialog();
+        }
+    };
+
+    private void showAppListTimeoutDialog() {
+        if (appListTimeoutDialog != null && appListTimeoutDialog.isShowing()) {
+            return;
+        }
+
+        final boolean[] handled = { false };
+        appListTimeoutDialog = new AlertDialog.Builder(this)
+                .setTitle(R.string.applist_timeout_title)
+                .setMessage(R.string.applist_timeout_message)
+                .setPositiveButton(R.string.retry, (dialog, which) -> {
+                    handled[0] = true;
+                    dialog.dismiss();
+                    retryAppList();
+                })
+                .setNegativeButton(R.string.back, (dialog, which) -> {
+                    handled[0] = true;
+                    dialog.dismiss();
+                    finish();
+                })
+                .create();
+
+        appListTimeoutDialog.setOnDismissListener(dialog -> {
+            appListTimeoutDialog = null;
+            // Back from a gamepad (or the system) just dismisses the dialog:
+            // leave the screen instead of showing an empty skeleton grid.
+            if (!handled[0] && !appListLoaded && !isFinishing()) {
+                finish();
+            }
+        });
+
+        appListTimeoutDialog.show();
+        TvUiHelper.installDialogKeyHandling(appListTimeoutDialog);
+
+        Button retryButton = appListTimeoutDialog.getButton(AlertDialog.BUTTON_POSITIVE);
+        if (retryButton != null) {
+            retryButton.setFocusable(true);
+            retryButton.setFocusableInTouchMode(true);
+            retryButton.requestFocus();
+        }
+    }
+
+    private void retryAppList() {
+        if (appGridAdapter != null) {
+            appGridAdapter.setLoading(true);
+        }
+        loadAppsBlocking();
+        if (poller != null) {
+            poller.pollNow();
+        }
+    }
+
+    private void onAppListLoaded() {
+        appListLoaded = true;
+        appListTimeoutHandler.removeCallbacks(appListTimeoutRunnable);
+        if (appListTimeoutDialog != null && appListTimeoutDialog.isShowing()) {
+            appListTimeoutDialog.dismiss();
+            appListTimeoutDialog = null;
+        }
     }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
 
+        appListTimeoutHandler.removeCallbacks(appListTimeoutRunnable);
+        if (appListTimeoutDialog != null) {
+            appListTimeoutDialog.dismiss();
+            appListTimeoutDialog = null;
+        }
         SpinnerDialog.closeDialogs(this);
         Dialog.closeDialogs();
 
@@ -484,6 +600,9 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
 
         inForeground = true;
         startComputerUpdates();
+        if (blockingLoadSpinner != null && !appListLoaded) {
+            scheduleAppListTimeout();
+        }
 
         // Show the active profile in the toolbar subtitle (the TV build has no FAB).
         String activeProfileName = ProfilesManager.getInstance().getActiveName();
@@ -502,6 +621,7 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
 
         inForeground = false;
         stopComputerUpdates();
+        appListTimeoutHandler.removeCallbacks(appListTimeoutRunnable);
     }
 
     @Override
@@ -853,6 +973,9 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
             }
         });
         UiHelper.applyStatusBarPadding(listView);
+        if (listView.getSelectedItemPosition() == AdapterView.INVALID_POSITION) {
+            listView.setSelection(0);
+        }
         listView.requestFocus();
     }
 

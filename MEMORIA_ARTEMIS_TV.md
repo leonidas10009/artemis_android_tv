@@ -23,7 +23,9 @@
 - **Entrada:** OK/Select por HDMI-CEC remapeado a Enter; PiP desactivado en TV.
 - **Defaults:** 1080p60 en instalaciones nuevas.
 - **Validación:** build release/debug correctos, R8/lintVital correctos,
-  firma verificada. **Pendiente:** prueba en TV física/emulador TV.
+  firma verificada y prueba funcional en **Google TV API 36 x86_64**
+  (`tv_1080p`): emparejamiento, lista de apps, foco D-pad, long-press OK,
+  gamepad A/B y acciones TV. **Pendiente:** TV física y checklist 5.2.
 
 ---
 
@@ -156,6 +158,47 @@ El motor de streaming es el mismo: no se tocaron
   de inicio de Android TV.
 - La acción muestra toast de éxito o aviso si el lanzador no lo soporta.
 
+### 3.5 Lista de apps: causa del bloqueo y corrección
+
+El síntoma "Refreshing apps…" indefinido no era un fallo de navegación TV:
+era un **timeout de red del cliente**.
+
+Evidencia recogida en el emulador Google TV:
+
+```
+https://192.168.18.3:47984/applist?... -> timeout
+java.net.SocketTimeoutException: timeout
+    at com.limelight.nvstream.http.NvHTTP.getAppListRaw(NvHTTP.java:785)
+```
+
+Comprobaciones en el host:
+
+- `47984` está en `LISTENING` y acepta TCP/TLS.
+- `47989` (poll HTTP) responde correctamente.
+- `curl` contra `https://192.168.18.3:47984/` establece TLS, envía la
+  petición y recibe `Connection was aborted` sin respuesta HTTP.
+- El handler `/applist` de Apollo ejecuta `proc::refresh(...)` de forma
+  **síncrona** antes de escribir la respuesta. Ese refresh puede esperar al
+  driver de display virtual e intentar terminar apps; en este host supera
+  los **7 s** de `NvHTTP.READ_TIMEOUT`.
+
+Corrección aplicada en Artemis TV:
+
+| Cambio | Detalle |
+|---|---|
+| `NvHTTP.APP_LIST_READ_TIMEOUT` | **20 s** solo para `/applist` |
+| `httpClientAppList` | Cliente OkHttp dedicado |
+| `AppView` | Aviso a los **30 s** con **Reintentar / Atrás** |
+| `AppView` | El spinner se cierra y no deja la UI en bucle |
+
+Resultado en Google TV API 36: la lista de apps **carga correctamente** con
+el timeout de 20 s. Si el host tarda más, el usuario ve el aviso y puede
+reintentar o volver, en lugar de quedarse bloqueado.
+
+> Causa raíz del lado host: Apollo debería sacar `proc::refresh()` del hilo
+> de respuesta de `/applist` o cachear la lista. Mientras tanto, el cliente
+> tolera la latencia y ofrece recuperación.
+
 ---
 
 ## 4. Compilación
@@ -196,9 +239,11 @@ $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
 - `lintVital`: correcto.
 - R8: correcto.
 - Firma release: verificada v1/v2.
-- APKs:
-  - `Release\artemis-tv.apk` (~38,7 MB).
-  - `Release\artemis-tv-debug.apk` (~41,5 MB).
+- APKs finales:
+  - `Release\artemis-tv.apk`: **40.537.967 bytes** (38,66 MiB),
+    SHA-256 `9A1504B4105E7ACA72F8AE649DA533FCFCF29550BD7C70C5B1D896F460C9587B`.
+  - `Release\artemis-tv-debug.apk`: **47.380.170 bytes** (45,19 MiB),
+    SHA-256 `5EB274C910688FCD3375BFD5670234B4404BAE8AE17F30ECADAE17E75E463F83`.
 
 > Los APKs están en `.gitignore` (`*.apk`). Se publican como assets de GitHub
 > Releases, no dentro del historial Git.
@@ -230,23 +275,36 @@ $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
 - [x] Exportación automática de APKs.
 - [x] Validación de recursos, IDs y cadenas usadas.
 - [x] Documentación de investigación y memoria TV.
+- [x] AVD **Google TV API 36 x86_64** (`Artemis_TV_API_36_GoogleTV`,
+  dispositivo `tv_1080p`), con `android.software.leanback`,
+  `android.hardware.type.television` y launcher Google TV.
+- [x] Instalación y arranque de `PcView` en Google TV.
+- [x] Foco inicial en la primera tarjeta y foco visible ámbar.
+- [x] Fila de acciones (Añadir PC, Ajustes, Perfiles, Ayuda) y hint bar.
+- [x] Navegación D-pad por tarjetas y action row.
+- [x] OK corto, long-press OK y acciones de PC en diálogo TV.
+- [x] Long-press OK en apps y acciones de app en diálogo TV.
+- [x] Gamepad: A activa, B vuelve; probado en PcView, diálogos y Details.
+- [x] Emparejamiento con Apollo (`GAMING-RTX`, 192.168.18.3).
+- [x] Apertura de `AppView` tras emparejar.
+- [x] Lista de apps cargada correctamente tras subir el timeout de `/applist`
+  a 20 s y añadir el aviso de 30 s con Reintentar/Atrás.
+- [x] Acción TV "Add to Android TV home" visible en el diálogo de app.
+- [x] `StreamSettings` abierto desde la action row y foco D-pad en la primera
+  preferencia.
+- [x] Alta manual: campo IP enfocado y layout TV con Proceed/Cancel.
+- [x] Descubrimiento mDNS del host.
+- [x] Salida y reentrada sin perder el foco de la parrilla.
 
-### 5.2 Pendiente en TV física/emulador TV
+### 5.2 Pendiente en TV física/launcher configurado
 
-- [ ] Instalación y arranque desde el launcher.
-- [ ] Foco inicial y recorrido completo con D-pad.
-- [ ] OK corto vs. long-press OK vs. Menú/Y.
-- [ ] Acciones de PC: despertar, emparejar, apps, energía, detalles, eliminar.
-- [ ] Acciones de app: iniciar, cerrar, ocultar, detalles, añadir al inicio.
-- [ ] Perfiles: crear, activar, editar, borrar.
-- [ ] Ajustes: navegación y diálogos con D-pad.
-- [ ] Alta manual: foco del campo e IME de Leanback.
-- [ ] Emparejamiento y conexión con Apollo.
+- [ ] Tile/banner en el launcher de un Google TV ya configurado (el AVD estaba
+  en el asistente inicial de Google TV; la app se lanzó por ADB).
+- [ ] Perfiles: crear, activar, editar y borrar en TV.
+- [ ] Diálogos de preferencias (ListPreference/SeekBar) con remoto y gamepad.
 - [ ] Vídeo H.264/HEVC, audio estéreo/5.1, mando Bluetooth/USB.
-- [ ] Back abre el menú en juego; OK del remoto llega como Enter.
+- [ ] Back abre el menú en juego; OK del remoto llega como Enter (CEC).
 - [ ] Cambio de resolución/refresco/HDR.
-- [ ] Descubrimiento mDNS y alta manual por IP.
-- [ ] Salida/reentrada sin perder foco.
 - [ ] Canales de Android TV en Google TV/Shield/Fire TV.
 
 ### 5.3 Dispositivos recomendados
@@ -263,17 +321,21 @@ $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
 
 ## 6. Limitaciones y riesgos
 
-1. **Sin prueba física todavía.** El entorno no tenía TV ni emulador TV
-   instalado. La compilación y la validación estática están completas; la
-   checklist 5.2 es obligatoria antes de publicar una release estable.
-2. **Long-press variable.** Algunos remotos no repiten `DPAD_CENTER` como se
+1. **TV física pendiente.** Se validó en el emulador **Google TV API 36**
+   (`tv_1080p`), no en una TV física. La checklist 5.2 sigue siendo
+   obligatoria antes de publicar una release estable.
+2. **Lista de apps dependiente del host.** Apollo ejecuta `proc::refresh()` de
+   forma síncrona dentro de `/applist`; si tarda más de 20 s, el cliente
+   mostrará el aviso de reintento. La solución de fondo es del host: cachear o
+   mover ese refresh fuera del hilo de respuesta.
+3. **Long-press variable.** Algunos remotos no repiten `DPAD_CENTER` como se
    espera. Menú/Y siguen funcionando; la fila de acciones cubre lo esencial.
-3. **IME de Leanback.** Si no aparece, usar teclado USB/Bluetooth o ADB.
-4. **Canales TV.** Dependen del lanzador y de la versión de Android TV; las
+4. **IME de Leanback.** Si no aparece, usar teclado USB/Bluetooth o ADB.
+5. **Canales TV.** Dependen del lanzador y de la versión de Android TV; las
    preview programs están deprecadas en algunas versiones.
-5. **Paquete distinto.** No actualiza la app móvil ni comparte datos.
-6. **PiP desactivado.** Es intencional en TV.
-7. **Keystore.** No está en el repositorio; `keystore.properties` está ignorado.
+6. **Paquete distinto.** No actualiza la app móvil ni comparte datos.
+7. **PiP desactivado.** Es intencional en TV.
+8. **Keystore.** No está en el repositorio; `keystore.properties` está ignorado.
 
 ---
 

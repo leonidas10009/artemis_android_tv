@@ -165,6 +165,10 @@
     <string name="applist_menu_hide_app">Hide App</string>
     <string name="applist_menu_show_app">Show App</string>
     <string name="applist_refresh_title">App List</string>
+    <string name="applist_timeout_title">The app list is taking too long</string>
+    <string name="applist_timeout_message">The host accepted the connection but did not return the app list. Check that Apollo is running and that TCP ports 47984 and 47989 are allowed in the host firewall. You can also restart Apollo and try again.</string>
+    <string name="retry">Retry</string>
+    <string name="back">Back</string>
     <string name="applist_refresh_msg">Refreshing apps…</string>
     <string name="applist_refresh_error_title">Error</string>
     <string name="applist_refresh_error_msg">Failed to get app list</string>

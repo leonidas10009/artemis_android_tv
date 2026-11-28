@@ -20,6 +20,7 @@ import com.limelight.nvstream.jni.MoonBridge;
 import com.limelight.utils.Dialog;
 import com.limelight.utils.ServerHelper;
 import com.limelight.utils.SpinnerDialog;
+import com.limelight.utils.TvUiHelper;
 import com.limelight.utils.UiHelper;
 
 import android.app.AlertDialog;
@@ -277,6 +278,14 @@ public class AddComputerManually extends AppCompatActivity {
     }
 
     @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (TvUiHelper.handleUiBackKey(this, event)) {
+            return true;
+        }
+        return super.dispatchKeyEvent(TvUiHelper.remapUiKey(event));
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
@@ -355,6 +364,13 @@ public class AddComputerManually extends AppCompatActivity {
             }
         });
 
+        findViewById(R.id.cancelButton).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                finish();
+            }
+        });
+
         // Bind to the ComputerManager service
         bindService(new Intent(AddComputerManually.this,
                     ComputerManagerService.class), serviceConnection, Service.BIND_AUTO_CREATE);
@@ -389,6 +405,7 @@ public class AddComputerManually extends AppCompatActivity {
 
             AlertDialog dialog = builder.create();
             dialog.show();
+            TvUiHelper.installDialogKeyHandling(dialog);
         }
     }
 

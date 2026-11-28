@@ -2077,7 +2077,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             return event;
         }
 
-        boolean fromHdmiCec = event.getSource() == InputDevice.SOURCE_HDMI;
+        boolean fromHdmiCec = (event.getSource() & InputDevice.SOURCE_HDMI) == InputDevice.SOURCE_HDMI;
         boolean fromTvRemote = TvUiHelper.isTv(this) &&
                 !ControllerHandler.isGameControllerDevice(event.getDevice());
         if (!fromHdmiCec && !fromTvRemote) {
@@ -4035,9 +4035,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     public boolean onKey(View view, int keyCode, KeyEvent keyEvent) {
         switch (keyEvent.getAction()) {
             case KeyEvent.ACTION_DOWN:
-                return handleKeyDown(keyEvent);
+                return handleKeyDown(remapTvRemoteSelect(keyEvent));
             case KeyEvent.ACTION_UP:
-                return handleKeyUp(keyEvent);
+                return handleKeyUp(remapTvRemoteSelect(keyEvent));
             case KeyEvent.ACTION_MULTIPLE:
                 return handleKeyMultiple(keyEvent);
             default:
@@ -4191,10 +4191,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         }
         final MouseModeOption[] optionArray = options.toArray(new MouseModeOption[0]);
 
-        new AlertDialog.Builder(context)
+        AlertDialog dialog = new AlertDialog.Builder(context)
                 .setTitle(getString(R.string.game_menu_select_mouse_mode))
-                .setItems(labels, (dialog, which) -> {
-                    dialog.dismiss();
+                .setItems(labels, (dlg, which) -> {
+                    dlg.dismiss();
                     MouseModeOption selected = optionArray[which];
                     if (selected.index == -1) {
                         toggleMouseLocalCursor();
@@ -4208,8 +4208,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                         }
                     }
                 })
-                .create()
-                .show();
+                .create();
+        dialog.show();
+        TvUiHelper.installDialogKeyHandling(dialog);
     }
 
     //本地鼠标光标切换
@@ -4315,6 +4316,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
         AlertDialog dialog = builder.create();
         dialog.show();
+        TvUiHelper.installDialogKeyHandling(dialog);
     }
 
     @Override

@@ -12,6 +12,9 @@ import android.window.OnBackInvokedDispatcher;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.limelight.utils.SpinnerDialog;
+import com.limelight.utils.TvUiHelper;
+
+import android.view.KeyEvent;
 
 public class HelpActivity extends AppCompatActivity {
 
@@ -20,6 +23,14 @@ public class HelpActivity extends AppCompatActivity {
 
     private boolean backCallbackRegistered;
     private OnBackInvokedCallback onBackInvokedCallback;
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (TvUiHelper.handleUiBackKey(this, event)) {
+            return true;
+        }
+        return super.dispatchKeyEvent(TvUiHelper.remapUiKey(event));
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

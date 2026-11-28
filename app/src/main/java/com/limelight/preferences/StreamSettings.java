@@ -20,6 +20,7 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.FileProvider;
 import androidx.fragment.app.DialogFragment;
+import androidx.fragment.app.Fragment;
 import androidx.preference.CheckBoxPreference;
 import androidx.preference.EditTextPreference;
 import androidx.preference.ListPreference;
@@ -37,6 +38,7 @@ import android.util.Log;
 import android.util.Range;
 import android.view.Display;
 import android.view.DisplayCutout;
+import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -56,6 +58,7 @@ import com.limelight.binding.video.MediaCodecHelper;
 import com.limelight.utils.Dialog;
 import com.limelight.utils.FileUriUtils;
 import com.limelight.utils.PerformanceDataTracker;
+import com.limelight.utils.TvUiHelper;
 import com.limelight.utils.UiHelper;
 import org.json.JSONObject;
 import java.io.File;
@@ -87,6 +90,14 @@ public class StreamSettings extends AppCompatActivity {
         getSupportFragmentManager().beginTransaction().replace(
                 R.id.stream_settings, prefsFragment
         ).commitAllowingStateLoss();
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (TvUiHelper.handleUiBackKey(this, event)) {
+            return true;
+        }
+        return super.dispatchKeyEvent(TvUiHelper.remapUiKey(event));
     }
 
     @Override
@@ -171,6 +182,26 @@ public class StreamSettings extends AppCompatActivity {
 
         public SettingsFragment(PreferenceConfiguration prefCfg) {
             prevPrefConfig = prefCfg;
+        }
+
+        private void installTvDialogKeyHandling() {
+            // Preference dialogs (ListPreference/EditTextPreference) live in
+            // their own window, so the Activity's key remapping does not reach
+            // them. Install the TV A/B handling once the dialog exists.
+            View root = getView();
+            if (root == null) {
+                return;
+            }
+            root.post(() -> {
+                Fragment fragment = getParentFragmentManager()
+                        .findFragmentByTag("androidx.preference.PreferenceFragment.DIALOG");
+                if (fragment instanceof DialogFragment) {
+                    android.app.Dialog dialog = ((DialogFragment) fragment).getDialog();
+                    if (dialog != null) {
+                        TvUiHelper.installDialogKeyHandling(dialog);
+                    }
+                }
+            });
         }
 
         protected SharedPreferences getPrefs() {
@@ -1057,6 +1088,7 @@ public class StreamSettings extends AppCompatActivity {
                 dialogFragment.setTargetFragment(this, 0);
                 dialogFragment.show(getFragmentManager(), null);
             } else super.onDisplayPreferenceDialog(preference);
+            installTvDialogKeyHandling();
         }
 
         private File getJsonContent(Context context,File file){

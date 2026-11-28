@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.limelight.EditProfileActivity;
 import com.limelight.R;
+import com.limelight.utils.TvUiHelper;
 
 import java.util.List;
 import java.util.UUID;
@@ -69,16 +70,18 @@ public class ProfilesAdapter extends RecyclerView.Adapter<ProfilesAdapter.Profil
         });
 
         holder.deleteProfile.setOnClickListener(v -> {
-            new AlertDialog.Builder(context)
+        AlertDialog dialog = new AlertDialog.Builder(context)
                 .setTitle(R.string.profile_manager_delete_profile)
                 .setMessage(context.getString(R.string.profile_manager_confirm_profile_deleteion, profile.getName()))
-                .setPositiveButton(R.string.profile_manager_delete, (dialog, which) -> {
+                .setPositiveButton(R.string.profile_manager_delete, (dlg, which) -> {
                     profilesManager.delete(profile.getUuid());
                     profilesManager.save(context);
                     Toast.makeText(context, context.getString(R.string.profile_manager_profile_deleted, profile.getName()), Toast.LENGTH_SHORT).show();
                 })
                 .setNegativeButton(context.getString(R.string.cancel), null)
-                .show();
+                .create();
+        dialog.show();
+        TvUiHelper.installDialogKeyHandling(dialog);
         });
 
         // Also make the whole row clickable to edit

@@ -21,11 +21,13 @@
             app:titleTextAppearance="@style/TextAppearance.Artemis.Title" />
 
         <HorizontalScrollView
+            android:id="@+id/tvActionScroll"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:clipToPadding="false"
             android:fillViewport="true"
             android:focusable="false"
+            android:focusableInTouchMode="false"
             android:paddingStart="@dimen/artemis_spacing_xl"
             android:paddingTop="@dimen/artemis_spacing_sm"
             android:paddingEnd="@dimen/artemis_spacing_xl"
@@ -88,8 +90,12 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@color/artemis_surface"
+            android:ellipsize="end"
+            android:fitsSystemWindows="true"
             android:gravity="center"
+            android:maxLines="1"
             android:padding="@dimen/artemis_tv_hint_padding"
+            android:singleLine="true"
             android:text="@string/tv_hint_pc_view"
             android:textAppearance="@style/TextAppearance.Artemis.TvHint" />
 

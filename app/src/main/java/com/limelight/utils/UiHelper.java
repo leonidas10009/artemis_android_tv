@@ -314,6 +314,7 @@ public class UiHelper {
         }
         AlertDialog dialog = builder.create();
         dialog.show();
+        TvUiHelper.installDialogKeyHandling(dialog);
         ((TextView)dialog.findViewById(android.R.id.message)).setMovementMethod(LinkMovementMethod.getInstance());
     }
 

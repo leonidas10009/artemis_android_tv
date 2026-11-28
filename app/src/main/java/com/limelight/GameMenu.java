@@ -134,15 +134,28 @@ public class GameMenu implements Game.GameMenuCallbacks {
             currentDialog.dismiss();
         }
         currentDialog = builder.show();
+        TvUiHelper.installDialogKeyHandling(currentDialog);
 
         Window window = currentDialog.getWindow();
 
         if (TvUiHelper.isTv(game)) {
+            if (window != null) {
+                window.setBackgroundDrawableResource(R.drawable.bg_tv_dialog);
+                window.setDimAmount(0.65f);
+            }
             ListView listView = currentDialog.getListView();
             if (listView != null) {
                 listView.setSelector(R.drawable.tv_dialog_selector);
                 listView.setDrawSelectorOnTop(false);
+                if (listView.getSelectedItemPosition() == ListView.INVALID_POSITION) {
+                    listView.setSelection(0);
+                }
                 listView.requestFocus();
+                TvUiHelper.installTvListKeyHandling(listView, () -> {
+                    if (currentDialog != null) {
+                        currentDialog.dismiss();
+                    }
+                });
             }
         }
 
@@ -326,10 +339,12 @@ public class GameMenu implements Game.GameMenuCallbacks {
                     if (serverCmds.isEmpty()) {
                         int themeResId = game.getApplicationInfo().theme;
                         Context themedContext = new ContextThemeWrapper(dialogScreenContext, themeResId);
-                        new AlertDialog.Builder(themedContext)
+                        AlertDialog emptyDialog = new AlertDialog.Builder(themedContext)
                                 .setTitle(R.string.game_dialog_title_server_cmd_empty)
                                 .setMessage(R.string.game_dialog_message_server_cmd_empty)
-                                .show();
+                                .create();
+                        emptyDialog.show();
+                        TvUiHelper.installDialogKeyHandling(emptyDialog);
                     } else {
                         hideMenu();
                         this.showServerCmd(serverCmds);

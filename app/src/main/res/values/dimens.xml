@@ -47,7 +47,7 @@
     <dimen name="artemis_tv_action_text_size">17sp</dimen>
     <dimen name="artemis_tv_action_icon_size">24dp</dimen>
     <dimen name="artemis_tv_action_spacing">12dp</dimen>
-    <dimen name="artemis_tv_hint_text_size">14sp</dimen>
+    <dimen name="artemis_tv_hint_text_size">15sp</dimen>
     <dimen name="artemis_tv_hint_padding">8dp</dimen>
     <dimen name="artemis_tv_dialog_item_height">64dp</dimen>
     <dimen name="artemis_tv_dialog_text_size">20sp</dimen>

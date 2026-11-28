@@ -2,6 +2,7 @@ package com.limelight;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.KeyEvent;
 import android.view.View;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -10,12 +11,21 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.limelight.profiles.ProfilesAdapter;
 import com.limelight.profiles.ProfilesManager;
+import com.limelight.utils.TvUiHelper;
 import com.limelight.utils.UiHelper;
 
 public class ProfilesActivity extends AppCompatActivity implements ProfilesManager.ProfileChangeListener {
     private ProfilesAdapter adapter;
     private RecyclerView recyclerView;
     private View emptyState;
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (TvUiHelper.handleUiBackKey(this, event)) {
+            return true;
+        }
+        return super.dispatchKeyEvent(TvUiHelper.remapUiKey(event));
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

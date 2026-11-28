@@ -71,6 +71,8 @@ public class NvHTTP {
     public static final int SHORT_CONNECTION_TIMEOUT = 3000;
     public static final int LONG_CONNECTION_TIMEOUT = 5000;
     public static final int READ_TIMEOUT = 7000;
+    /** Apollo's /applist runs proc::refresh() synchronously and can exceed 7 s. */
+    public static final int APP_LIST_READ_TIMEOUT = 20000;
 
     // Print URL and content to logcat on debug builds
     private static boolean verbose = BuildConfig.DEBUG;
@@ -82,6 +84,7 @@ public class NvHTTP {
     private OkHttpClient httpClientLongConnectTimeout;
     private OkHttpClient httpClientLongConnectNoReadTimeout;
     private OkHttpClient httpClientShortConnectTimeout;
+    private OkHttpClient httpClientAppList;
 
     private X509TrustManager defaultTrustManager;
     private X509TrustManager trustManager;
@@ -189,6 +192,10 @@ public class NvHTTP {
 
         httpClientLongConnectNoReadTimeout = httpClientLongConnectTimeout.newBuilder()
                 .readTimeout(0, TimeUnit.MILLISECONDS)
+                .build();
+
+        httpClientAppList = httpClientLongConnectTimeout.newBuilder()
+                .readTimeout(APP_LIST_READ_TIMEOUT, TimeUnit.MILLISECONDS)
                 .build();
     }
 
@@ -782,7 +789,7 @@ public class NvHTTP {
     }
     
     public String getAppListRaw() throws IOException {
-        return openHttpConnectionToString(httpClientLongConnectTimeout, getHttpsUrl(true), "applist");
+        return openHttpConnectionToString(httpClientAppList, getHttpsUrl(true), "applist");
     }
     
     public LinkedList<NvApp> getAppList() throws HostHttpResponseException, IOException, XmlPullParserException {
@@ -791,7 +798,7 @@ public class NvHTTP {
             return getAppListByReader(new StringReader(getAppListRaw()));
         }
         else {
-            try (final ResponseBody resp = openHttpConnection(httpClientLongConnectTimeout, getHttpsUrl(true), "applist", null, null)) {
+            try (final ResponseBody resp = openHttpConnection(httpClientAppList, getHttpsUrl(true), "applist", null, null)) {
                 return getAppListByReader(new InputStreamReader(resp.byteStream()));
             }
         }

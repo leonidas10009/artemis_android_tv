@@ -46,7 +46,7 @@ Virtual Display, SBS 3D y el protocolo Apollo son los mismos que en Artemis
 2026. La edición TV es un proyecto independiente para no arriesgar la app
 móvil.
 
-> Las datos de la app TV (PCs emparejados, perfiles y ajustes) son independientes
+> Los datos de la app TV (PCs emparejados, perfiles y ajustes) son independientes
 > de la app móvil porque el paquete es distinto. Es el comportamiento esperado.
 
 ---
@@ -134,9 +134,14 @@ artemis_android_tv/
 
 ## Limitaciones conocidas
 
-- **No se ha probado todavía en una TV física** en este entorno. La compilación
-  release/debug y la validación estática están completas; falta la checklist de
-  dispositivo (ver `MEMORIA_ARTEMIS_TV.md`).
+- **Validado en emulador Google TV API 36; falta TV física.** La compilación
+  release/debug y la validación en `tv_1080p` están completas; queda la
+  checklist de dispositivo (ver `MEMORIA_ARTEMIS_TV.md`).
+- **Lista de apps dependiente de Apollo.** El endpoint `/applist` del host
+  ejecuta `proc::refresh()` de forma síncrona y puede tardar más que un
+  timeout normal. Artemis TV espera hasta 20 s y, si no llega, muestra
+  **Reintentar / Atrás** a los 30 s. Si el problema persiste, hay que revisar
+  el host (apps, unidades, driver de display virtual o reiniciar Apollo).
 - Los **canales de Android TV** dependen del lanzador. En lanzadores que no los
   soportan, la acción "Añadir al inicio de Android TV" muestra un aviso y no
   rompe nada. Además, las preview programs están deprecadas en algunas

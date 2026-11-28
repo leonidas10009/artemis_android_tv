@@ -3,6 +3,7 @@ package com.limelight;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.LayoutInflater;
+import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -21,6 +22,7 @@ import com.limelight.preferences.PreferenceConfiguration;
 import com.limelight.preferences.StreamSettings;
 import com.limelight.profiles.ProfilesManager;
 import com.limelight.profiles.SettingsProfile;
+import com.limelight.utils.TvUiHelper;
 import com.limelight.utils.UiHelper;
 
 import java.util.HashMap;
@@ -34,6 +36,14 @@ public class EditProfileActivity extends AppCompatActivity {
     private InMemorySharedPreferences inMemoryPrefs;
     private ProfilePreferenceFragment prefsFragment;
     private String pendingProfileName; // Holds new name for unsaved profiles
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (TvUiHelper.handleUiBackKey(this, event)) {
+            return true;
+        }
+        return super.dispatchKeyEvent(TvUiHelper.remapUiKey(event));
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -165,10 +175,10 @@ public class EditProfileActivity extends AppCompatActivity {
         input.setText(initial);
         input.setSelection(initial.length());
 
-        new AlertDialog.Builder(this)
+        AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle(R.string.profile_manager_edit_profile_name)
                 .setView(input)
-                .setPositiveButton("OK", (dialog, which) -> {
+                .setPositiveButton("OK", (dlg, which) -> {
                     String newName = input.getText().toString().trim();
                     if (newName.isEmpty()) {
                         Toast.makeText(this, R.string.profile_manager_name_cannot_be_blank, Toast.LENGTH_SHORT).show();
@@ -186,7 +196,9 @@ public class EditProfileActivity extends AppCompatActivity {
                     }
                 })
                 .setNegativeButton(getString(R.string.cancel), null)
-                .show();
+                .create();
+        dialog.show();
+        TvUiHelper.installDialogKeyHandling(dialog);
     }
 
     public SharedPreferences getInMemoryPrefs() {

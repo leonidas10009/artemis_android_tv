@@ -11,6 +11,7 @@ import android.os.Bundle;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.view.InputDevice;
+import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
@@ -23,6 +24,7 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.limelight.utils.DeviceUtils;
+import com.limelight.utils.TvUiHelper;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -36,6 +38,14 @@ public class DebugInfoActivity extends AppCompatActivity implements View.OnClick
     private Vibrator vibratorOnline;
     private Button bt_vibrator_value;
     private int simulatedAmplitude = 220;
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (TvUiHelper.handleUiBackKey(this, event)) {
+            return true;
+        }
+        return super.dispatchKeyEvent(TvUiHelper.remapUiKey(event));
+    }
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {

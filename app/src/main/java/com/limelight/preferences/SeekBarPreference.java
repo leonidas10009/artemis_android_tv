@@ -11,6 +11,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.preference.Preference;
 
 import com.limelight.R;
+import com.limelight.utils.TvUiHelper;
 
 import java.util.Locale;
 
@@ -158,6 +159,7 @@ public class SeekBarPreference extends Preference
         dialogBuilder.setNegativeButton(context.getString(R.string.cancel), (dialog, which) -> dialog.dismiss());
 
         dialog = dialogBuilder.create();
+        TvUiHelper.installDialogKeyHandling(dialog);
         return dialog;
     }
 
