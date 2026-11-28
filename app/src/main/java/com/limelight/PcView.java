@@ -207,6 +207,10 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         if (helpButton != null) {
             helpButton.setOnClickListener(v -> openHelp());
         }
+        View exitButton = findViewById(R.id.tvExitButton);
+        if (exitButton != null) {
+            exitButton.setOnClickListener(v -> finishAffinity());
+        }
 
         getFragmentManager().beginTransaction()
             .replace(R.id.pcFragmentContainer, new AdapterFragment())

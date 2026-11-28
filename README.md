@@ -7,7 +7,7 @@
 Edición **dedicada a Android TV** de **Artemis 2026**, el cliente de streaming
 para **Apollo/Sunshine** basado en **Moonlight**.
 
-> **Versión:** `1.0.0-TV` (versionCode `1`)
+> **Versión:** `1.0.1-TV` (versionCode `2`)
 > **Paquete release:** `com.leonidas10009.artemis2026.tv`
 > **Paquete debug:** `com.leonidas10009.artemis2026.tv.debug`
 > **Base:** Artemis `1.0.3` + Moonlight `v12.2` (`b48494c`)

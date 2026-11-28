@@ -64,7 +64,8 @@ public final class TvUiHelper {
             return;
         }
 
-        final boolean[] fired = { false };
+        final boolean[] longPressTriggered = { false };
+        final int[] longPressPosition = { AdapterView.INVALID_POSITION };
         final Runnable longPress = new Runnable() {
             @Override
             public void run() {
@@ -73,8 +74,11 @@ public final class TvUiHelper {
                 }
                 int position = listView.getSelectedItemPosition();
                 if (position != AdapterView.INVALID_POSITION) {
-                    fired[0] = true;
-                    action.run(position);
+                    // Remember the long press, but do not open the menu yet.
+                    // Opening it on key-up prevents the same key-up from
+                    // activating the first item of the new dialog.
+                    longPressTriggered[0] = true;
+                    longPressPosition[0] = position;
                 }
             }
         };
@@ -84,7 +88,8 @@ public final class TvUiHelper {
             public boolean onKey(View v, int keyCode, KeyEvent event) {
                 if (isConfirmKey(keyCode)) {
                     if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
-                        fired[0] = false;
+                        longPressTriggered[0] = false;
+                        longPressPosition[0] = AdapterView.INVALID_POSITION;
                         v.removeCallbacks(longPress);
                         v.postDelayed(longPress, LONG_PRESS_TIMEOUT_MS);
                         // Let the AdapterView keep its normal selection/click handling.
@@ -93,9 +98,14 @@ public final class TvUiHelper {
 
                     if (event.getAction() == KeyEvent.ACTION_UP) {
                         v.removeCallbacks(longPress);
-                        if (fired[0]) {
-                            fired[0] = false;
-                            // The long press already opened the actions; swallow the click.
+                        if (longPressTriggered[0]) {
+                            longPressTriggered[0] = false;
+                            int position = longPressPosition[0];
+                            longPressPosition[0] = AdapterView.INVALID_POSITION;
+                            if (position != AdapterView.INVALID_POSITION) {
+                                action.run(position);
+                            }
+                            // Swallow the key-up that belongs to the long press.
                             return true;
                         }
                     }

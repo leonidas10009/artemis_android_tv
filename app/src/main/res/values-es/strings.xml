@@ -303,6 +303,7 @@
     <string name="action_settings">Ajustes</string>
     <string name="action_add_pc">Añadir PC</string>
     <string name="action_help">Ayuda</string>
+    <string name="action_exit">Salir</string>
     <string name="apollo_2026">Apollo 2026</string>
     <string name="no_pcs_found">No se encontraron PCs</string>
     <string name="no_apps_found">No se encontraron apps</string>

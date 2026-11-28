@@ -4,7 +4,7 @@
 > Última actualización: **2026-11-28**.
 > Proyecto: `E:\ProyectoProgramacion\apolo_V2026\artemis_android_tv`
 > Repositorio: <https://github.com/leonidas10009/artemis_android_tv>
-> Versión: **Artemis TV 1.0.0-TV (versionCode 1)**
+> Versión: **Artemis TV 1.0.1-TV (versionCode 2)**
 > Base: **Artemis 1.0.3** + **Moonlight v12.2** (`b48494c`).
 
 ---
@@ -34,8 +34,8 @@
 | Elemento | Valor |
 |---|---|
 | Producto | Artemis TV |
-| Versión | **1.0.0-TV** |
-| versionCode | **1** |
+| Versión | **1.0.1-TV** |
+| versionCode | **2** |
 | Paquete release | `com.leonidas10009.artemis2026.tv` |
 | Paquete debug | `com.leonidas10009.artemis2026.tv.debug` |
 | Label | **Artemis TV** |
@@ -89,7 +89,7 @@ El motor de streaming es el mismo: no se tocaron
 ### 3.1 Proyecto y manifiesto
 
 - Nuevo proyecto Gradle autónomo en `artemis_android_tv`.
-- `applicationId` `.tv`, label **Artemis TV**, versión `1.0.0-TV`.
+- `applicationId` `.tv`, label **Artemis TV**, versión `1.0.1-TV`.
 - Un solo flavor `nonRoot_game`; se eliminó el flavor `root`.
 - Exportación automática a `Release\artemis-tv.apk` y
   `Release\artemis-tv-debug.apk`.
@@ -314,17 +314,17 @@ $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
 - Firma release: verificada v1/v2.
 - APKs finales:
   - `Release\artemis-tv.apk` (arm64-v8a, Leanback obligatorio):
-    **40.538.568 bytes** (38,66 MiB),
-    SHA-256 `E56709E12938D3587BB2DBCA68ED40BD47FE94D4BA3BEF99EFED97B525FE188E`.
+    **40.538.952 bytes** (38,66 MiB),
+    SHA-256 `17EB17F05CEF311F7FCB1D75FDCAC08B520B8CBDB5748AAE1B05A4D8B3831963`.
   - `Release\artemis-tv-universal.apk` (todas las ABIs, Leanback no
-    obligatorio): **104.350.723 bytes** (99,52 MiB),
-    SHA-256 `64D27DFA36E980E40AEC32B22E1849AD65BB3EAE8BA40E7D81D30C80FBEE0679`.
+    obligatorio): **104.351.131 bytes** (99,52 MiB),
+    SHA-256 `7D12E2BDA8F619985B0207DD63B04AFB4CBEEAA24D8535962D1D515D1CCDA067`.
   - `Release\artemis-tv-armeabi-v7a.apk` (32 bits, Leanback no obligatorio):
-    **37.740.714 bytes** (35,99 MiB),
-    SHA-256 `753E4EB9A898B614DE901D38305A1D35BD16ED21C324F4F59D9B4CF9D9927EDB`.
+    **37.741.139 bytes** (35,99 MiB),
+    SHA-256 `87B4EE23D6C3EB2A238D11F2C0965F4CF0329BDBC5367ED77F84048D040E3CA4`.
   - `Release\artemis-tv-debug.apk` (arm64-v8a):
-    **47.380.811 bytes** (45,19 MiB),
-    SHA-256 `ED827F35BF75ED707ED622E8F009044DF860D5DC39FAF9BE2409D8CDDBCD10A3`.
+    **43.607.175 bytes** (41,59 MiB),
+    SHA-256 `36EA91C3847BA482A0E76C613CB11A412934E05D8E4F99BDE83CBBC757A2DB9F`.
 
 > Los APKs están en `.gitignore` (`*.apk`). Se publican como assets de GitHub
 > Releases, no dentro del historial Git.
@@ -334,7 +334,7 @@ $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
 `aapt dump badging` confirma:
 
 - `package: com.leonidas10009.artemis2026.tv.debug`
-- `versionName='1.0.0-TV'`, `versionCode='1'`
+- `versionName='1.0.1-TV'`, `versionCode='2'`
 - `application-label:'Artemis TV'`
 - `banner='res/drawable-xhdpi-v4/atv_banner.png'`
 - `leanback-launchable-activity: com.limelight.PcView`
@@ -380,6 +380,9 @@ además con `-PuniversalApk`. El manifiesto usa el placeholder
 - [x] OK corto, long-press OK y acciones de PC en diálogo TV.
 - [x] Long-press OK en apps y acciones de app en diálogo TV.
 - [x] Gamepad: A activa, B vuelve; probado en PcView, diálogos y Details.
+- [x] Long-press OK abre el menú al **soltar**; no activa la primera opción y
+  permite bajar con D-pad.
+- [x] Botón **Salir** cierra la app y vuelve al launcher de Google TV.
 - [x] Emparejamiento con Apollo (`GAMING-RTX`, 192.168.18.3).
 - [x] Apertura de `AppView` tras emparejar.
 - [x] Lista de apps cargada correctamente tras subir el timeout de `/applist`

@@ -1,5 +1,31 @@
 # Changelog — Artemis TV
 
+## 1.0.1-TV (versionCode 2) — 2026-11-29
+
+### Corregido
+
+- **Long-press OK:** el menú de acciones se abre al **soltar** OK, no mientras
+  se mantiene. Ya no se activa sola la primera opción; se puede bajar con el
+  D-pad y elegir otra.
+- **Cerrar la app:** nuevo botón **Salir** en la fila de acciones de PCs.
+  Cierra la actividad raíz con `finishAffinity()` y vuelve al launcher.
+- **Navegación ARRIBA:** `TvGridView` enfoca Add PC desde la primera fila y
+  evita que `updateInitialFocus()` devuelva el foco a la parrilla.
+
+### Añadido
+
+- Variantes de instalación:
+  - `artemis-tv.apk` (arm64, Leanback obligatorio)
+  - `artemis-tv-universal.apk` (todas las ABIs, Leanback no obligatorio)
+  - `artemis-tv-armeabi-v7a.apk` (32 bits, Leanback no obligatorio)
+
+### Notas
+
+- Xiaomi TV Box S 2.ª gen: usar la variante de 32 bits o la universal.
+- Para evitar fallos de decoder en ese box, seleccionar **Prefer H.264**.
+
+---
+
 ## 1.0.0-TV (versionCode 1) — 2026-11-28
 
 Primera edición dedicada a Android TV.
