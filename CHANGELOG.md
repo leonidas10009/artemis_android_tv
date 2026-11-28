@@ -31,6 +31,9 @@ Primera edición dedicada a Android TV.
   límites de 4K documentados.
 - **Touchpad PS5:** mapeo directo `SOURCE_TOUCHPAD` → ratón cuando el touchpad
   no pasa por captura de puntero (pendiente de validar con DualSense físico).
+- **Compatibilidad de instalación:** variantes `universal` (todas las ABIs) y
+  `armeabi-v7a` (32 bits), ambas con Leanback no obligatorio. El APK estándar
+  sigue siendo arm64 TV-only.
 
 ### Cambiado
 

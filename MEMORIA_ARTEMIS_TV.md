@@ -313,9 +313,17 @@ $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
 - R8: correcto.
 - Firma release: verificada v1/v2.
 - APKs finales:
-  - `Release\artemis-tv.apk`: **40.538.568 bytes** (38,66 MiB),
+  - `Release\artemis-tv.apk` (arm64-v8a, Leanback obligatorio):
+    **40.538.568 bytes** (38,66 MiB),
     SHA-256 `E56709E12938D3587BB2DBCA68ED40BD47FE94D4BA3BEF99EFED97B525FE188E`.
-  - `Release\artemis-tv-debug.apk`: **47.380.811 bytes** (45,19 MiB),
+  - `Release\artemis-tv-universal.apk` (todas las ABIs, Leanback no
+    obligatorio): **104.350.723 bytes** (99,52 MiB),
+    SHA-256 `64D27DFA36E980E40AEC32B22E1849AD65BB3EAE8BA40E7D81D30C80FBEE0679`.
+  - `Release\artemis-tv-armeabi-v7a.apk` (32 bits, Leanback no obligatorio):
+    **37.740.714 bytes** (35,99 MiB),
+    SHA-256 `753E4EB9A898B614DE901D38305A1D35BD16ED21C324F4F59D9B4CF9D9927EDB`.
+  - `Release\artemis-tv-debug.apk` (arm64-v8a):
+    **47.380.811 bytes** (45,19 MiB),
     SHA-256 `ED827F35BF75ED707ED622E8F009044DF860D5DC39FAF9BE2409D8CDDBCD10A3`.
 
 > Los APKs están en `.gitignore` (`*.apk`). Se publican como assets de GitHub
@@ -333,6 +341,19 @@ $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
 - `uses-feature: android.software.leanback` (required)
 - `uses-feature-not-required: android.hardware.touchscreen`
 - `uses-feature: android.hardware.screen.landscape` (por la orientación fija)
+- `native-code: 'arm64-v8a'` en el APK estándar.
+
+Variantes de compatibilidad:
+
+| APK | native-code | Leanback |
+|---|---|---|
+| `artemis-tv.apk` | arm64-v8a | required |
+| `artemis-tv-universal.apk` | arm64-v8a, armeabi-v7a, x86, x86_64 | not required |
+| `artemis-tv-armeabi-v7a.apk` | armeabi-v7a | not required |
+
+Las variantes de sideload se generan con `-PcompatSideload`; el APK universal
+además con `-PuniversalApk`. El manifiesto usa el placeholder
+`${leanbackRequired}` para no relajar la build TV-only.
 
 ---
 
@@ -370,6 +391,8 @@ $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
 - [x] Perfiles: pantalla abierta, **New Profile** enfocado y B para volver.
 - [x] Alta manual: campo IP enfocado y B para volver.
 - [x] Descubrimiento mDNS del host.
+- [x] Variantes de compatibilidad compiladas y verificadas con `aapt`:
+  universal (todas las ABIs) y armeabi-v7a, ambas con Leanback no obligatorio.
 - [x] Salida y reentrada sin perder el foco de la parrilla.
 
 ### 5.2 Pendiente en TV física/launcher configurado

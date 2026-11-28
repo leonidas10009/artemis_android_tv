@@ -66,12 +66,33 @@ No requiere pantalla táctil. No requiere Google Play.
 
 ### APK firmado
 
-Descarga `artemis-tv.apk` desde
+Descarga el APK desde
 [Releases](https://github.com/leonidas10009/artemis_android_tv/releases) y
 sideloadéalo con `adb` o con un instalador de APK de la TV:
 
 ```powershell
 adb install -r artemis-tv.apk
+```
+
+Si la TV muestra **“Esta aplicación no es compatible con tu TV”**, usa la
+variante universal o la de 32 bits:
+
+| APK | ABI | Leanback | Uso |
+|---|---|---|---|
+| `artemis-tv.apk` | arm64-v8a | Obligatorio | TV ARM64 moderna |
+| `artemis-tv-universal.apk` | todas | No obligatorio | **Recomendado si hay incompatibilidad** |
+| `artemis-tv-armeabi-v7a.apk` | armeabi-v7a | No obligatorio | TV/box de 32 bits |
+
+```powershell
+adb install -r artemis-tv-universal.apk
+# o, si es de 32 bits:
+adb install -r artemis-tv-armeabi-v7a.apk
+```
+
+Para conocer la ABI de la TV:
+
+```powershell
+adb shell getprop ro.product.cpu.abi
 ```
 
 ### Compilar desde fuente
@@ -91,10 +112,20 @@ Salida:
 
 | Archivo | Origen | Firma |
 |---|---|---|
-| `Release\artemis-tv.apk` | release arm64-v8a | keystore de Artemis 2026 |
+| `Release\artemis-tv.apk` | release arm64-v8a, Leanback obligatorio | keystore de Artemis 2026 |
+| `Release\artemis-tv-universal.apk` | release universal, Leanback no obligatorio | keystore de Artemis 2026 |
+| `Release\artemis-tv-armeabi-v7a.apk` | release 32 bits, Leanback no obligatorio | keystore de Artemis 2026 |
 | `Release\artemis-tv-debug.apk` | debug arm64-v8a | clave debug de Android |
 
-Las demás ABI quedan en `app\build\outputs\apk\nonRoot_game\`.
+Compilar variantes de compatibilidad:
+
+```powershell
+# Universal (todas las ABIs, Leanback no obligatorio)
+.\gradlew.bat :app:assembleNonRoot_gameRelease -PuniversalApk -PcompatSideload --no-daemon
+
+# Splits por ABI, Leanback no obligatorio
+.\gradlew.bat :app:assembleNonRoot_gameRelease -PcompatSideload --no-daemon
+```
 
 `local.properties` debe apuntar al SDK local. `keystore.properties` no se
 versiona: contiene la ruta y las contraseñas de firma.
@@ -157,6 +188,9 @@ artemis_android_tv/
   cuando el touchpad no pasa por la captura de puntero. Requiere activar
   “Always control mouse with touchpad” y está **pendiente de probar con un
   DualSense físico**; el emulador no lo simula.
+- **Compatibilidad de instalación.** Si una TV rechaza el APK estándar, usar
+  `artemis-tv-universal.apk` o `artemis-tv-armeabi-v7a.apk`. El APK estándar es
+  arm64 y exige Leanback; las variantes de sideload no lo exigen.
 - Los **canales de Android TV** dependen del lanzador. En lanzadores que no los
   soportan, la acción "Añadir al inicio de Android TV" muestra un aviso y no
   rompe nada. Además, las preview programs están deprecadas en algunas

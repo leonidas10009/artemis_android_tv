@@ -8,43 +8,64 @@ Base            : Artemis 1.0.3 + Moonlight v12.2
 Firma release   : keystore de Artemis 2026 (CN=Artemis 2026)
 Firma debug     : Android Debug
 
-ARCHIVOS
---------
-artemis-tv.apk        Release arm64-v8a firmado. Usar para instalar/publicar.
-artemis-tv-debug.apk  Debug arm64-v8a firmado. Usar para pruebas.
-SHA256SUMS.txt        Hashes SHA-256 de ambos APKs.
+VARIANTES
+---------
+artemis-tv.apk
+  Release arm64-v8a. Leanback OBLIGATORIO. Para Android TV modernas
+  (NVIDIA Shield, Google TV, Fire TV 4K, etc.).
+
+artemis-tv-universal.apk
+  Release con TODAS las ABIs (arm64-v8a, armeabi-v7a, x86, x86_64).
+  Leanback NO obligatorio. RECOMENDADO si la TV dice
+  "Esta aplicación no es compatible con tu TV".
+
+artemis-tv-armeabi-v7a.apk
+  Release 32 bits (ARMv7). Leanback NO obligatorio. Para TVs/boxes
+  antiguos de 32 bits.
+
+artemis-tv-debug.apk
+  Debug arm64-v8a. Solo para pruebas.
+
+SHA256SUMS.txt
+  Hashes SHA-256 de todos los APKs.
 
 INSTALACIÓN EN ANDROID TV
 -------------------------
 1. Activa "Orígenes desconocidos" / depuración ADB en la TV.
-2. Instala por ADB:
+2. Si la TV da "no compatible", instala primero la universal:
 
-   adb install -r artemis-tv.apk
+   adb install -r artemis-tv-universal.apk
 
-   O copia el APK a la TV y ábrelo con un instalador.
-3. La app exige Android TV / Leanback; no está pensada para móvil.
+   Si sigue fallando, prueba artemis-tv-armeabi-v7a.apk.
+3. Si la TV es ARM64 y declara Leanback, usa artemis-tv.apk.
+
+Para saber la ABI de la TV (con ADB):
+
+   adb shell getprop ro.product.cpu.abi
+
+Valores típicos: arm64-v8a (64 bits) o armeabi-v7a (32 bits).
 
 NOVEDADES PRINCIPALES
 ---------------------
-- Edición dedicada Android TV (leanback obligatorio, landscape, banner TV).
-- Foco D-pad, acción ARRIBA → Add PC, ABAJO → parrilla.
+- Edición dedicada Android TV (Leanback launcher, banner, landscape).
+- Navegación D-pad: foco visible, ARRIBA -> Add PC, ABAJO -> parrilla.
 - Fila de acciones: Añadir PC, Ajustes, Perfiles, Ayuda.
 - Diálogos de acciones TV; long-press OK / Menú / Y.
 - Gamepad A = activar, B = volver.
 - Perfiles TV-first y alta manual de PC.
 - Menú en juego sin opciones táctiles.
-- CEC OK/Select → Enter; PiP desactivado.
+- CEC OK/Select -> Enter; PiP desactivado.
 - Lista de apps con timeout de 20 s y aviso Reintentar/Atrás a los 30 s.
 - Cursor local activo por defecto para no capturar el puntero del host.
-- Touchpad PS5 → ratón (mapeo directo; validar con DualSense físico).
+- Touchpad PS5 -> ratón (mapeo directo; validar con DualSense físico).
 - Resolución por defecto 1080p60; opción 4K disponible en Ajustes.
 
 LIMITACIONES CONOCIDAS
 ----------------------
 - Validado en emulador Google TV API 36 (tv_1080p); falta TV física.
-- 4K real requiere TV con decoder hardware y red suficiente; el AVD no vale.
+- 4K real requiere TV con decoder hardware y red suficiente.
 - Touchpad PS5 pendiente de validación con mando físico.
-- Cerrar siempre la sesión con Back → Disconnect/Quit Session antes de
+- Cerrar siempre la sesión con Back -> Disconnect/Quit Session antes de
   matar la app/emulador si se usa captura de ratón.
 - La lista de apps depende de la latencia de /applist de Apollo.
 

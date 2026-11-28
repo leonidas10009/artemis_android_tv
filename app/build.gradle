@@ -6,6 +6,7 @@ if (keystorePropsFile.exists()) {
     keystorePropsFile.withInputStream { keystoreProps.load(it) }
 }
 def universalApk = project.hasProperty("universalApk")
+def compatSideload = project.hasProperty("compatSideload")
 
 android {
     ndkVersion "29.0.14206865"
@@ -20,6 +21,11 @@ android {
 
         versionName "1.0.0-TV"
         versionCode = 1
+
+        // TV-only builds require Leanback. Sideload/compat builds relax the
+        // feature so 32-bit boxes or launchers that don't declare Leanback can
+        // install the APK.
+        manifestPlaceholders = [leanbackRequired: compatSideload ? "false" : "true"]
 
         // Generate native debug symbols to allow Google Play to symbolicate our native crashes
         ndk.debugSymbolLevel = 'FULL'
