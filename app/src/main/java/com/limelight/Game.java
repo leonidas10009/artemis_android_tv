@@ -2837,6 +2837,37 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
         int eventSource = event.getSource();
         int deviceSources = event.getDevice() != null ? event.getDevice().getSources() : 0;
+
+        // DualSense/DualShock touchpad as a mouse, independent of pointer
+        // capture. Some Android TV builds expose the touchpad as a separate
+        // SOURCE_TOUCHPAD device and the generic mouse path can drop MOVE
+        // events when the local cursor is visible. Send absolute positions
+        // directly in that case.
+        if (prefConfig.gamepadTouchpadAsMouse &&
+                eventSource == InputDevice.SOURCE_TOUCHPAD &&
+                (event.getActionMasked() == MotionEvent.ACTION_MOVE ||
+                        event.getActionMasked() == MotionEvent.ACTION_DOWN) &&
+                conn != null) {
+            InputDevice touchpadDevice = event.getDevice();
+            if (touchpadDevice != null) {
+                InputDevice.MotionRange xRange = touchpadDevice.getMotionRange(
+                        MotionEvent.AXIS_X, InputDevice.SOURCE_TOUCHPAD);
+                InputDevice.MotionRange yRange = touchpadDevice.getMotionRange(
+                        MotionEvent.AXIS_Y, InputDevice.SOURCE_TOUCHPAD);
+                if (xRange != null && yRange != null) {
+                    int maxX = (int) (xRange.getMax() - xRange.getMin());
+                    int maxY = (int) (yRange.getMax() - yRange.getMin());
+                    if (maxX > 0 && maxY > 0) {
+                        int x = (int) (event.getX(0) - xRange.getMin());
+                        int y = (int) (event.getY(0) - yRange.getMin());
+                        conn.sendMousePosition((short) x, (short) y,
+                                (short) maxX, (short) maxY);
+                        return true;
+                    }
+                }
+            }
+        }
+
         if ((eventSource & InputDevice.SOURCE_CLASS_JOYSTICK) != 0) {
             if (controllerHandler.handleMotionEvent(event)) {
                 return true;

@@ -127,6 +127,9 @@ artemis_android_tv/
   matriz de cambios, riesgos y plan de pruebas.
 - [`MEMORIA_ARTEMIS_TV.md`](MEMORIA_ARTEMIS_TV.md): estado actual, comandos,
   artefactos, checklist de regresión y mantenimiento.
+- [`PLAN_APOLLO_INPUT_SERVIDOR.md`](PLAN_APOLLO_INPUT_SERVIDOR.md): plan
+  pendiente para integrar ApolloInput Nova en el **servidor** Apollo (no en el
+  cliente TV).
 - [`MEMORIA_ARTEMIS.md`](MEMORIA_ARTEMIS.md): memoria técnica de la base
   Artemis 2026 (motor, mandos, actualización, incidencias).
 
@@ -142,6 +145,17 @@ artemis_android_tv/
   timeout normal. Artemis TV espera hasta 20 s y, si no llega, muestra
   **Reintentar / Atrás** a los 30 s. Si el problema persiste, hay que revisar
   el host (apps, unidades, driver de display virtual o reiniciar Apollo).
+- **Ratón/cursor en TV.** El cursor local está activo por defecto para no
+  capturar el puntero del host. Si se desactiva para captura FPS, cerrar la
+  sesión con **Back → Disconnect** antes de matar la app o el emulador.
+- **4K.** El APK soporta 4K, pero la validación hecha con el AVD `tv_1080p`
+  no es representativa: usa decodificación por software. Para 4K real se
+  necesita una TV 4K con decodificador hardware y red suficiente
+  (40–60 Mbps; Ethernet recomendado).
+- **Touchpad PS5.** Se añadió un mapeo directo `SOURCE_TOUCHPAD` → ratón para
+  cuando el touchpad no pasa por la captura de puntero. Requiere activar
+  “Always control mouse with touchpad” y está **pendiente de probar con un
+  DualSense físico**; el emulador no lo simula.
 - Los **canales de Android TV** dependen del lanzador. En lanzadores que no los
   soportan, la acción "Añadir al inicio de Android TV" muestra un aviso y no
   rompe nada. Además, las preview programs están deprecadas en algunas

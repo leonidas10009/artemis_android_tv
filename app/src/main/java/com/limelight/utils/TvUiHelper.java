@@ -24,6 +24,10 @@ public final class TvUiHelper {
         void run(int position);
     }
 
+    public interface UpHandler {
+        boolean onUpFromTop(android.widget.AbsListView listView);
+    }
+
     /**
      * True when the current device is an Android TV / Leanback device.
      * Some inexpensive boxes only advertise Leanback, hence the double check.
@@ -60,6 +64,12 @@ public final class TvUiHelper {
      */
     public static void installHoldActions(final AbsListView listView,
                                           final SelectionAction action) {
+        installHoldActions(listView, action, null);
+    }
+
+    public static void installHoldActions(final AbsListView listView,
+                                          final SelectionAction action,
+                                          final UpHandler upHandler) {
         if (listView == null || action == null) {
             return;
         }
@@ -82,6 +92,33 @@ public final class TvUiHelper {
         listView.setOnKeyListener(new View.OnKeyListener() {
             @Override
             public boolean onKey(View v, int keyCode, KeyEvent event) {
+                // Let UP escape the first grid row and reach the action row.
+                if (keyCode == KeyEvent.KEYCODE_DPAD_UP &&
+                        event.getAction() == KeyEvent.ACTION_DOWN &&
+                        upHandler != null &&
+                        listView instanceof android.widget.GridView) {
+                    android.widget.GridView grid = (android.widget.GridView) listView;
+                    int position = grid.getSelectedItemPosition();
+                    if (position == AdapterView.INVALID_POSITION) {
+                        position = grid.getFirstVisiblePosition();
+                    }
+                    int columns = grid.getNumColumns();
+                    if (columns <= 0) {
+                        int available = grid.getWidth() - grid.getPaddingLeft() - grid.getPaddingRight();
+                        int columnWidth = grid.getColumnWidth();
+                        int spacing = grid.getHorizontalSpacing();
+                        columns = columnWidth > 0
+                                ? Math.max(1, (available + spacing) / (columnWidth + spacing))
+                                : 1;
+                    }
+                    int first = grid.getFirstVisiblePosition();
+                    if (position >= first && position < first + columns) {
+                        if (upHandler.onUpFromTop(grid)) {
+                            return true;
+                        }
+                    }
+                }
+
                 if (isConfirmKey(keyCode)) {
                     if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
                         fired[0] = false;

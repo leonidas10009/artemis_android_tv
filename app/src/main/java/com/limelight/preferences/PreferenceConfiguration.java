@@ -980,7 +980,11 @@ private static int getFramePacingValue(Context context) {
 
         config.enableTouchSensitivity=prefs.getBoolean("checkbox_enable_touch_sensitivity",false);
 
-        config.enableMouseLocalCursor=prefs.getBoolean("checkbox_mouse_local_cursor",false);
+        // TV edition: keep the Android/local cursor visible by default so a
+        // connected mouse (or the Android emulator's host mouse) is not
+        // captured by the stream. Users who want raw FPS-style mouse capture
+        // can disable "Use local mouse cursor" in Settings.
+        config.enableMouseLocalCursor=prefs.getBoolean("checkbox_mouse_local_cursor",true);
 
         config.enableMultiTouchGestures = prefs.getBoolean("checkbox_multi_touch_gestures", false);
 

@@ -199,6 +199,79 @@ reintentar o volver, en lugar de quedarse bloqueado.
 > de respuesta de `/applist` o cachear la lista. Mientras tanto, el cliente
 > tolera la latencia y ofrece recuperación.
 
+### 3.6 Captura del ratón y seguridad TV
+
+Durante las pruebas se produjo un bloqueo del puntero del host al iniciar una
+sesión de **Desktop** desde el emulador Google TV:
+
+- `Game` llama a `setInputGrabState(true)` al conectar, que a su vez llama a
+  `inputCaptureProvider.enableCapture()`.
+- En Android O+ se usa `AndroidNativePointerCaptureProvider`, que captura el
+  puntero si hay un dispositivo compatible (ratón/touchpad).
+- `enableMouseLocalCursor` estaba a `false` por defecto, así que el emulador
+  (y un ratón físico conectado a la TV) podía quedar capturado.
+- Al matar el emulador a mitad de sesión, la captura del host podía persistir
+  hasta cerrar el proceso del emulador; Apollo también retuvo el modo de
+  display hasta el timeout.
+
+**Mitigación aplicada:** en la edición TV, `checkbox_mouse_local_cursor` vale
+**true por defecto**. Esto mantiene el cursor local visible y evita
+`requestPointerCapture()` al conectar. Para captura tipo FPS/escritorio, el
+usuario puede desactivar “Use local mouse cursor” en Ajustes.
+
+**Recomendación operativa:** cerrar siempre con **Back → Disconnect** o
+**Quit Session** antes de cerrar/kill del emulador. No matar el proceso del
+emulador mientras hay una sesión activa.
+
+### 3.7 4K
+
+El soporte de 4K es válido en una **TV 4K real** con decodificador hardware
+HEVC/AV1 y red suficiente. El AVD usado para validar es `tv_1080p` y decodifica
+por software: con 3840×2160, 80 Mbps y HEVC el emulador se desconecta por
+“slow connection”, no por un fallo del cliente.
+
+Ajustes recomendados en 4K:
+
+| Ajuste | Valor inicial |
+|---|---|
+| Resolución | 3840×2160 (o la nativa del panel) |
+| FPS | 60 (30 si hay stutter) |
+| Bitrate | 40–60 Mbps (hasta 80 con Ethernet/gigabit) |
+| Vídeo | HEVC o AV1 según decodificador de la TV |
+| HDR | Desactivado para la primera prueba; activar después |
+| Red | Ethernet o Wi-Fi 5 GHz estable |
+| Frame pacing | Balanced/Latency |
+
+El host Apollo mostró `Capture size: 1920x1080` en la prueba con el perfil
+por defecto y `hevc_nvenc`; para 4K debe seleccionarse 4K en el cliente y el
+host necesita un modo 4K60 estable. La resolución de la pantalla del host
+puede cambiar al conectar si el cliente tiene “Optimize game settings”
+activado y `dd_resolution_option`/`dd_refresh_rate_option` están en
+`automatic`; es comportamiento esperado de Apollo.
+
+### 3.8 Touchpad del DualSense como ratón
+
+En la app Android normal el touchpad del PS5 podía no mover el cursor. La
+edición TV no reimplementa el driver, pero se ha corregido el hueco detectado
+en el camino de eventos compartido:
+
+- Si Android expone el touchpad como `SOURCE_TOUCHPAD` y el cursor local está
+  visible (sin captura de puntero), los eventos `ACTION_MOVE` podían acabar
+  descartados por el filtro genérico de ratón.
+- Ahora `Game.handleMotionEvent()` detecta `SOURCE_TOUCHPAD` con
+  `gamepadTouchpadAsMouse` activo y envía posiciones absolutas directamente
+  con `conn.sendMousePosition(...)`, sin depender de `requestPointerCapture()`.
+- Los clics del touchpad siguen usando el flag `TOUCHPAD_FLAG` del mando y el
+  camino de clic existente.
+
+Requisito: activar **Ajustes → Gamepad → Always control mouse with touchpad**.
+El stick como ratón sigue funcionando con “Mouse emulation via gamepad” y
+manteniendo pulsado Options/Start.
+
+> **Pendiente de validación con un DualSense físico.** El emulador no simula
+> el touchpad del PS5; la corrección está compilada y documentada, pero debe
+> probarse en una TV/mando real.
+
 ---
 
 ## 4. Compilación
@@ -240,10 +313,10 @@ $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
 - R8: correcto.
 - Firma release: verificada v1/v2.
 - APKs finales:
-  - `Release\artemis-tv.apk`: **40.537.967 bytes** (38,66 MiB),
-    SHA-256 `9A1504B4105E7ACA72F8AE649DA533FCFCF29550BD7C70C5B1D896F460C9587B`.
-  - `Release\artemis-tv-debug.apk`: **47.380.170 bytes** (45,19 MiB),
-    SHA-256 `5EB274C910688FCD3375BFD5670234B4404BAE8AE17F30ECADAE17E75E463F83`.
+  - `Release\artemis-tv.apk`: **40.538.383 bytes** (38,66 MiB),
+    SHA-256 `F7DC1CD40AD22A8F7F4BF7888F7E1046E4114CBD3D229600112DC6E11DEA9836`.
+  - `Release\artemis-tv-debug.apk`: **47.381.232 bytes** (45,19 MiB),
+    SHA-256 `74BD12AEC7C0005E2CF633E67AD6E7C218A2404E248E6B29EC54350E368F0E63`.
 
 > Los APKs están en `.gitignore` (`*.apk`). Se publican como assets de GitHub
 > Releases, no dentro del historial Git.
@@ -281,7 +354,8 @@ $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
 - [x] Instalación y arranque de `PcView` en Google TV.
 - [x] Foco inicial en la primera tarjeta y foco visible ámbar.
 - [x] Fila de acciones (Añadir PC, Ajustes, Perfiles, Ayuda) y hint bar.
-- [x] Navegación D-pad por tarjetas y action row.
+- [x] Navegación D-pad por tarjetas y action row (en el AVD, UP desde la
+  primera fila no siempre mueve el foco; RIGHT sí. Pendiente TV física).
 - [x] OK corto, long-press OK y acciones de PC en diálogo TV.
 - [x] Long-press OK en apps y acciones de app en diálogo TV.
 - [x] Gamepad: A activa, B vuelve; probado en PcView, diálogos y Details.
@@ -301,6 +375,8 @@ $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
 - [ ] Tile/banner en el launcher de un Google TV ya configurado (el AVD estaba
   en el asistente inicial de Google TV; la app se lanzó por ADB).
 - [ ] Perfiles: crear, activar, editar y borrar en TV.
+- [ ] Validar UP desde la primera fila de la parrilla a la action row en una TV
+  física (en el AVD puede requerir RIGHT por el modo táctil del emulador).
 - [ ] Diálogos de preferencias (ListPreference/SeekBar) con remoto y gamepad.
 - [ ] Vídeo H.264/HEVC, audio estéreo/5.1, mando Bluetooth/USB.
 - [ ] Back abre el menú en juego; OK del remoto llega como Enter (CEC).
@@ -333,9 +409,29 @@ $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
 4. **IME de Leanback.** Si no aparece, usar teclado USB/Bluetooth o ADB.
 5. **Canales TV.** Dependen del lanzador y de la versión de Android TV; las
    preview programs están deprecadas en algunas versiones.
-6. **Paquete distinto.** No actualiza la app móvil ni comparte datos.
-7. **PiP desactivado.** Es intencional en TV.
-8. **Keystore.** No está en el repositorio; `keystore.properties` está ignorado.
+6. **Ratón capturado.** En TV el cursor local está activo por defecto para no
+   secuestrar el puntero. Si se desactiva “Use local mouse cursor” para captura
+   FPS, hay que cerrar la sesión con Back → Disconnect antes de matar el
+   emulador o la app.
+7. **4K en emulador.** El AVD `tv_1080p` no es una prueba válida de 4K; usa
+   decodificación software y 4K80 lo tumba. Validar 4K en TV física.
+8. **Paquete distinto.** No actualiza la app móvil ni comparte datos.
+9. **PiP desactivado.** Es intencional en TV.
+10. **Keystore.** No está en el repositorio; `keystore.properties` está ignorado.
+
+### 6.1 Integración pendiente en el servidor
+
+`ApolloInput Nova` (`apollo_input`) es una librería **del host**, no del
+cliente. Está vendorizada en `Apollo-git\libs\apollo-input`, pero el host sigue
+usando ViGEmBus/libvirtualhid directamente. El parche de integración
+`apollo-streaming-precision-0.2.0.patch` **no aplica** sobre la revisión actual
+de Apollo y debe portarse.
+
+Plan detallado, archivos, configuración, build, riesgos y criterios de
+aceptación: [`PLAN_APOLLO_INPUT_SERVIDOR.md`](PLAN_APOLLO_INPUT_SERVIDOR.md).
+
+No se ha modificado Apollo en esta fase. El cliente TV no requiere cambios
+obligatorios; el filtrado anti-drift y los perfiles se aplican en el servidor.
 
 ---
 
@@ -400,6 +496,7 @@ git push -u origin main
 | `values-sw600dp/dimens.xml` | Tamaños TV 1080p/4K |
 | `INVESTIGACION_ANDROID_TV.md` | Auditoría y decisiones |
 | `README.md` | Presentación del repositorio |
+| `PLAN_APOLLO_INPUT_SERVIDOR.md` | Integración futura de ApolloInput Nova en el host (servidor) |
 
 ---
 

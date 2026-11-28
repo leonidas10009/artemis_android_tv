@@ -24,6 +24,14 @@ Primera edición dedicada a Android TV.
 - **Gamepad en UI:** A activa, B vuelve; long-press OK sin clic fantasma.
 - **Diálogos de preferencias:** A/B instalados también en ventanas de
   `ListPreference`/`SeekBarPreference`.
+- **Navegación ARRIBA:** implementado para subir de la primera fila a la fila
+  de acciones; en el AVD de Google TV el foco a veces requiere RIGHT. Pendiente
+  de validar en TV física.
+- **Seguridad de ratón en TV:** “Use local mouse cursor” activo por defecto
+  para no capturar el puntero del host; recomendaciones de cierre de sesión y
+  límites de 4K documentados.
+- **Touchpad PS5:** mapeo directo `SOURCE_TOUCHPAD` → ratón cuando el touchpad
+  no pasa por captura de puntero (pendiente de validar con DualSense físico).
 
 ### Cambiado
 
