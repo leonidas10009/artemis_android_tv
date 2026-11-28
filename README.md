@@ -127,9 +127,10 @@ artemis_android_tv/
   matriz de cambios, riesgos y plan de pruebas.
 - [`MEMORIA_ARTEMIS_TV.md`](MEMORIA_ARTEMIS_TV.md): estado actual, comandos,
   artefactos, checklist de regresión y mantenimiento.
-- [`PLAN_APOLLO_INPUT_SERVIDOR.md`](PLAN_APOLLO_INPUT_SERVIDOR.md): plan
-  pendiente para integrar ApolloInput Nova en el **servidor** Apollo (no en el
-  cliente TV).
+- **Plan de integración ApolloInput (servidor):**
+  `..\_update\Apollo-git\docs\PLAN_APOLLO_INPUT_SERVIDOR.md`
+  ([GitHub Apollo_2026](https://github.com/leonidas10009/Apollo_2026/blob/main/docs/PLAN_APOLLO_INPUT_SERVIDOR.md)).
+  Es documentación del host, no del cliente TV.
 - [`MEMORIA_ARTEMIS.md`](MEMORIA_ARTEMIS.md): memoria técnica de la base
   Artemis 2026 (motor, mandos, actualización, incidencias).
 

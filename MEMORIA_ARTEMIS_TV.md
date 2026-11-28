@@ -428,7 +428,8 @@ usando ViGEmBus/libvirtualhid directamente. El parche de integración
 de Apollo y debe portarse.
 
 Plan detallado, archivos, configuración, build, riesgos y criterios de
-aceptación: [`PLAN_APOLLO_INPUT_SERVIDOR.md`](PLAN_APOLLO_INPUT_SERVIDOR.md).
+aceptación: `Apollo-git\docs\PLAN_APOLLO_INPUT_SERVIDOR.md`
+([GitHub](https://github.com/leonidas10009/Apollo_2026/blob/main/docs/PLAN_APOLLO_INPUT_SERVIDOR.md)).
 
 No se ha modificado Apollo en esta fase. El cliente TV no requiere cambios
 obligatorios; el filtrado anti-drift y los perfiles se aplican en el servidor.
@@ -496,7 +497,7 @@ git push -u origin main
 | `values-sw600dp/dimens.xml` | Tamaños TV 1080p/4K |
 | `INVESTIGACION_ANDROID_TV.md` | Auditoría y decisiones |
 | `README.md` | Presentación del repositorio |
-| `PLAN_APOLLO_INPUT_SERVIDOR.md` | Integración futura de ApolloInput Nova en el host (servidor) |
+| `Apollo-git\docs\PLAN_APOLLO_INPUT_SERVIDOR.md` | Integración futura de ApolloInput Nova en el host (servidor) |
 
 ---
 
