@@ -7,6 +7,12 @@ output-metadata.json
 out/
 baselineProfiles/
 
+# Artemis TV release artifacts are versioned intentionally
+!Release/
+!Release/*.apk
+!Release/*.txt
+!Release/*.md
+
 # files for the dex VM
 *.dex
 
