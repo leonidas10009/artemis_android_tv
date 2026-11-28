@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- TV overrides for 1080p/4K panels (most TVs report sw600dp+).
+         Kept in sw600dp because that qualifier wins over -television. -->
+    <dimen name="artemis_pc_card_width">240dp</dimen>
+    <dimen name="artemis_pc_card_min_height">248dp</dimen>
+    <dimen name="artemis_pc_icon_frame">140dp</dimen>
+    <dimen name="artemis_pc_icon">132dp</dimen>
+    <dimen name="artemis_pc_title_size">20sp</dimen>
+    <dimen name="artemis_app_card_width">220dp</dimen>
+    <dimen name="artemis_app_card_height">285dp</dimen>
+    <dimen name="artemis_app_title_size">18sp</dimen>
+    <dimen name="artemis_app_card_width_small">150dp</dimen>
+    <dimen name="artemis_app_card_height_small">200dp</dimen>
+    <dimen name="artemis_app_title_size_small">14sp</dimen>
+    <dimen name="artemis_grid_padding">32dp</dimen>
+    <dimen name="artemis_grid_spacing">12dp</dimen>
+    <dimen name="artemis_grid_bottom_padding">24dp</dimen>
+    <dimen name="artemis_content_max_width">1000dp</dimen>
+
+</resources>

@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/artemis_bg"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/artemis_spacing_xl"
+        android:paddingTop="@dimen/artemis_spacing_lg"
+        android:paddingEnd="@dimen/artemis_spacing_xl">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/profile_manager_title"
+            android:textColor="@color/artemis_text"
+            android:textSize="26sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/addProfileButton"
+            style="@style/Widget.Artemis.TvButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/profile_manager_new_profile"
+            app:icon="@drawable/ic_add" />
+
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/profilesDescription"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/artemis_spacing_xl"
+        android:layout_marginTop="@dimen/artemis_spacing_sm"
+        android:layout_marginEnd="@dimen/artemis_spacing_xl"
+        android:layout_marginBottom="@dimen/artemis_spacing_sm"
+        android:text="@string/profile_manager_profiles_description"
+        android:textColor="@color/artemis_text_muted"
+        android:textSize="16sp" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/profilesRecyclerView"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginStart="@dimen/artemis_spacing_xl"
+        android:layout_marginTop="@dimen/artemis_spacing_sm"
+        android:layout_marginEnd="@dimen/artemis_spacing_xl"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="@dimen/artemis_spacing_lg" />
+
+    <LinearLayout
+        android:id="@+id/emptyState"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/profile_manager_no_profiles_yet"
+            android:textColor="@color/artemis_text"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/artemis_spacing_sm"
+            android:text="@string/profile_manager_tap_create_profile"
+            android:textColor="@color/artemis_text_muted"
+            android:textSize="16sp" />
+
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/artemis_surface"
+        android:gravity="center"
+        android:padding="@dimen/artemis_tv_hint_padding"
+        android:text="@string/tv_hint_profiles"
+        android:textAppearance="@style/TextAppearance.Artemis.TvHint" />
+
+</LinearLayout>

@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/artemis_bg"
+    android:padding="@dimen/activity_horizontal_margin"
+    tools:context=".preferences.AddComputerManually">
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:gravity="center_horizontal"
+        android:minWidth="420dp"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/manuallyAddPcText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:preferKeepClear="true"
+            android:text="@string/title_add_pc"
+            android:textColor="@color/artemis_text"
+            android:textSize="28sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/artemis_spacing_sm"
+            android:gravity="center"
+            android:text="@string/tv_add_pc_hint"
+            android:textColor="@color/artemis_text_muted"
+            android:textSize="16sp" />
+
+        <EditText
+            android:id="@+id/hostTextView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/artemis_spacing_xl"
+            android:autofillHints=""
+            android:backgroundTint="@color/artemis_primary"
+            android:ems="16"
+            android:hint="@string/ip_hint"
+            android:imeOptions="actionDone"
+            android:inputType="textNoSuggestions"
+            android:minHeight="64dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:preferKeepClear="true"
+            android:singleLine="true"
+            android:textColor="@color/artemis_text"
+            android:textColorHint="@color/artemis_text_subtle"
+            android:textSize="20sp">
+
+            <requestFocus />
+        </EditText>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/artemis_spacing_xs"
+            android:gravity="center"
+            android:text="@string/tv_add_pc_example"
+            android:textColor="@color/artemis_text_subtle"
+            android:textSize="14sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/addPcButton"
+            style="@style/Widget.Artemis.TvButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/artemis_spacing_xl"
+            android:minWidth="200dp"
+            android:text="@string/proceed"
+            app:icon="@drawable/ic_add" />
+
+    </LinearLayout>
+
+</FrameLayout>

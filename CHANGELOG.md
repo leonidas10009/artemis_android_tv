@@ -1,0 +1,51 @@
+# Changelog — Artemis TV
+
+## 1.0.0-TV (versionCode 1) — 2026-11-28
+
+Primera edición dedicada a Android TV.
+
+### Añadido
+
+- Proyecto independiente `artemis_android_tv`.
+- Manifiesto TV-only (`android.software.leanback required=true`).
+- Banner **ARTEMIS TV** 320×180 y 640×360.
+- Fila de acciones en `PcView`: Añadir PC, Ajustes, Perfiles, Ayuda.
+- Foco visible en tarjetas, toolbar, botones y diálogos.
+- Diálogos de acciones TV para PCs y apps.
+- Long-press de OK / Menú / Y para abrir acciones.
+- Pantalla de perfiles con **Nuevo perfil** y filas TV.
+- Acción **Añadir al inicio de Android TV**.
+- Hint bar con controles de mando.
+- Corrección de OK/Select por HDMI-CEC.
+- Overscan de 24 dp.
+- Resolución por defecto 1080p60.
+
+### Cambiado
+
+- `applicationId` a `com.leonidas10009.artemis2026.tv`.
+- Label a **Artemis TV**.
+- Eliminado el flavor `root` de esta edición.
+- Bottom sheets reemplazados por `AlertDialog` enfocables.
+- Menú en juego sin opciones táctiles en TV.
+- PiP desactivado en TV.
+- Exportación de APKs a `Release\artemis-tv.apk` y
+  `Release\artemis-tv-debug.apk`.
+
+### Eliminado
+
+- `POST_NOTIFICATIONS`.
+- FAB de perfiles.
+- Fuentes y manifests de los flavors `root`/`game`.
+- Metadatos de tienda de la app móvil (`fastlane`, `store-assets`).
+
+### Pendiente
+
+- Prueba completa en TV física/emulador TV (ver
+  `MEMORIA_ARTEMIS_TV.md`, checklist 5.2).
+
+---
+
+## Base
+
+La base móvil Artemis 2026 1.0.3 se documenta en
+`CHANGELOG_ARTEMIS_BASE.md` y `MEMORIA_ARTEMIS.md`.

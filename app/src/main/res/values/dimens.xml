@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Default screen margins, per the Android Design guidelines. -->
+    <dimen name="activity_horizontal_margin">32dp</dimen>
+    <dimen name="activity_vertical_margin">24dp</dimen>
+    <dimen name="tv_channel_logo_width">80dp</dimen>
+    <dimen name="tv_channel_logo_height">80dp</dimen>
+
+    <!-- Apollo 2026 design tokens — TV edition -->
+    <dimen name="artemis_spacing_xs">4dp</dimen>
+    <dimen name="artemis_spacing_sm">8dp</dimen>
+    <dimen name="artemis_spacing_md">12dp</dimen>
+    <dimen name="artemis_spacing_lg">18dp</dimen>
+    <dimen name="artemis_spacing_xl">28dp</dimen>
+    <dimen name="artemis_spacing_2xl">40dp</dimen>
+
+    <dimen name="artemis_radius_sm">8dp</dimen>
+    <dimen name="artemis_radius_md">12dp</dimen>
+    <dimen name="artemis_radius_lg">16dp</dimen>
+    <dimen name="artemis_radius_xl">20dp</dimen>
+
+    <dimen name="artemis_card_stroke">1dp</dimen>
+    <dimen name="artemis_toolbar_height">72dp</dimen>
+    <dimen name="artemis_toolbar_icon_size">26dp</dimen>
+    <dimen name="artemis_status_dot">10dp</dimen>
+
+    <dimen name="artemis_pc_card_width">200dp</dimen>
+    <dimen name="artemis_pc_card_min_height">220dp</dimen>
+    <dimen name="artemis_pc_icon_frame">128dp</dimen>
+    <dimen name="artemis_pc_icon">120dp</dimen>
+    <dimen name="artemis_pc_title_size">18sp</dimen>
+    <dimen name="artemis_app_card_width">200dp</dimen>
+    <dimen name="artemis_app_card_height">260dp</dimen>
+    <dimen name="artemis_app_title_size">17sp</dimen>
+    <dimen name="artemis_app_card_width_small">150dp</dimen>
+    <dimen name="artemis_app_card_height_small">200dp</dimen>
+    <dimen name="artemis_app_title_size_small">14sp</dimen>
+    <dimen name="artemis_grid_padding">24dp</dimen>
+    <dimen name="artemis_grid_spacing">8dp</dimen>
+    <dimen name="artemis_grid_bottom_padding">24dp</dimen>
+    <dimen name="artemis_content_max_width">1000dp</dimen>
+    <dimen name="artemis_sheet_max_width">560dp</dimen>
+
+    <!-- TV-specific -->
+    <dimen name="artemis_tv_action_height">56dp</dimen>
+    <dimen name="artemis_tv_action_text_size">17sp</dimen>
+    <dimen name="artemis_tv_action_icon_size">24dp</dimen>
+    <dimen name="artemis_tv_action_spacing">12dp</dimen>
+    <dimen name="artemis_tv_hint_text_size">14sp</dimen>
+    <dimen name="artemis_tv_hint_padding">8dp</dimen>
+    <dimen name="artemis_tv_dialog_item_height">64dp</dimen>
+    <dimen name="artemis_tv_dialog_text_size">20sp</dimen>
+    <dimen name="artemis_tv_dialog_padding">24dp</dimen>
+    <dimen name="artemis_tv_profile_row_height">76dp</dimen>
+    <dimen name="artemis_tv_overscan">24dp</dimen>
+
+</resources>
