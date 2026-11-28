@@ -388,8 +388,10 @@ $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
     **43.607.260 bytes** (41,59 MiB),
     SHA-256 `536C2EE1D9AF6200FC5E05D60679D930FCF705EFAC435FECB67F45DF9F60F648`.
 
-> Los APKs están en `.gitignore` (`*.apk`). Se publican como assets de GitHub
-> Releases, no dentro del historial Git.
+> Los APKs se publican como **assets de GitHub Releases** y también se
+> conservan versionados en `Release/` para mantener la copia exacta de cada
+> build. El universal supera los 50 MB, así que GitHub muestra un aviso de
+> tamaño, pero acepta el push.
 
 ### 4.4 Verificación del manifiesto
 
