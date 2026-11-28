@@ -8,9 +8,10 @@
 > Autor: análisis técnico de la base Artemis 2026 / Moonlight v12.2.
 
 > **Nota de estado (2026-11-29):** este documento recoge la **investigación
-> inicial**. La implementación publicada es **1.0.2-TV** (versionCode 3). El
-> estado actual, las releases y la checklist pendiente están en
-> [`MEMORIA_ARTEMIS_TV.md`](MEMORIA_ARTEMIS_TV.md).
+> inicial**. La implementación publicada es **1.0.2-TV** (versionCode 3), con
+> vídeo **HEVC validado** en el Xiaomi TV Box S 2.ª gen; quedan pendientes el
+> touchpad, el mando PS5 y la checklist 5.2. El estado actual, las releases y
+> la checklist están en [`MEMORIA_ARTEMIS_TV.md`](MEMORIA_ARTEMIS_TV.md).
 
 ---
 

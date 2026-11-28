@@ -2,8 +2,9 @@
 
 > **Última release:** [v1.0.2-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.2-TV)
 > (2026-11-29).
-> **Estado:** publicada; pendiente la validación física en el Xiaomi TV Box S
-> 2.ª gen y el resto de la checklist de `MEMORIA_ARTEMIS_TV.md`.
+> **Estado:** publicada y **validada en vídeo** en el Xiaomi TV Box S 2.ª gen
+> (2026-11-29). Pendientes: touchpad, mando PS5/DualSense y resto de la
+> checklist de `MEMORIA_ARTEMIS_TV.md`.
 
 ## 1.0.2-TV (versionCode 3) — 2026-11-29
 
@@ -23,6 +24,14 @@
 - Si tu TV/box sigue en negro, selecciona **Prefer H.264** en Change codec
   settings; H.264 no usa esta ruta.
 - Las variantes de APK no cambian: universal, armeabi-v7a y arm64.
+
+### Validación
+
+- **2026-11-29 — Xiaomi TV Box S 2.ª gen (MDZ-28-AA, S905X4)**, 1.0.2-TV
+  `artemis-tv-universal.apk`: vídeo **HEVC fluido**. El workaround Amlogic
+  queda confirmado para vídeo.
+- **Pendiente:** touchpad y mando PS5/DualSense (problemas de uso), 4K real,
+  audio y checklist 5.2.
 
 ---
 

@@ -23,15 +23,16 @@ LizardByte ni Google. Artemis TV conserva la licencia GPLv3 del proyecto base.
 
 ## Estado actual
 
-- **1.0.2-TV publicada** (2026-11-29): incluye el workaround de HEVC Amlogic
-  para evitar la pantalla negra o el efecto diapositiva en Xiaomi TV Box S
-  2.ª gen, Xiaomi TV Stick, Onn 4K y Chromecast 4K.
+- **Vídeo validado en el Xiaomi TV Box S 2.ª gen (2026-11-29).** La versión
+  **1.0.2-TV** reproduce HEVC de forma fluida en el box físico con el
+  workaround Amlogic.
 - **Release:** [v1.0.2-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.2-TV),
   tag `v1.0.2-TV`, commit `7ad8d5a`.
-- **Pendiente:** confirmación de vídeo en el **Xiaomi TV Box S 2.ª gen físico**
-  y resto de la checklist de TV física (`MEMORIA_ARTEMIS_TV.md`, sección 5.2).
-- **Si el vídeo sigue en negro:** en Ajustes → **Change codec settings**,
-  selecciona **Prefer H.264**.
+- **Pendiente:** touchpad y mando PS5/DualSense (problemas de uso detectados en
+  la prueba física) y resto de la checklist de TV (`MEMORIA_ARTEMIS_TV.md`,
+  sección 5.2).
+- **Si otro box Amlogic sigue en negro:** en Ajustes → **Change codec
+  settings**, selecciona **Prefer H.264**.
 
 ---
 
@@ -117,6 +118,9 @@ versión desactiva el modo low-latency de MediaCodec para HEVC en decoders
 Amlogic (`c2.amlogic.hevc.decoder`), que es la causa conocida de la pantalla
 negra y del efecto diapositiva.
 
+> **Validado (2026-11-29):** Xiaomi TV Box S 2.ª gen con 1.0.2-TV y
+> `artemis-tv-universal.apk`: vídeo **HEVC fluido**.
+
 Si aún falla, en **Ajustes → Change codec settings** selecciona
 **Prefer H.264**. H.264 no usa esa ruta y funciona en todos los boxes Amlogic.
 
@@ -194,13 +198,18 @@ artemis_android_tv/
 
 ## Limitaciones conocidas
 
-- **Validado en emulador Google TV API 36; falta TV física.** La compilación
-  release/debug y la validación en `tv_1080p` están completas; queda la prueba
-  de vídeo en el **Xiaomi TV Box S 2.ª gen** y la checklist de dispositivo
-  (ver `MEMORIA_ARTEMIS_TV.md`, sección 5.2).
+- **Vídeo validado en el Mi Box S 2.ª gen; falta el resto de la checklist.**
+  La compilación release/debug, la validación en `tv_1080p` y el vídeo HEVC en
+  el box físico están completos. Queda la prueba de touchpad, mando PS5, 4K
+  real y audio (ver `MEMORIA_ARTEMIS_TV.md`, sección 5.2).
 - **HEVC en Amlogic.** 1.0.2-TV omite las extensiones low-latency de MediaCodec
-  en `c2.amlogic.hevc.decoder`. Si aun así el box se queda en negro, usa
-  **Prefer H.264**; H.264 no pasa por ese decoder.
+  en `c2.amlogic.hevc.decoder`; validado con HEVC fluido en el Mi Box S 2.ª gen.
+  Si otro box se queda en negro, usa **Prefer H.264**; H.264 no pasa por ese
+  decoder.
+- **Touchpad y mando PS5.** En la prueba física el touchpad y el mando
+  DualSense presentaron problemas de uso. El mapeo `SOURCE_TOUCHPAD` → ratón
+  está compilado, pero queda **pendiente de diagnóstico**: botones, ejes,
+  gatillos, touchpad y conexión Bluetooth/USB. No se ha corregido todavía.
 - **Lista de apps dependiente de Apollo.** El endpoint `/applist` del host
   ejecuta `proc::refresh()` de forma síncrona y puede tardar más que un
   timeout normal. Artemis TV espera hasta 20 s y, si no llega, muestra
@@ -213,10 +222,6 @@ artemis_android_tv/
   no es representativa: usa decodificación por software. Para 4K real se
   necesita una TV 4K con decodificador hardware y red suficiente
   (40–60 Mbps; Ethernet recomendado).
-- **Touchpad PS5.** Se añadió un mapeo directo `SOURCE_TOUCHPAD` → ratón para
-  cuando el touchpad no pasa por la captura de puntero. Requiere activar
-  “Always control mouse with touchpad” y está **pendiente de probar con un
-  DualSense físico**; el emulador no lo simula.
 - **Compatibilidad de instalación.** Si una TV rechaza el APK estándar, usar
   `artemis-tv-universal.apk` o `artemis-tv-armeabi-v7a.apk`. El APK estándar es
   arm64 y exige Leanback; las variantes de sideload no lo exigen.

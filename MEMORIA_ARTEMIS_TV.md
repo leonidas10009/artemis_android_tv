@@ -13,8 +13,9 @@
 
 - **Estado (2026-11-29):** edición TV compilada, firmada y publicada. La última
   release es **v1.0.2-TV**, con el workaround de HEVC para decoders Amlogic.
-  Queda pendiente la comprobación final en el **Xiaomi TV Box S 2.ª gen**
-  físico y el resto de la checklist 5.2.
+  **Vídeo HEVC validado y fluido en el Xiaomi TV Box S 2.ª gen físico.**
+  Quedan pendientes el touchpad, el mando PS5/DualSense y el resto de la
+  checklist 5.2.
 - **Release actual:** `v1.0.2-TV` (release ID `461936798`), tag `v1.0.2-TV`,
   commit `7ad8d5a`.
 - **Release:** `Release\artemis-tv.apk` (arm64-v8a, firmado con la keystore
@@ -29,13 +30,15 @@
   perfiles TV-first, menú en juego sin opciones táctiles.
 - **Entrada:** OK/Select por HDMI-CEC remapeado a Enter; PiP desactivado en TV.
 - **Defaults:** 1080p60 en instalaciones nuevas.
-- **Vídeo:** workaround Amlogic HEVC low-latency en 1.0.2-TV. Si el box sigue
-  en negro, **Ajustes → Change codec settings → Prefer H.264**.
+- **Vídeo:** workaround Amlogic HEVC low-latency en 1.0.2-TV, validado con
+  HEVC fluido en el Mi Box S 2.ª gen. Para otros boxes Amlogic que sigan en
+  negro: **Ajustes → Change codec settings → Prefer H.264**.
 - **Validación:** build release/debug correctos, R8/lintVital correctos,
   firma verificada y prueba funcional en **Google TV API 36 x86_64**
   (`tv_1080p`): emparejamiento, lista de apps, foco D-pad, long-press OK,
-  gamepad A/B, acciones TV y arranque de 1.0.2-TV. **Pendiente:** prueba de
-  vídeo en el Mi Box físico y checklist 5.2.
+  gamepad A/B, acciones TV y arranque de 1.0.2-TV. **Prueba física:** vídeo
+  HEVC fluido en el Mi Box S 2.ª gen. **Pendiente:** touchpad, mando PS5 y
+  checklist 5.2.
 
 ### 0.1 Historial de releases
 
@@ -46,6 +49,11 @@
 | `v1.0.2-TV` | 2026-11-29 | Workaround **Amlogic HEVC low-latency** (pantalla negra/diapositiva). |
 
 **Última release:** <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.2-TV>
+
+> **Validación física (2026-11-29):** Xiaomi TV Box S 2.ª gen (MDZ-28-AA,
+> S905X4) con **1.0.2-TV** y `artemis-tv-universal.apk`: vídeo **HEVC fluido**.
+> El touchpad y el mando PS5/DualSense presentaron problemas de uso; quedan
+> pendientes de diagnóstico y corrección.
 
 ---
 
@@ -288,9 +296,11 @@ Requisito: activar **Ajustes → Gamepad → Always control mouse with touchpad*
 El stick como ratón sigue funcionando con “Mouse emulation via gamepad” y
 manteniendo pulsado Options/Start.
 
-> **Pendiente de validación con un DualSense físico.** El emulador no simula
-> el touchpad del PS5; la corrección está compilada y documentada, pero debe
-> probarse en una TV/mando real.
+> **Estado en el Mi Box (2026-11-29).** El vídeo HEVC ya funciona fluido con
+> 1.0.2-TV. Sin embargo, el touchpad y el mando PS5/DualSense siguen dando
+> problemas de uso. El mapeo `SOURCE_TOUCHPAD` está compilado, pero queda
+> **pendiente de diagnóstico** con logcat/evdev y una prueba física dirigida
+> (botones, ejes, gatillos, touchpad y conexión Bluetooth/USB).
 
 ### 3.9 Pantalla negra en HEVC con decoders Amlogic
 
@@ -333,6 +343,38 @@ Skipping HEVC low-latency options on Amlogic decoder: c2.amlogic.hevc.decoder
 
 Si el box sigue en negro, **Prefer H.264** sigue siendo el modo de
 emergencia: H.264 no pasa por esta ruta y funciona en todos los Amlogic.
+
+> **Validado en el Mi Box S 2.ª gen (2026-11-29):** con **1.0.2-TV** el vídeo
+> HEVC se reprodujo **fluido**. El workaround queda confirmado para vídeo; el
+> touchpad y el mando PS5 se documentan como pendientes en 3.10.
+
+### 3.10 Mando PS5 y touchpad: pendiente
+
+En la prueba física del **2026-11-29** el vídeo fue fluido, pero se detectaron
+problemas de uso con el **touchpad** y con el **mando PS5/DualSense**. No se
+han diagnosticado ni corregido todavía; quedan **pendientes**.
+
+Observaciones:
+
+- El touchpad del DualSense no se comportó como se esperaba.
+- El mando PS5 presentó problemas de uso; falta concretar si afectan a
+  botones, ejes, gatillos, touchpad o conexión Bluetooth/USB.
+- El vídeo no está afectado por este punto.
+
+Próximos pasos para cuando se retome:
+
+1. `adb logcat` filtrando `InputReader`, `InputDispatcher`,
+   `ControllerHandler`, `Game` y `LimeLog`.
+2. `adb shell getevent -lt` para identificar los códigos/ejes que envía el
+   DualSense y si Android lo expone como `SOURCE_TOUCHPAD`.
+3. Probar el mando por **USB** y por **Bluetooth** para separar problemas de
+   conexión de problemas de mapeo.
+4. Revisar `gamepadTouchpadAsMouse`, el flag `TOUCHPAD_FLAG` y el mapeo de
+   botones/ejes de `ControllerHandler`.
+5. Repetir con un mando de TV para confirmar que la app sigue respondiendo y
+   aislar el problema al mando PS5.
+
+**Estado:** pendiente de diagnóstico y corrección; no bloquea el vídeo.
 
 ---
 
@@ -464,17 +506,20 @@ además con `-PuniversalApk`. El manifiesto usa el placeholder
 - [x] Variantes de compatibilidad compiladas y verificadas con `aapt`:
   universal (todas las ABIs) y armeabi-v7a, ambas con Leanback no obligatorio.
 - [x] Salida y reentrada sin perder el foco de la parrilla.
+- [x] Prueba física **Xiaomi TV Box S 2.ª gen** (2026-11-29): **1.0.2-TV**
+  con `artemis-tv-universal.apk`, vídeo **HEVC fluido**.
 
-### 5.2 Pendiente en TV física/launcher configurado
+### 5.2 Pendiente en TV física, launcher y mandos
 
 - [ ] Tile/banner en el launcher de un Google TV ya configurado (el AVD estaba
   en el asistente inicial de Google TV; la app se lanzó por ADB).
 - [ ] Perfiles: crear, activar, editar y borrar en TV.
 - [ ] Validar la navegación ARRIBA/ABAJO y el foco con un mando de TV físico.
 - [ ] Diálogos `SeekBarPreference` (deadzone/bitrate) con remoto y gamepad.
-- [ ] Vídeo H.264/HEVC, audio estéreo/5.1, mando Bluetooth/USB.
-- [ ] **Mi Box S 2.ª gen:** confirmar que 1.0.2-TV emite vídeo HEVC sin
-  pantalla negra; si falla, probar **Prefer H.264** y registrar el resultado.
+- [ ] Vídeo H.264 y audio estéreo/5.1.
+- [ ] Mando Bluetooth/USB genérico.
+- [ ] **Mi Box S 2.ª gen:** touchpad y mando PS5/DualSense; confirmar botones,
+  ejes, gatillos, touchpad y conexión Bluetooth/USB.
 - [ ] Back abre el menú en juego; OK del remoto llega como Enter (CEC).
 - [ ] Cambio de resolución/refresco/HDR.
 - [ ] Canales de Android TV en Google TV/Shield/Fire TV.
@@ -493,10 +538,11 @@ además con `-PuniversalApk`. El manifiesto usa el placeholder
 
 ## 6. Limitaciones y riesgos
 
-1. **TV física pendiente.** Se validó en el emulador **Google TV API 36**
-   (`tv_1080p`), no en una TV física. Las releases 1.0.x están publicadas como
-   versiones de prueba; no se consideran estables hasta completar la checklist
-   5.2 y confirmar el **Xiaomi TV Box S 2.ª gen** con 1.0.2-TV.
+1. **Validación física parcial.** Se validó en el emulador **Google TV API 36**
+   (`tv_1080p`) y el **vídeo HEVC** en el **Xiaomi TV Box S 2.ª gen** físico.
+   Quedan pendientes el touchpad, el mando PS5/DualSense, 4K real, audio y el
+   resto de la checklist 5.2; las releases 1.0.x siguen siendo versiones de
+   prueba hasta cerrarla.
 2. **Lista de apps dependiente del host.** Apollo ejecuta `proc::refresh()` de
    forma síncrona dentro de `/applist`; si tarda más de 20 s, el cliente
    mostrará el aviso de reintento. La solución de fondo es del host: cachear o
@@ -516,9 +562,12 @@ además con `-PuniversalApk`. El manifiesto usa el placeholder
 9. **PiP desactivado.** Es intencional en TV.
 10. **Keystore.** No está en el repositorio; `keystore.properties` está ignorado.
 11. **HEVC en Amlogic.** El workaround de 1.0.2-TV omite las extensiones
-    low-latency de MediaCodec en `c2.amlogic.hevc.decoder`; está compilado y
-    probado el arranque en el AVD, pero **falta validarlo en el Mi Box S 2.ª
-    gen físico**. Si el vídeo sigue en negro, usar **Prefer H.264**.
+    low-latency de MediaCodec en `c2.amlogic.hevc.decoder`; **validado con HEVC
+    fluido en el Xiaomi TV Box S 2.ª gen**. Para otros boxes que sigan en
+    negro, usar **Prefer H.264**.
+12. **Touchpad y mando PS5 pendientes.** En la prueba física el touchpad y el
+    mando PS5/DualSense presentaron problemas de uso. No se han diagnosticado
+    ni corregido; el estado y los próximos pasos están en la sección 3.10.
 
 ### 6.1 Integración pendiente en el servidor
 
@@ -632,7 +681,9 @@ el workaround de HEVC Amlogic.
 - **Release latest:** [v1.0.2-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.2-TV)
   (release ID `461936798`, tag `v1.0.2-TV`, commit `7ad8d5a`).
 - **APK recomendado:** `artemis-tv-universal.apk`.
-- **Pendiente:** prueba de vídeo en el **Xiaomi TV Box S 2.ª gen físico** y la
-  checklist 5.2 completa. Si HEVC sigue en negro, usar **Prefer H.264**.
-- La release se considera **de prueba** hasta completar esa validación; no se
-  etiquetará como estable antes.
+- **Validado (2026-11-29):** vídeo **HEVC fluido** en el **Xiaomi TV Box S
+  2.ª gen** físico con 1.0.2-TV.
+- **Pendiente:** touchpad y mando PS5/DualSense (problemas de uso), 4K real,
+  audio y checklist 5.2 completa. Ver sección 3.10.
+- La release se considera **de prueba** hasta completar la validación de
+  entrada; no se etiquetará como estable antes.
