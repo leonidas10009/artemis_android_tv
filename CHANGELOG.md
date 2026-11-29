@@ -2,18 +2,20 @@
 
 > **Última release:** [v1.0.3-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.3-TV)
 > (2026-11-29).
-> **Estado:** publicada y marcada como **latest** (ID `462296203`). El vídeo HEVC
-> está validado en el Xiaomi TV Box S 2.ª gen con 1.0.2-TV; 1.0.3-TV conserva
-> el pipeline Amlogic y añade hardening estructural, pendiente de revalidación
-> física completa. Quedan pendientes touchpad, mando PS5/DualSense y el resto
-> de la checklist de `MEMORIA_ARTEMIS_TV.md`.
+> **Estado:** publicada y marcada como **latest** (ID `462296203`). 1.0.3-TV se
+> instaló y funcionó con normalidad en el Xiaomi TV Box S 2.ª gen en una
+> primera comprobación (2026-11-29). La validación de vídeo HEVC previa
+> corresponde a 1.0.2-TV; queda cerrar la checklist de entrada (confirmación
+> de HEVC, touchpad, mando PS5/DualSense, 4K real y audio). Ver
+> `MEMORIA_ARTEMIS_TV.md`.
 
 ## 1.0.3-TV (versionCode 4) — 2026-11-29
 
 > Release de hardening estructural sobre 1.0.2-TV. Incluye los APKs firmados
-> arm64, universal y 32 bits, además del debug. La validación de vídeo
-> heredada corresponde a 1.0.2-TV; 1.0.3-TV no se ha revalidado todavía en
-> hardware físico.
+> arm64, universal y 32 bits, además del debug. 1.0.3-TV se instaló y funcionó
+> con normalidad en el Xiaomi TV Box S 2.ª gen en una primera comprobación; la
+> validación de vídeo HEVC previa corresponde a 1.0.2-TV y queda cerrar la
+> checklist de entrada.
 
 ### Corregido
 
@@ -60,6 +62,12 @@
   no hay keystore (override `-PallowUnsignedRelease` solo para pruebas),
   workflow de CI para test/lint/assemble.
 - **Legal:** índice de componentes de terceros en `THIRD_PARTY_NOTICES.md`.
+
+### Validación
+
+- **2026-11-29 — Xiaomi TV Box S 2.ª gen:** 1.0.3-TV instalada y funcionando
+  con normalidad en la primera comprobación. Pendiente confirmar HEVC de forma
+  específica y cerrar touchpad, PS5/DualSense, 4K real y audio.
 
 ### Notas
 

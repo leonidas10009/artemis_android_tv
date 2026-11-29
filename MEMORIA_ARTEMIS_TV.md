@@ -13,10 +13,11 @@
 
 - **Estado (2026-11-29):** edición TV compilada, firmada y publicada. La última
   release es **v1.0.3-TV**, que añade el hardening estructural sobre el
-  workaround de HEVC para decoders Amlogic de 1.0.2-TV. **Vídeo HEVC validado
-  y fluido en el Xiaomi TV Box S 2.ª gen físico con 1.0.2-TV**; 1.0.3-TV está
-  pendiente de revalidación física. Quedan pendientes el touchpad, el mando
-  PS5/DualSense y el resto de la checklist 5.2.
+  workaround de HEVC para decoders Amlogic de 1.0.2-TV. **1.0.3-TV se instaló y
+  funcionó con normalidad en el Xiaomi TV Box S 2.ª gen (primera comprobación)**;
+  la validación de vídeo HEVC previa corresponde a 1.0.2-TV. Quedan pendientes
+  la confirmación específica de HEVC, el touchpad, el mando PS5/DualSense y el
+  resto de la checklist 5.2.
 - **Release actual:** `v1.0.3-TV` (release ID `462296203`, **latest**), tag
   `v1.0.3-TV`, commit `b8c4707`.
 - **Release:** `Release\artemis-tv.apk` (arm64-v8a, firmado con la keystore
@@ -55,8 +56,9 @@
 
 > **Validación física (2026-11-29):** Xiaomi TV Box S 2.ª gen (MDZ-28-AA,
 > S905X4) con **1.0.2-TV** y `artemis-tv-universal.apk`: vídeo **HEVC fluido**.
-> El touchpad y el mando PS5/DualSense presentaron problemas de uso; quedan
-> pendientes de diagnóstico y corrección.
+> **1.0.3-TV** se instaló y funcionó con normalidad en la misma TV (primera
+> comprobación). El touchpad y el mando PS5/DualSense presentaron problemas de
+> uso; quedan pendientes de diagnóstico y corrección.
 
 ---
 
@@ -494,8 +496,8 @@ además con `-PuniversalApk`. El manifiesto usa el placeholder
 - [x] Botón **Salir** cierra la app y vuelve al launcher de Google TV.
 - [x] Workaround **Amlogic HEVC**: se omiten las extensiones low-latency de
   MediaCodec en `c2.amlogic.hevc.decoder`; compilado en 1.0.2-TV y validado en
-  el Mi Box S 2.ª gen físico. 1.0.3-TV conserva el pipeline, pendiente de
-  revalidación.
+  el Mi Box S 2.ª gen físico. 1.0.3-TV conserva el pipeline y se instaló
+  correctamente; queda confirmar HEVC de forma específica.
 - [x] Emparejamiento con Apollo (`GAMING-RTX`, 192.168.18.3).
 - [x] Apertura de `AppView` tras emparejar.
 - [x] Lista de apps cargada correctamente tras subir el timeout de `/applist`
@@ -512,6 +514,8 @@ además con `-PuniversalApk`. El manifiesto usa el placeholder
 - [x] Salida y reentrada sin perder el foco de la parrilla.
 - [x] Prueba física **Xiaomi TV Box S 2.ª gen** (2026-11-29): **1.0.2-TV**
   con `artemis-tv-universal.apk`, vídeo **HEVC fluido**.
+- [x] Primera prueba funcional **1.0.3-TV** (2026-11-29): instalación y
+  funcionamiento general correcto en el Mi Box S 2.ª gen.
 
 ### 5.2 Pendiente en TV física, launcher y mandos
 
@@ -688,9 +692,10 @@ el workaround de HEVC Amlogic y el hardening estructural de la auditoría 2026.
 - **Release anterior:** `v1.0.2-TV`, conservada como referencia de la
   validación física de vídeo.
 - **APK recomendado:** `artemis-tv-universal.apk`.
-- **Validado (2026-11-29):** vídeo **HEVC fluido** en el **Xiaomi TV Box S
-  2.ª gen** físico con 1.0.2-TV. 1.0.3-TV conserva el pipeline, pendiente de
-  revalidación física.
+- **Validado (2026-11-29):** **1.0.3-TV instalada y funcionando con
+  normalidad** en el **Xiaomi TV Box S 2.ª gen** físico (primera comprobación).
+  El vídeo **HEVC fluido** se validó previamente con 1.0.2-TV; queda confirmar
+  HEVC de forma específica en 1.0.3-TV.
 - **Pendiente:** touchpad y mando PS5/DualSense (problemas de uso), 4K real,
   audio y checklist 5.2 completa. Ver sección 3.10.
 - La release se considera **de prueba** hasta completar la validación de

@@ -9,7 +9,7 @@ Firma release   : keystore de Artemis 2026 (CN=Artemis 2026)
 Firma debug     : Android Debug
 Fecha           : 2026-11-29
 Release         : https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.3-TV
-Estado          : latest (pendiente de revalidación física)
+Estado          : latest (primera comprobación funcional correcta)
 
 VARIANTES
 ---------
@@ -78,15 +78,17 @@ VALIDACIÓN
 ----------
 - 2026-11-29: Xiaomi TV Box S 2.ª gen + Artemis TV 1.0.2-TV
   (artemis-tv-universal.apk) -> vídeo HEVC fluido.
-- 1.0.3-TV conserva el pipeline de vídeo de 1.0.2-TV; pendiente de
-  revalidación física completa.
-- Pendiente: touchpad y mando PS5/DualSense, 4K real, audio y checklist.
+- 2026-11-29: Artemis TV 1.0.3-TV instalada y funcionando con normalidad en
+  el Xiaomi TV Box S 2.ª gen (primera comprobación).
+- Pendiente: confirmar HEVC de forma específica, touchpad, mando
+  PS5/DualSense, 4K real, audio y checklist completa.
 
 LIMITACIONES CONOCIDAS
 ----------------------
 - Vídeo HEVC validado en el Xiaomi TV Box S 2.ª gen con 1.0.2-TV; 1.0.3-TV
-  conserva el pipeline pero está pendiente de revalidación física. Falta la
-  validación de touchpad, mando PS5, 4K real, audio y el resto de la checklist.
+  conserva el pipeline y funciona con normalidad (primera comprobación),
+  pendiente de confirmación específica de HEVC. Falta la validación de
+  touchpad, mando PS5, 4K real, audio y el resto de la checklist.
 - 4K real requiere TV con decoder hardware y red suficiente.
 - Touchpad y mando PS5/DualSense: problemas de uso detectados; pendiente de
   diagnóstico y corrección (no bloquea el vídeo).

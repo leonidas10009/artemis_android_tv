@@ -35,8 +35,10 @@
 
 Esta fase se publicó como **1.0.3-TV** (`versionCode 4`). Los APKs de
 `Release/` se regeneraron y firmaron con la keystore de Artemis 2026. La
-validación de vídeo heredada corresponde a **1.0.2-TV**; falta revalidar
-1.0.3-TV en hardware físico y cerrar la checklist de entrada.
+validación de vídeo heredada corresponde a **1.0.2-TV**; **1.0.3-TV se instaló
+y funcionó con normalidad en el Xiaomi TV Box S 2.ª gen (primera
+comprobación)**. Queda cerrar la checklist de entrada y la confirmación
+específica de HEVC, touchpad, mando, 4K y audio.
 
 ### Verificación final de esta fase
 
