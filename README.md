@@ -27,8 +27,8 @@ LizardByte ni Google. Artemis TV conserva la licencia GPLv3 del proyecto base.
   **1.0.2-TV** reproduce HEVC de forma fluida en el box físico con el
   workaround Amlogic; **1.0.3-TV** conserva ese pipeline y añade el hardening
   estructural.
-- **Release:** [v1.0.3-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.3-TV),
-  tag `v1.0.3-TV`.
+- **Release:** [v1.0.3-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.3-TV)
+  (**pre-release**), tag `v1.0.3-TV`, commit `b8c4707`.
 - **Pendiente:** revalidar 1.0.3-TV en hardware, además de touchpad y mando
   PS5/DualSense (problemas de uso detectados en la prueba física) y el resto
   de la checklist de TV (`MEMORIA_ARTEMIS_TV.md`, sección 5.2).

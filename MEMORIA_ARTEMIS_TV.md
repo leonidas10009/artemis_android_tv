@@ -17,7 +17,8 @@
   y fluido en el Xiaomi TV Box S 2.ª gen físico con 1.0.2-TV**; 1.0.3-TV está
   pendiente de revalidación física. Quedan pendientes el touchpad, el mando
   PS5/DualSense y el resto de la checklist 5.2.
-- **Release actual:** `v1.0.3-TV`, tag `v1.0.3-TV`.
+- **Release actual:** `v1.0.3-TV` (release ID `462296203`, **pre-release**), tag
+  `v1.0.3-TV`, commit `b8c4707`.
 - **Release:** `Release\artemis-tv.apk` (arm64-v8a, firmado con la keystore
   de Artemis 2026).
 - **Debug:** `Release\artemis-tv-debug.apk` (arm64-v8a, clave debug).
@@ -629,9 +630,10 @@ Después se crea la release en GitHub con los seis assets:
 | `v1.0.0-TV` | `461905313` | <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.0-TV> |
 | `v1.0.1-TV` | `461928692` | <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.1-TV> |
 | `v1.0.2-TV` | `461936798` | <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.2-TV> |
-| `v1.0.3-TV` | `—` | <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.3-TV> |
+| `v1.0.3-TV` | `462296203` | <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.3-TV> |
 
-`v1.0.3-TV` es la release marcada como **latest**.
+`v1.0.3-TV` está publicada como **pre-release**; `v1.0.2-TV` sigue siendo la
+release marcada como **latest** hasta completar la revalidación física.
 
 ---
 
@@ -682,8 +684,10 @@ motor de streaming se conserva sin cambios y la experiencia de 10 pies está
 cubierta: foco, acciones, perfiles, ajustes, alta manual, menú en juego, CEC,
 el workaround de HEVC Amlogic y el hardening estructural de la auditoría 2026.
 
-- **Release latest:** [v1.0.3-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.3-TV)
-  (release ID `—`, tag `v1.0.3-TV`, commit `—`).
+- **Release actual (pre-release):** [v1.0.3-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.3-TV)
+  (release ID `462296203`, tag `v1.0.3-TV`, commit `b8c4707`).
+- **Release latest:** `v1.0.2-TV` hasta completar la revalidación física de
+  1.0.3-TV.
 - **APK recomendado:** `artemis-tv-universal.apk`.
 - **Validado (2026-11-29):** vídeo **HEVC fluido** en el **Xiaomi TV Box S
   2.ª gen** físico con 1.0.2-TV. 1.0.3-TV conserva el pipeline, pendiente de

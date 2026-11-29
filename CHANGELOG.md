@@ -2,11 +2,11 @@
 
 > **Última release:** [v1.0.3-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.3-TV)
 > (2026-11-29).
-> **Estado:** publicada. El vídeo HEVC está validado en el Xiaomi TV Box S
-> 2.ª gen con 1.0.2-TV; 1.0.3-TV conserva el pipeline Amlogic y añade
-> hardening estructural, pendiente de revalidación física completa. Quedan
-> pendientes touchpad, mando PS5/DualSense y el resto de la checklist de
-> `MEMORIA_ARTEMIS_TV.md`.
+> **Estado:** publicada como **pre-release** (ID `462296203`). El vídeo HEVC
+> está validado en el Xiaomi TV Box S 2.ª gen con 1.0.2-TV; 1.0.3-TV conserva
+> el pipeline Amlogic y añade hardening estructural, pendiente de revalidación
+> física completa. Quedan pendientes touchpad, mando PS5/DualSense y el resto
+> de la checklist de `MEMORIA_ARTEMIS_TV.md`.
 
 ## 1.0.3-TV (versionCode 4) — 2026-11-29
 
