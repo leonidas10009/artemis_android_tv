@@ -157,19 +157,18 @@ public class StreamSettings extends AppCompatActivity {
         finish();
 
         // Language changes are handled via configuration changes in Android 13+,
-        // so manual activity relaunching is no longer required.
+        // but a full task restart is still the safest way to apply a manual locale
+        // override consistently across every screen.
         PreferenceConfiguration newPrefs = PreferenceConfiguration.readPreferences(this);
         if (!newPrefs.language.equals(previousPrefs.language)) {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                // Restart the PC view to apply UI changes
-                Intent intent = new Intent(this, PcView.class);
-                intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK);
-                startActivity(intent, null);
-            } else {
-                if (newPrefs.language == PreferenceConfiguration.DEFAULT_LANGUAGE) {
-                    Toast.makeText(this, "Language has been reset to default, please restart the app!", Toast.LENGTH_LONG).show();
-                    System.exit(0);
-                }
+            Toast.makeText(this, R.string.language_restart_required, Toast.LENGTH_LONG).show();
+            Intent intent = new Intent(this, PcView.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK);
+            try {
+                startActivity(intent);
+            } catch (RuntimeException e) {
+                // The task should still restart on the next launch.
+                LimeLog.warning("Unable to restart UI after language change: " + e.getMessage());
             }
         }
     }
@@ -419,13 +418,17 @@ public class StreamSettings extends AppCompatActivity {
             }
 
             // Remove PiP mode on devices pre-Oreo, where the feature is not available (some low RAM devices),
-            // and on Fire OS where it violates the Amazon App Store guidelines for some reason.
+            // on Fire OS where it violates the Amazon App Store guidelines for some reason,
+            // and on Android TV where the Game activity explicitly disables PiP.
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
                     !pm.hasSystemFeature("android.software.picture_in_picture") ||
-                    pm.hasSystemFeature("com.amazon.software.fireos")) {
+                    pm.hasSystemFeature("com.amazon.software.fireos") ||
+                    TvUiHelper.isTv(activity)) {
                 PreferenceCategory category =
                         (PreferenceCategory) findPreference("category_ui_settings");
-                category.removePreference(findPreference("checkbox_enable_pip"));
+                if (category != null) {
+                    category.removePreference(findPreference("checkbox_enable_pip"));
+                }
             }
 
             // Fire TV apps are not allowed to use WebViews or browsers, so hide the Help category
@@ -976,7 +979,7 @@ public class StreamSettings extends AppCompatActivity {
                         }
                         
                         // Format to max 3 decimal places
-                        String formattedValue = String.format("%.3f", refreshRate);
+                        String formattedValue = String.format(java.util.Locale.ROOT, "%.3f", refreshRate);
                         // Remove trailing zeros
                         formattedValue = formattedValue.replaceAll("0+$", "").replaceAll("\\.$", "");
 

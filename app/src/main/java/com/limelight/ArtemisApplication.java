@@ -1,7 +1,6 @@
 package com.limelight;
 
 import android.app.Application;
-import android.widget.Toast;
 
 import com.limelight.profiles.ProfilesManager;
 
@@ -11,7 +10,9 @@ public class ArtemisApplication extends Application {
         super.onCreate();
         ProfilesManager profilesManager = ProfilesManager.getInstance();
         if (!profilesManager.load(this)) {
-            Toast.makeText(this, R.string.profile_manager_failed_to_load, Toast.LENGTH_LONG).show();
+            // A Toast here is unsafe: Application.onCreate can run before any
+            // Activity/context UI is available (and breaks in unit tests/early boot).
+            LimeLog.warning("Unable to load profiles at application startup");
         }
     }
 }

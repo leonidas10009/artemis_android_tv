@@ -36,10 +36,13 @@ public class GameMenu implements Game.GameMenuCallbacks {
 
     public static final long KEY_UP_DELAY = 25;
     private static final long TEST_GAME_FOCUS_DELAY = 10;
+    private static final long MAX_GAME_FOCUS_WAIT_MS = 1500;
 
     public static final String PREF_NAME = "specialPrefs"; // SharedPreferences的名称
 
     public static final String KEY_NAME = "special_key"; // 要保存的键名称
+
+    private final Handler handler = new Handler(Looper.getMainLooper());
 
     public static class MenuOption {
         private final String label;
@@ -82,13 +85,24 @@ public class GameMenu implements Game.GameMenuCallbacks {
     }
 
     private void runWithGameFocus(Runnable runnable) {
+        runWithGameFocus(runnable, android.os.SystemClock.uptimeMillis() + MAX_GAME_FOCUS_WAIT_MS);
+    }
+
+    private void runWithGameFocus(Runnable runnable, long deadlineUptimeMs) {
         // Ensure that the Game activity is still active (not finished)
-        if (game.isFinishing()) {
+        if (game.isFinishing() || game.isDestroyed()) {
             return;
         }
         // Check if the game window has focus again, if not try again after delay
         if (!game.hasWindowFocus() && dialogScreenContext instanceof Game) {
-            new Handler().postDelayed(() -> runWithGameFocus(runnable), TEST_GAME_FOCUS_DELAY);
+            if (android.os.SystemClock.uptimeMillis() >= deadlineUptimeMs) {
+                // Don't spin forever if an OEM dialog keeps the focus. Run the action
+                // once and let the input/key path decide whether to deliver it.
+                com.limelight.LimeLog.warning("Game window did not regain focus; running menu action anyway");
+                runnable.run();
+                return;
+            }
+            handler.postDelayed(() -> runWithGameFocus(runnable, deadlineUptimeMs), TEST_GAME_FOCUS_DELAY);
             return;
         }
         // Game Activity has focus, run runnable
@@ -336,7 +350,7 @@ public class GameMenu implements Game.GameMenuCallbacks {
         options.add(new MenuOption(getString(R.string.game_menu_server_cmd), true,
                 () -> {
                     ArrayList<String> serverCmds = game.getServerCmds();
-                    if (serverCmds.isEmpty()) {
+                    if (serverCmds == null || serverCmds.isEmpty()) {
                         int themeResId = game.getApplicationInfo().theme;
                         Context themedContext = new ContextThemeWrapper(dialogScreenContext, themeResId);
                         AlertDialog emptyDialog = new AlertDialog.Builder(themedContext)

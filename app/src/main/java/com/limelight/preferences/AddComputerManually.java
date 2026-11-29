@@ -44,6 +44,7 @@ import androidx.appcompat.app.AppCompatActivity;
 public class AddComputerManually extends AppCompatActivity {
     private TextView hostText;
     private ComputerManagerService.ComputerManagerBinder managerBinder;
+    private volatile boolean serviceBound;
     private final LinkedBlockingQueue<String> computersToAdd = new LinkedBlockingQueue<>();
     private Thread addThread;
     private final ServiceConnection serviceConnection = new ServiceConnection() {
@@ -263,7 +264,7 @@ public class AddComputerManually extends AppCompatActivity {
     protected void onStop() {
         super.onStop();
 
-        Dialog.closeDialogs();
+        Dialog.closeDialogs(this);
         SpinnerDialog.closeDialogs(this);
     }
 
@@ -271,10 +272,12 @@ public class AddComputerManually extends AppCompatActivity {
     protected void onDestroy() {
         super.onDestroy();
 
-        if (managerBinder != null) {
-            joinAddThread();
+        joinAddThread();
+        if (serviceBound) {
             unbindService(serviceConnection);
+            serviceBound = false;
         }
+        managerBinder = null;
     }
 
     @Override
@@ -372,7 +375,7 @@ public class AddComputerManually extends AppCompatActivity {
         });
 
         // Bind to the ComputerManager service
-        bindService(new Intent(AddComputerManually.this,
+        serviceBound = bindService(new Intent(AddComputerManually.this,
                     ComputerManagerService.class), serviceConnection, Service.BIND_AUTO_CREATE);
 
 

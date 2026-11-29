@@ -93,6 +93,21 @@ public class EditProfileActivity extends AppCompatActivity {
             .replace(R.id.preferences_container, prefsFragment)
             .commit();
 
+        // TV-first explicit actions. Toolbar action items are not reliably reachable
+        // with a D-pad on every Android TV launcher/OEM.
+        View saveButton = findViewById(R.id.profileSaveButton);
+        if (saveButton != null) {
+            saveButton.setOnClickListener(v -> saveProfile());
+        }
+        View renameButton = findViewById(R.id.profileRenameButton);
+        if (renameButton != null) {
+            renameButton.setOnClickListener(v -> showRenameDialog());
+        }
+        View cancelButton = findViewById(R.id.profileCancelButton);
+        if (cancelButton != null) {
+            cancelButton.setOnClickListener(v -> finish());
+        }
+
         UiHelper.notifyNewRootView(this);
     }
 
@@ -383,7 +398,10 @@ public class EditProfileActivity extends AppCompatActivity {
         @Override
         public float getFloat(String key, float defValue) {
             Object value = values.get(key);
-            return value instanceof Float ? (Float) value : defValue;
+            if (value instanceof Number) {
+                return ((Number) value).floatValue();
+            }
+            return defValue;
         }
 
         @Override
@@ -395,7 +413,12 @@ public class EditProfileActivity extends AppCompatActivity {
         @Override
         public java.util.Set<String> getStringSet(String key, java.util.Set<String> defValues) {
             Object value = values.get(key);
-            return value instanceof java.util.Set ? (java.util.Set<String>) value : defValues;
+            if (value instanceof java.util.Set) {
+                @SuppressWarnings("unchecked")
+                java.util.Set<String> result = (java.util.Set<String>) value;
+                return result;
+            }
+            return defValues;
         }
 
         @Override

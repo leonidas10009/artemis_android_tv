@@ -19,6 +19,56 @@
             android:layout_height="?attr/actionBarSize"
             app:titleTextAppearance="@style/TextAppearance.Artemis.Title" />
 
+        <HorizontalScrollView
+            android:id="@+id/appActionScroll"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipToPadding="false"
+            android:fillViewport="true"
+            android:focusable="false"
+            android:focusableInTouchMode="false"
+            android:paddingStart="@dimen/artemis_spacing_xl"
+            android:paddingTop="@dimen/artemis_spacing_sm"
+            android:paddingEnd="@dimen/artemis_spacing_xl"
+            android:paddingBottom="@dimen/artemis_spacing_sm"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/tvProfilesButton"
+                    style="@style/Widget.Artemis.TvButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/artemis_tv_action_spacing"
+                    android:text="@string/action_profiles"
+                    app:icon="@drawable/ic_profiles" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/tvSettingsButton"
+                    style="@style/Widget.Artemis.TvButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/artemis_tv_action_spacing"
+                    android:text="@string/action_settings"
+                    app:icon="@drawable/ic_settings" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/tvHelpButton"
+                    style="@style/Widget.Artemis.TvButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/action_help"
+                    app:icon="@drawable/ic_help" />
+
+            </LinearLayout>
+
+        </HorizontalScrollView>
+
         <FrameLayout
             android:id="@+id/appFragmentContainer"
             android:layout_width="match_parent"

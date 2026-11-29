@@ -1,10 +1,75 @@
 # Changelog — Artemis TV
 
-> **Última release:** [v1.0.2-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.2-TV)
+> **Última release:** [v1.0.3-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.3-TV)
 > (2026-11-29).
-> **Estado:** publicada y **validada en vídeo** en el Xiaomi TV Box S 2.ª gen
-> (2026-11-29). Pendientes: touchpad, mando PS5/DualSense y resto de la
-> checklist de `MEMORIA_ARTEMIS_TV.md`.
+> **Estado:** publicada. El vídeo HEVC está validado en el Xiaomi TV Box S
+> 2.ª gen con 1.0.2-TV; 1.0.3-TV conserva el pipeline Amlogic y añade
+> hardening estructural, pendiente de revalidación física completa. Quedan
+> pendientes touchpad, mando PS5/DualSense y el resto de la checklist de
+> `MEMORIA_ARTEMIS_TV.md`.
+
+## 1.0.3-TV (versionCode 4) — 2026-11-29
+
+> Release de hardening estructural sobre 1.0.2-TV. Incluye los APKs firmados
+> arm64, universal y 32 bits, además del debug. La validación de vídeo
+> heredada corresponde a 1.0.2-TV; 1.0.3-TV no se ha revalidado todavía en
+> hardware físico.
+
+### Corregido
+
+- **Tests:** el suite vuelve a compilar y ejecutarse (56 pruebas). Se
+  actualizaron las referencias al rediseño TV (`addProfileButton`,
+  `tvProfilesButton`) y se añadieron pruebas de preferencias corruptas,
+  `forceTightThresholds`, compatibilidad de la clave JoyCon y validación de
+  `PosterContentProvider`.
+- **Lint:** 0 errores (antes 2). Se añadieron `CAPTURE_KEYBOARD` y
+  `POST_NOTIFICATIONS`; la captura de teclado y la notificación de pantalla
+  secundaria están protegidas con comprobaciones de permiso.
+- **Cancelación de conexión:** `connecting` ahora se activa antes de
+  `NvConnection.start()`; `stopConnection()` funciona durante el spinner y
+  `onDestroy()` actúa como red de seguridad. `NvConnection` ya no libera un
+  semáforo que no adquirió.
+- **Frame pacing:** se respeta la selección del usuario; se eliminó el
+  override que forzaba `BALANCED`.
+- **Ajustes muertos:** `forceTightThresholds` y `joyconfix` leen las claves
+  correctas; la opción de umbral estricto se aplica de verdad en el decoder.
+- **Ciclo de vida:** `PcView`/`AppView` desbinden con un flag independiente,
+  `waitForReady()` tiene timeout, `PcView.completeOnCreate()` es idempotente y
+  `AppView` no lanza pollers duplicados.
+- **Vídeo:** el mapa de latencias del decoder usa `ConcurrentHashMap` y está
+  acotado; el watchdog C2 solo se aplica a decoders C2; el pacing usa el
+  display de la Activity (pantalla secundaria incluida).
+- **3D:** el fallback GPU→NNAPI→CPU ya no lanza NPE si falla la creación del
+  delegate.
+- **Datos:** guardado atómico de perfiles, floats de perfil tolerantes a
+  `Double` de Gson, `PosterContentProvider` valida UUID/appId y rutas.
+- **TV:** botones enfocables de Guardar/Renombrar/Cancelar en perfiles y fila
+  de acciones en la lista de apps; preferencia PiP oculta en TV.
+- **Diálogos y menú:** `Dialog.closeDialogs(Activity)` cierra solo los diálogos
+  de la Activity que los abrió; el menú de juego deja de esperar el foco
+  indefinidamente (timeout de 1,5 s).
+- **Pantalla secundaria:** `ExternalDisplayControlActivity` no reintenta tras
+  `finish()`, cancela el handler y la notificación en `onDestroy()`, y oculta
+  el menú de juego.
+- **Servicios y red:** `ShortcutTrampoline` y `AddComputerManually` desbinden
+  solo si el `bindService()` tuvo éxito; el sondeo de equipos offline usa
+  backoff exponencial (1,5 s → 30 s).
+- **Internacionalización y UI:** comparaciones y formatos con `Locale.ROOT`,
+  layouts con `start/end`, tamaños de texto mínimos de 11sp y typos corregidos.
+- **Build:** debug sin R8, dependencias no usadas retiradas, release falla si
+  no hay keystore (override `-PallowUnsignedRelease` solo para pruebas),
+  workflow de CI para test/lint/assemble.
+- **Legal:** índice de componentes de terceros en `THIRD_PARTY_NOTICES.md`.
+
+### Notas
+
+- `allowBackup` pasa a `false` para no incluir `client.key`, `uniqueid` ni la
+  base de PCs en copias de seguridad.
+- Los APKs de `Release/` se regeneraron y firmaron para 1.0.3-TV, con
+  `versionCode` 4 y SHA-256 nuevos.
+- Ver `AUDITORIA_ESTRUCTURAL_2026-11-29.md` para el detalle y la priorización.
+
+---
 
 ## 1.0.2-TV (versionCode 3) — 2026-11-29
 

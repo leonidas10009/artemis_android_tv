@@ -13,11 +13,16 @@ import com.limelight.LimeLog;
 import com.limelight.preferences.PreferenceConfiguration;
 
 import java.io.File;
-import java.io.FileReader;
-import java.io.FileWriter;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.io.OutputStreamWriter;
 import java.io.Reader;
 import java.io.Writer;
+import java.nio.charset.StandardCharsets;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -74,7 +79,7 @@ public class ProfilesManager {
                 // We don't want to warn user about profile not exist
                 return true;
             }
-            try (Reader reader = new FileReader(file)) {
+            try (Reader reader = new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8)) {
                 Gson gson = new Gson();
                 Type type = new TypeToken<ProfilesData>(){}.getType();
                 ProfilesData data = gson.fromJson(reader, type);
@@ -110,16 +115,34 @@ public class ProfilesManager {
                 return false;
             }
             File file = new File(dir, PROFILES_FILE);
-            try (Writer writer = new FileWriter(file)) {
+            File tempFile = new File(dir, PROFILES_FILE + ".tmp");
+
+            // Write to a temporary file first and then replace the live file, so a
+            // crash or kill in the middle of a save cannot corrupt the profile store.
+            try (Writer writer = new OutputStreamWriter(new FileOutputStream(tempFile), StandardCharsets.UTF_8)) {
                 Gson gson = new Gson();
                 ProfilesData data = new ProfilesData();
                 data.profiles = new ArrayList<>(profiles.values());
                 data.activeProfileId = activeProfileId;
                 gson.toJson(data, writer);
-            } catch (IOException e) {
-                LimeLog.warning("ArtemisProfile: Failed to save profiles to file:" + e);
-                e.printStackTrace();
-                return false;
+                writer.flush();
+            }
+
+            if (!tempFile.renameTo(file)) {
+                // Windows/Robolectric can fail to replace an existing target. Keep a
+                // copy fallback so the save still succeeds, then remove the temp file.
+                try (InputStream in = new FileInputStream(tempFile);
+                     OutputStream out = new FileOutputStream(file)) {
+                    byte[] buffer = new byte[8192];
+                    int read;
+                    while ((read = in.read(buffer)) != -1) {
+                        out.write(buffer, 0, read);
+                    }
+                    out.flush();
+                } finally {
+                    //noinspection ResultOfMethodCallIgnored
+                    tempFile.delete();
+                }
             }
         } catch (Exception e) {
             LimeLog.warning("ArtemisProfile: Failed to save profiles:" + e);

@@ -146,10 +146,14 @@ public class ExternalDisplayControlActivity extends AppCompatActivity implements
     }
 
     private void initViews() {
+        if (isFinishing() || isDestroyed()) {
+            return;
+        }
         if (Game.instance == null) {
             if (failCount > 10) {
                 Toast.makeText(this, getString(R.string.no_game_instance), Toast.LENGTH_LONG).show();
                 finish();
+                return;
             }
             // Wait for the intent to get started
             handler.postDelayed(this::initViews, 500);
@@ -215,6 +219,15 @@ public class ExternalDisplayControlActivity extends AppCompatActivity implements
     protected void onDestroy() {
         super.onDestroy();
         instance = null;
+        handler.removeCallbacksAndMessages(null);
+        if (gameMenu != null) {
+            gameMenu.hideMenu();
+        }
+        NotificationManager notificationManager =
+                (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+        if (notificationManager != null) {
+            notificationManager.cancel(SECONDARY_SCREEN_NOTIFICATION_ID);
+        }
     }
 
     @Override
@@ -524,7 +537,17 @@ public class ExternalDisplayControlActivity extends AppCompatActivity implements
     }
 
     private void showStickyNotification() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                        != PackageManager.PERMISSION_GRANTED) {
+            LimeLog.warning("POST_NOTIFICATIONS not granted; secondary display notification skipped");
+            return;
+        }
+
         NotificationManager notificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+        if (notificationManager == null) {
+            return;
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel channel = new NotificationChannel(NOTIFICATION_CHANNEL_ID, getString(R.string.notification_channel_name), NotificationManager.IMPORTANCE_LOW);
             channel.setShowBadge(false);

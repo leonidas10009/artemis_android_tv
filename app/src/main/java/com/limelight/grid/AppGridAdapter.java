@@ -90,8 +90,8 @@ public class AppGridAdapter extends GenericGridAdapter<AppView.AppObject> {
         LimeLog.info("Art scaling divisor: " + scalingDivisor);
 
         if (loader != null) {
-            // Cancel operations on the old loader
-            cancelQueuedOperations();
+            // Release the old loader's worker threads before creating a new one.
+            loader.shutdown();
         }
 
         this.loader = new CachedAppAssetLoader(computer, scalingDivisor,
@@ -107,9 +107,21 @@ public class AppGridAdapter extends GenericGridAdapter<AppView.AppObject> {
     }
 
     public void cancelQueuedOperations() {
-        loader.cancelForegroundLoads();
-        loader.cancelBackgroundLoads();
-        loader.freeCacheMemory();
+        if (loader != null) {
+            loader.cancelForegroundLoads();
+            loader.cancelBackgroundLoads();
+            loader.freeCacheMemory();
+        }
+    }
+
+    /**
+     * Stops all asset worker threads. Call from the Activity's onDestroy().
+     */
+    public void shutdown() {
+        if (loader != null) {
+            loader.shutdown();
+            loader = null;
+        }
     }
 
     private static void sortList(List<AppView.AppObject> list) {

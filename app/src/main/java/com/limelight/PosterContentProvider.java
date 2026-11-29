@@ -12,7 +12,9 @@ import com.limelight.grid.assets.DiskAssetLoader;
 
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.util.List;
+import java.util.UUID;
 
 public class PosterContentProvider extends ContentProvider {
 
@@ -53,7 +55,35 @@ public class PosterContentProvider extends ContentProvider {
         }
         String appId = segments.get(APP_ID_PATH_INDEX);
         String uuid = segments.get(COMPUTER_UUID_PATH_INDEX);
-        File file = mDiskAssetLoader.getFile(uuid, Integer.parseInt(appId));
+
+        // This provider is exported for the TV launcher. Validate path components
+        // before touching the filesystem: a malformed URI must not crash the provider
+        // or escape the box-art cache directory.
+        try {
+            UUID.fromString(uuid);
+        } catch (IllegalArgumentException e) {
+            throw new FileNotFoundException("Invalid computer UUID");
+        }
+
+        final int parsedAppId;
+        try {
+            parsedAppId = Integer.parseInt(appId);
+        } catch (NumberFormatException e) {
+            throw new FileNotFoundException("Invalid app id");
+        }
+
+        File file = mDiskAssetLoader.getFile(uuid, parsedAppId);
+        File cacheRoot = new File(getContext().getCacheDir(), "boxart");
+        try {
+            String canonicalRoot = cacheRoot.getCanonicalPath() + File.separator;
+            String canonicalFile = file.getCanonicalPath();
+            if (!canonicalFile.startsWith(canonicalRoot)) {
+                throw new FileNotFoundException("Invalid box-art path");
+            }
+        } catch (IOException e) {
+            throw new FileNotFoundException("Unable to resolve box-art path");
+        }
+
         if (file.exists()) {
             return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY);
         }

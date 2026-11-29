@@ -213,7 +213,7 @@ public class PairingManager {
             try {
                 MessageDigest digest = MessageDigest.getInstance("SHA-256");
                 String plainText = pin + saltStr + passphrase;
-                byte[] hash = digest.digest(plainText.getBytes());
+                byte[] hash = digest.digest(plainText.getBytes(java.nio.charset.StandardCharsets.UTF_8));
 
                 StringBuilder hexString = new StringBuilder();
                 for (byte b : hash) {

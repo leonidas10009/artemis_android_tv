@@ -138,6 +138,9 @@ public class PreferenceConfiguration {
     private static final String CHECKBOX_TRACKPAD_SWAP_AXIS = "checkbox_trackpad_swap_axis";
 
     private static final String CHECKBOX_ENABLE_COMMIT_TEXT = "checkbox_enable_commit_text";
+    private static final String CHECKBOX_FORCE_TIGHT_THRESHOLDS = "checkbox_forceTightThresholds";
+    private static final String CHECKBOX_ENABLE_JOYCONFIX = "checkbox_enable_joyconfix";
+    private static final String LEGACY_CHECKBOX_ENABLE_JOYCONFIX = "checkbox_joycon_fix";
 
     static final String DEFAULT_RESOLUTION = "1920x1080";
     static final String DEFAULT_FPS = "60";
@@ -470,11 +473,42 @@ public class PreferenceConfiguration {
     }
 
     private static int getWidthFromResolutionString(String resString) {
-        return Integer.parseInt(resString.split("x")[0]);
+        try {
+            return Integer.parseInt(resString.split("x")[0]);
+        } catch (RuntimeException e) {
+            return 1280;
+        }
     }
 
     private static int getHeightFromResolutionString(String resString) {
-        return Integer.parseInt(resString.split("x")[1]);
+        try {
+            return Integer.parseInt(resString.split("x")[1]);
+        } catch (RuntimeException e) {
+            return 720;
+        }
+    }
+
+    private static int parseIntOrDefault(String value, int defaultValue) {
+        if (value == null) {
+            return defaultValue;
+        }
+        try {
+            return Integer.parseInt(value.trim());
+        } catch (NumberFormatException e) {
+            return defaultValue;
+        }
+    }
+
+    private static float parseFloatOrDefault(String value, float defaultValue) {
+        if (value == null) {
+            return defaultValue;
+        }
+        try {
+            float parsed = Float.parseFloat(value.trim());
+            return !Float.isNaN(parsed) && !Float.isInfinite(parsed) && parsed > 0 ? parsed : defaultValue;
+        } catch (NumberFormatException e) {
+            return defaultValue;
+        }
     }
 
     private static String getResolutionString(int width, int height) {
@@ -498,7 +532,7 @@ public class PreferenceConfiguration {
     public static int getDefaultBitrate(String resString, String fpsString) {
         int width = getWidthFromResolutionString(resString);
         int height = getHeightFromResolutionString(resString);
-        int fps = Math.round(Float.parseFloat(fpsString));
+        int fps = Math.round(parseFloatOrDefault(fpsString, 60f));
 
         // This logic is shamelessly stolen from Moonlight Qt:
         // https://github.com/moonlight-stream/moonlight-qt/blob/master/app/settings/streamingpreferences.cpp
@@ -799,7 +833,8 @@ private static int getFramePacingValue(Context context) {
 
             config.width = PreferenceConfiguration.getWidthFromResolutionString(resStr);
             config.height = PreferenceConfiguration.getHeightFromResolutionString(resStr);
-            config.fps = Float.parseFloat(prefs.getString(FPS_PREF_STRING, PreferenceConfiguration.DEFAULT_FPS));
+            config.fps = parseFloatOrDefault(prefs.getString(FPS_PREF_STRING, PreferenceConfiguration.DEFAULT_FPS),
+                    Float.parseFloat(PreferenceConfiguration.DEFAULT_FPS));
         }
 
         if (prefs.contains(LEGACY_STRETCH_PREF_STRING)) {
@@ -891,12 +926,18 @@ private static int getFramePacingValue(Context context) {
         config.fullScreen = prefs.getBoolean(FULL_SCREEN_PREF_STRING, DEFAULT_FULL_SCREEN);
 
         String renderMode = prefs.getString("render_mode_list", "0");
-        int renderModeInt = Integer.parseInt(renderMode);
+        int renderModeInt = parseIntOrDefault(renderMode, 0);
+        if (renderModeInt < 0 || renderModeInt > 2) {
+            renderModeInt = 0;
+        }
         config.renderMode = renderModeInt;
 
         // Read mouse mode and set touch settings accordingly
         String mouseMode = prefs.getString("mouse_mode_list", "0");
-        int mouseModeInt = Integer.parseInt(mouseMode);
+        int mouseModeInt = parseIntOrDefault(mouseMode, 0);
+        if (mouseModeInt < 0 || mouseModeInt > 5) {
+            mouseModeInt = 0;
+        }
         switch (mouseModeInt) {
             case 0: // Multi-touch
                 config.enableMultiTouchScreen = true;
@@ -936,6 +977,7 @@ private static int getFramePacingValue(Context context) {
         config.vibrateFallbackToDevice = prefs.getBoolean(VIBRATE_FALLBACK_PREF_STRING, DEFAULT_VIBRATE_FALLBACK);
         config.vibrateFallbackToDeviceStrength = prefs.getInt(VIBRATE_FALLBACK_STRENGTH_PREF_STRING, DEFAULT_VIBRATE_FALLBACK_STRENGTH);
         config.flipFaceButtons = prefs.getBoolean(FLIP_FACE_BUTTONS_PREF_STRING, DEFAULT_FLIP_FACE_BUTTONS);
+        config.forceTightThresholds = prefs.getBoolean(CHECKBOX_FORCE_TIGHT_THRESHOLDS, false);
 //        config.touchscreenTrackpad = prefs.getBoolean(TOUCHSCREEN_TRACKPAD_PREF_STRING, DEFAULT_TOUCHSCREEN_TRACKPAD);
         config.enableLatencyToast = prefs.getBoolean(LATENCY_TOAST_PREF_STRING, DEFAULT_LATENCY_TOAST);
         config.enableBackMenu = prefs.getBoolean(CHECKBOX_ENABLE_QUIT_DIALOG,true);
@@ -950,8 +992,9 @@ private static int getFramePacingValue(Context context) {
         config.enableKeyboard = prefs.getBoolean(CHECKBOX_ENABLE_KEYBOARD,false);
 
         config.enableKeyboardVibrate = prefs.getBoolean(CHECKBOX_ENABLE_KEYBOARD_VIBRATE,false);
-        //兼容joycon手柄
-        config.enableJoyConFix = prefs.getBoolean("checkbox_joycon_fix",false);
+        //兼容joycon手柄. Accept the legacy key as a migration fallback.
+        config.enableJoyConFix = prefs.getBoolean(CHECKBOX_ENABLE_JOYCONFIX,
+                prefs.getBoolean(LEGACY_CHECKBOX_ENABLE_JOYCONFIX, false));
         //全键盘透明度
         config.oscKeyboardOpacity = prefs.getInt("seekbar_keyboard_axi_opacity",DEFAULT_OPACITY);
 

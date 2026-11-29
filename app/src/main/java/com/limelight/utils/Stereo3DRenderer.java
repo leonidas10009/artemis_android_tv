@@ -509,7 +509,7 @@ public class Stereo3DRenderer implements GLSurfaceView.Renderer, SurfaceTexture.
                 int aiOutCap = filledOutputBuffers.size() + filledOutputBuffers.remainingCapacity();
                 int freeSmoothCap = freeSmoothedBuffers.size() + freeSmoothedBuffers.remainingCapacity();
 
-                String queueStatus = String.format(
+                String queueStatus = String.format(java.util.Locale.ROOT,
                         "Queues (Free/Cap) | FreeInput: %d/%d, To_AI: %d/%d, From_AI: %d/%d, Free_Smooth: %d/%d",
                         freeInputBuffers.remainingCapacity(), freeInputCap,
                         inferenceInputQueue.remainingCapacity(), aiInCap,
@@ -687,37 +687,50 @@ public class Stereo3DRenderer implements GLSurfaceView.Renderer, SurfaceTexture.
     }
 
     private void initializeTfLite() {
-        Interpreter.Options options = new Interpreter.Options();
-
+        GpuDelegate candidateGpu = null;
         try {
             GpuDelegate.Options gpuOptions = new GpuDelegate.Options();
             gpuOptions.setQuantizedModelsAllowed(true);
             gpuOptions.setPrecisionLossAllowed(true);
             gpuOptions.setInferencePreference(GpuDelegateFactory.Options.INFERENCE_PREFERENCE_SUSTAINED_SPEED);
-            gpuDelegate = new GpuDelegate(gpuOptions);
-            options.addDelegate(gpuDelegate);
-            LimeLog.info("GPU Delegate aktiviert");
+            Interpreter.Options gpuInterpreterOptions = new Interpreter.Options();
+            candidateGpu = new GpuDelegate(gpuOptions);
+            gpuInterpreterOptions.addDelegate(candidateGpu);
+            tflite = new Interpreter(loadModelFile(context, AI_MODEL), gpuInterpreterOptions);
+            gpuDelegate = candidateGpu;
+            candidateGpu = null;
             renderer = "GPU";
-            tflite = new Interpreter(loadModelFile(context, AI_MODEL), options);
+            LimeLog.info("GPU Delegate activado");
         } catch (Exception e) {
-            LimeLog.info("GPU Delegate nicht verfügbar: " + e.getMessage());
-            gpuDelegate.close();
+            LimeLog.info("GPU Delegate no disponible: " + e.getMessage());
+            if (candidateGpu != null) {
+                candidateGpu.close();
+            }
+            if (gpuDelegate != null) {
+                gpuDelegate.close();
+                gpuDelegate = null;
+            }
+
+            NnApiDelegate candidateNnApi = null;
             try {
-                nnApiDelegate = new NnApiDelegate();
-                options.addDelegate(nnApiDelegate);
-                tflite = new Interpreter(loadModelFile(context, AI_MODEL), options);
-                LimeLog.info("NNAPI Delegate aktiviert");
+                Interpreter.Options nnApiOptions = new Interpreter.Options();
+                candidateNnApi = new NnApiDelegate();
+                nnApiOptions.addDelegate(candidateNnApi);
+                tflite = new Interpreter(loadModelFile(context, AI_MODEL), nnApiOptions);
+                nnApiDelegate = candidateNnApi;
+                candidateNnApi = null;
                 renderer = "NNAPI";
+                LimeLog.info("NNAPI Delegate activado");
             } catch (Exception exception) {
-                LimeLog.info("NNAPI Delegate nicht verfügbar: " + e.getMessage());
-                nnApiDelegate.close();
-                try {
-                    LimeLog.info("Fallback: CPU");
-                    tflite = new Interpreter(loadModelFile(context, AI_MODEL), options);
-                    renderer = "CPU";
-                } catch (Exception ex) {
-                    reinitializeTfLiteOnCpu();
+                LimeLog.info("NNAPI Delegate no disponible: " + exception.getMessage());
+                if (candidateNnApi != null) {
+                    candidateNnApi.close();
                 }
+                if (nnApiDelegate != null) {
+                    nnApiDelegate.close();
+                    nnApiDelegate = null;
+                }
+                reinitializeTfLiteOnCpu();
             }
         }
     }
@@ -731,25 +744,31 @@ public class Stereo3DRenderer implements GLSurfaceView.Renderer, SurfaceTexture.
             gpuDelegate.close();
             gpuDelegate = null;
         }
+        if (nnApiDelegate != null) {
+            nnApiDelegate.close();
+            nnApiDelegate = null;
+        }
 
         try {
             Interpreter.Options options = new Interpreter.Options();
-            options.setUseNNAPI(true);
+            options.setUseNNAPI(false);
             options.setNumThreads(4);
             tflite = new Interpreter(loadModelFile(context, AI_MODEL), options);
+            renderer = "CPU";
             LimeLog.info("Successfully re-initialized TFLite interpreter on CPU.");
-        } catch (IOException e) {
+        } catch (Exception e) {
             LimeLog.severe("Failed to re-initialize TFLite model on CPU: " + e.getMessage());
         }
     }
 
     private MappedByteBuffer loadModelFile(Context context, String modelPath) throws IOException {
-        AssetFileDescriptor fileDescriptor = context.getAssets().openFd(modelPath);
-        FileInputStream inputStream = new FileInputStream(fileDescriptor.getFileDescriptor());
-        FileChannel fileChannel = inputStream.getChannel();
-        long startOffset = fileDescriptor.getStartOffset();
-        long declaredLength = fileDescriptor.getDeclaredLength();
-        return fileChannel.map(FileChannel.MapMode.READ_ONLY, startOffset, declaredLength);
+        try (AssetFileDescriptor fileDescriptor = context.getAssets().openFd(modelPath);
+             FileInputStream inputStream = new FileInputStream(fileDescriptor.getFileDescriptor());
+             FileChannel fileChannel = inputStream.getChannel()) {
+            long startOffset = fileDescriptor.getStartOffset();
+            long declaredLength = fileDescriptor.getDeclaredLength();
+            return fileChannel.map(FileChannel.MapMode.READ_ONLY, startOffset, declaredLength);
+        }
     }
 
     @Override

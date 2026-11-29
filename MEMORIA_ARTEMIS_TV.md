@@ -4,7 +4,7 @@
 > Última actualización: **2026-11-29**.
 > Proyecto: `E:\ProyectoProgramacion\apolo_V2026\artemis_android_tv`
 > Repositorio: <https://github.com/leonidas10009/artemis_android_tv>
-> Versión: **Artemis TV 1.0.2-TV (versionCode 3)**
+> Versión: **Artemis TV 1.0.3-TV (versionCode 4)**
 > Base: **Artemis 1.0.3** + **Moonlight v12.2** (`b48494c`).
 
 ---
@@ -12,12 +12,12 @@
 ## 0. Resumen ejecutivo
 
 - **Estado (2026-11-29):** edición TV compilada, firmada y publicada. La última
-  release es **v1.0.2-TV**, con el workaround de HEVC para decoders Amlogic.
-  **Vídeo HEVC validado y fluido en el Xiaomi TV Box S 2.ª gen físico.**
-  Quedan pendientes el touchpad, el mando PS5/DualSense y el resto de la
-  checklist 5.2.
-- **Release actual:** `v1.0.2-TV` (release ID `461936798`), tag `v1.0.2-TV`,
-  commit `7ad8d5a`.
+  release es **v1.0.3-TV**, que añade el hardening estructural sobre el
+  workaround de HEVC para decoders Amlogic de 1.0.2-TV. **Vídeo HEVC validado
+  y fluido en el Xiaomi TV Box S 2.ª gen físico con 1.0.2-TV**; 1.0.3-TV está
+  pendiente de revalidación física. Quedan pendientes el touchpad, el mando
+  PS5/DualSense y el resto de la checklist 5.2.
+- **Release actual:** `v1.0.3-TV`, tag `v1.0.3-TV`.
 - **Release:** `Release\artemis-tv.apk` (arm64-v8a, firmado con la keystore
   de Artemis 2026).
 - **Debug:** `Release\artemis-tv-debug.apk` (arm64-v8a, clave debug).
@@ -30,15 +30,16 @@
   perfiles TV-first, menú en juego sin opciones táctiles.
 - **Entrada:** OK/Select por HDMI-CEC remapeado a Enter; PiP desactivado en TV.
 - **Defaults:** 1080p60 en instalaciones nuevas.
-- **Vídeo:** workaround Amlogic HEVC low-latency en 1.0.2-TV, validado con
-  HEVC fluido en el Mi Box S 2.ª gen. Para otros boxes Amlogic que sigan en
-  negro: **Ajustes → Change codec settings → Prefer H.264**.
+- **Vídeo:** workaround Amlogic HEVC low-latency introducido en 1.0.2-TV y
+  validado con HEVC fluido en el Mi Box S 2.ª gen; 1.0.3-TV conserva el
+  pipeline. Para otros boxes Amlogic que sigan en negro: **Ajustes → Change
+  codec settings → Prefer H.264**.
 - **Validación:** build release/debug correctos, R8/lintVital correctos,
   firma verificada y prueba funcional en **Google TV API 36 x86_64**
   (`tv_1080p`): emparejamiento, lista de apps, foco D-pad, long-press OK,
   gamepad A/B, acciones TV y arranque de 1.0.2-TV. **Prueba física:** vídeo
-  HEVC fluido en el Mi Box S 2.ª gen. **Pendiente:** touchpad, mando PS5 y
-  checklist 5.2.
+  HEVC fluido en el Mi Box S 2.ª gen con 1.0.2-TV. **Pendiente:** revalidar
+  1.0.3-TV, touchpad, mando PS5 y checklist 5.2.
 
 ### 0.1 Historial de releases
 
@@ -47,8 +48,9 @@
 | `v1.0.0-TV` | 2026-11-28 | Edición TV inicial: UI D-pad, diálogos, perfiles, CEC, 4K, touchpad PS5. |
 | `v1.0.1-TV` | 2026-11-29 | Long-press OK al soltar, botón **Salir**, navegación ARRIBA. |
 | `v1.0.2-TV` | 2026-11-29 | Workaround **Amlogic HEVC low-latency** (pantalla negra/diapositiva). |
+| `v1.0.3-TV` | 2026-11-29 | Hardening estructural: gates, ciclo de vida, concurrencia, perfiles, TV, CI y release. |
 
-**Última release:** <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.2-TV>
+**Última release:** <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.3-TV>
 
 > **Validación física (2026-11-29):** Xiaomi TV Box S 2.ª gen (MDZ-28-AA,
 > S905X4) con **1.0.2-TV** y `artemis-tv-universal.apk`: vídeo **HEVC fluido**.
@@ -62,8 +64,8 @@
 | Elemento | Valor |
 |---|---|
 | Producto | Artemis TV |
-| Versión | **1.0.2-TV** |
-| versionCode | **3** |
+| Versión | **1.0.3-TV** |
+| versionCode | **4** |
 | Paquete release | `com.leonidas10009.artemis2026.tv` |
 | Paquete debug | `com.leonidas10009.artemis2026.tv.debug` |
 | Label | **Artemis TV** |
@@ -117,7 +119,7 @@ El motor de streaming es el mismo: no se tocaron
 ### 3.1 Proyecto y manifiesto
 
 - Nuevo proyecto Gradle autónomo en `artemis_android_tv`.
-- `applicationId` `.tv`, label **Artemis TV**, versión `1.0.2-TV`.
+- `applicationId` `.tv`, label **Artemis TV**, versión `1.0.3-TV`.
 - Un solo flavor `nonRoot_game`; se eliminó el flavor `root`.
 - Exportación automática a `Release\artemis-tv.apk` y
   `Release\artemis-tv-debug.apk`.
@@ -440,7 +442,7 @@ $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
 `aapt dump badging` confirma:
 
 - `package: com.leonidas10009.artemis2026.tv.debug`
-- `versionName='1.0.2-TV'`, `versionCode='3'`
+- `versionName='1.0.3-TV'`, `versionCode='4'`
 - `application-label:'Artemis TV'`
 - `banner='res/drawable-xhdpi-v4/atv_banner.png'`
 - `leanback-launchable-activity: com.limelight.PcView`
@@ -490,8 +492,9 @@ además con `-PuniversalApk`. El manifiesto usa el placeholder
   permite bajar con D-pad.
 - [x] Botón **Salir** cierra la app y vuelve al launcher de Google TV.
 - [x] Workaround **Amlogic HEVC**: se omiten las extensiones low-latency de
-  MediaCodec en `c2.amlogic.hevc.decoder`; compilado en 1.0.2-TV. Pendiente de
-  validar en el Mi Box S 2.ª gen físico.
+  MediaCodec en `c2.amlogic.hevc.decoder`; compilado en 1.0.2-TV y validado en
+  el Mi Box S 2.ª gen físico. 1.0.3-TV conserva el pipeline, pendiente de
+  revalidación.
 - [x] Emparejamiento con Apollo (`GAMING-RTX`, 192.168.18.3).
 - [x] Apertura de `AppView` tras emparejar.
 - [x] Lista de apps cargada correctamente tras subir el timeout de `/applist`
@@ -626,8 +629,9 @@ Después se crea la release en GitHub con los seis assets:
 | `v1.0.0-TV` | `461905313` | <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.0-TV> |
 | `v1.0.1-TV` | `461928692` | <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.1-TV> |
 | `v1.0.2-TV` | `461936798` | <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.2-TV> |
+| `v1.0.3-TV` | `—` | <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.3-TV> |
 
-`v1.0.2-TV` es la release marcada como **latest**.
+`v1.0.3-TV` es la release marcada como **latest**.
 
 ---
 
@@ -673,16 +677,17 @@ Después se crea la release en GitHub con los seis assets:
 
 ## 10. Estado final (2026-11-29)
 
-La edición TV está **compilada, firmada y publicada** como **1.0.2-TV**. El
+La edición TV está **compilada, firmada y publicada** como **1.0.3-TV**. El
 motor de streaming se conserva sin cambios y la experiencia de 10 pies está
-cubierta: foco, acciones, perfiles, ajustes, alta manual, menú en juego, CEC y
-el workaround de HEVC Amlogic.
+cubierta: foco, acciones, perfiles, ajustes, alta manual, menú en juego, CEC,
+el workaround de HEVC Amlogic y el hardening estructural de la auditoría 2026.
 
-- **Release latest:** [v1.0.2-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.2-TV)
-  (release ID `461936798`, tag `v1.0.2-TV`, commit `7ad8d5a`).
+- **Release latest:** [v1.0.3-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.3-TV)
+  (release ID `—`, tag `v1.0.3-TV`, commit `—`).
 - **APK recomendado:** `artemis-tv-universal.apk`.
 - **Validado (2026-11-29):** vídeo **HEVC fluido** en el **Xiaomi TV Box S
-  2.ª gen** físico con 1.0.2-TV.
+  2.ª gen** físico con 1.0.2-TV. 1.0.3-TV conserva el pipeline, pendiente de
+  revalidación física.
 - **Pendiente:** touchpad y mando PS5/DualSense (problemas de uso), 4K real,
   audio y checklist 5.2 completa. Ver sección 3.10.
 - La release se considera **de prueba** hasta completar la validación de

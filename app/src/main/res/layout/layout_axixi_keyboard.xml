@@ -16,7 +16,7 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="150"
-            android:layout_marginRight="5dp"
+            android:layout_marginEnd="5dp"
             android:background="@drawable/bg_ax_keyboard_button"
             android:gravity="center"
             android:tag="111"
@@ -147,7 +147,7 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="100"
-            android:layout_marginLeft="5dp"
+            android:layout_marginStart="5dp"
             android:background="@drawable/bg_ax_keyboard_button"
             android:gravity="center"
             android:tag="124"
@@ -730,7 +730,7 @@
             android:gravity="center"
             android:tag="hide"
             android:text="@string/virtual_keyboard_hide"
-            android:textSize="8sp" />
+            android:textSize="11sp" />
     </LinearLayout>
 
     <LinearLayout
@@ -772,8 +772,8 @@
         <TextView
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_marginLeft="5dp"
-            android:layout_marginRight="5dp"
+            android:layout_marginStart="5dp"
+            android:layout_marginEnd="5dp"
             android:layout_weight="310"
             android:background="@drawable/bg_ax_keyboard_button"
             android:gravity="center"
@@ -809,7 +809,7 @@
             android:gravity="center"
             android:tag="122"
             android:text="Home"
-            android:textSize="10sp" />
+            android:textSize="11sp" />
 
         <TextView
             android:layout_width="0dp"
@@ -819,7 +819,7 @@
             android:gravity="center"
             android:tag="123"
             android:text="End"
-            android:textSize="10sp" />
+            android:textSize="11sp" />
 
         <TextView
             android:layout_width="0dp"
@@ -829,7 +829,7 @@
             android:gravity="center"
             android:tag="92"
             android:text="PgUp"
-            android:textSize="10sp" />
+            android:textSize="11sp" />
 
         <TextView
             android:layout_width="0dp"
@@ -839,7 +839,7 @@
             android:gravity="center"
             android:tag="93"
             android:text="PgDn"
-            android:textSize="10sp" />
+            android:textSize="11sp" />
 
 
         <TextView

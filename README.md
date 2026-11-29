@@ -7,7 +7,7 @@
 Edición **dedicada a Android TV** de **Artemis 2026**, el cliente de streaming
 para **Apollo/Sunshine** basado en **Moonlight**.
 
-> **Versión:** `1.0.2-TV` (versionCode `3`)
+> **Versión:** `1.0.3-TV` (versionCode `4`)
 > **Paquete release:** `com.leonidas10009.artemis2026.tv`
 > **Paquete debug:** `com.leonidas10009.artemis2026.tv.debug`
 > **Base:** Artemis `1.0.3` + Moonlight `v12.2` (`b48494c`)
@@ -25,12 +25,13 @@ LizardByte ni Google. Artemis TV conserva la licencia GPLv3 del proyecto base.
 
 - **Vídeo validado en el Xiaomi TV Box S 2.ª gen (2026-11-29).** La versión
   **1.0.2-TV** reproduce HEVC de forma fluida en el box físico con el
-  workaround Amlogic.
-- **Release:** [v1.0.2-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.2-TV),
-  tag `v1.0.2-TV`, commit `7ad8d5a`.
-- **Pendiente:** touchpad y mando PS5/DualSense (problemas de uso detectados en
-  la prueba física) y resto de la checklist de TV (`MEMORIA_ARTEMIS_TV.md`,
-  sección 5.2).
+  workaround Amlogic; **1.0.3-TV** conserva ese pipeline y añade el hardening
+  estructural.
+- **Release:** [v1.0.3-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.3-TV),
+  tag `v1.0.3-TV`.
+- **Pendiente:** revalidar 1.0.3-TV en hardware, además de touchpad y mando
+  PS5/DualSense (problemas de uso detectados en la prueba física) y el resto
+  de la checklist de TV (`MEMORIA_ARTEMIS_TV.md`, sección 5.2).
 - **Si otro box Amlogic sigue en negro:** en Ajustes → **Change codec
   settings**, selecciona **Prefer H.264**.
 
@@ -157,7 +158,22 @@ Compilar variantes de compatibilidad:
 ```
 
 `local.properties` debe apuntar al SDK local. `keystore.properties` no se
-versiona: contiene la ruta y las contraseñas de firma.
+versiona: contiene la ruta y las contraseñas de firma. **El build release falla
+si `keystore.properties` no existe**; para una compilación local sin firmar usa
+`-PallowUnsignedRelease` (ese APK no debe publicarse).
+
+Validación de calidad:
+
+```powershell
+.\gradlew.bat :app:testNonRoot_gameDebugUnitTest --no-daemon
+.\gradlew.bat :app:lintNonRoot_gameDebug --no-daemon
+```
+
+El repositorio incluye `.github/workflows/android.yml` para ejecutar tests,
+lint y el APK debug en cada push/PR.
+
+La auditoría estructural y el plan de mantenimiento están en
+[`AUDITORIA_ESTRUCTURAL_2026-11-29.md`](AUDITORIA_ESTRUCTURAL_2026-11-29.md).
 
 ---
 
@@ -172,6 +188,8 @@ artemis_android_tv/
 │  └─ src/nonRoot_game/AndroidManifest.xml
 ├─ INVESTIGACION_ANDROID_TV.md           # auditoría y decisiones
 ├─ MEMORIA_ARTEMIS_TV.md                 # estado, build y mantenimiento
+├─ AUDITORIA_ESTRUCTURAL_2026-11-29.md   # revisión estructural y plan de calidad
+├─ .github/workflows/android.yml         # CI: tests, lint y APK debug
 ├─ README_ARTEMIS_BASE.md                # snapshot histórico 1.0.0-TV (no vigente)
 ├─ CHANGELOG_ARTEMIS_BASE.md             # changelog de la base móvil
 ├─ Release/                              # APKs exportados (versionados y assets de release)
@@ -193,6 +211,11 @@ artemis_android_tv/
   Es documentación del host, no del cliente TV.
 - [`MEMORIA_ARTEMIS.md`](MEMORIA_ARTEMIS.md): memoria técnica de la base
   Artemis 2026 (motor, mandos, actualización, incidencias).
+- [`AUDITORIA_ESTRUCTURAL_2026-11-29.md`](AUDITORIA_ESTRUCTURAL_2026-11-29.md):
+  auditoría estructural, hallazgos P0–P3, plan de remediación y estado de las
+  correcciones aplicadas.
+- [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md): índice de componentes de
+  terceros y licencias para revisión antes de distribuir.
 
 ---
 

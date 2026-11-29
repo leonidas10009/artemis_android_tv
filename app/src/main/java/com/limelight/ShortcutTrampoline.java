@@ -55,6 +55,7 @@ public class ShortcutTrampoline extends AppCompatActivity {
     private SpinnerDialog blockingLoadSpinner;
 
     private ComputerManagerService.ComputerManagerBinder managerBinder;
+    private volatile boolean serviceBound;
 
     private static final String TAG = "ShortcutTrampoline";
 
@@ -69,6 +70,16 @@ public class ShortcutTrampoline extends AppCompatActivity {
                 public void run() {
                     // Wait for the binder to be ready
                     localBinder.waitForReady();
+
+                    if (isFinishing() || isDestroyed()) {
+                        runOnUiThread(() -> {
+                            if (serviceBound) {
+                                unbindService(serviceConnection);
+                                serviceBound = false;
+                            }
+                        });
+                        return;
+                    }
 
                     // Now make the binder visible
                     managerBinder = localBinder;
@@ -90,6 +101,7 @@ public class ShortcutTrampoline extends AppCompatActivity {
                         if (managerBinder != null) {
                             unbindService(serviceConnection);
                             managerBinder = null;
+                            serviceBound = false;
                         }
 
                         return;
@@ -224,6 +236,7 @@ public class ShortcutTrampoline extends AppCompatActivity {
                                             managerBinder.stopPolling();
                                             unbindService(serviceConnection);
                                             managerBinder = null;
+                                            serviceBound = false;
                                         }
                                     }
                                 });
@@ -501,7 +514,7 @@ public class ShortcutTrampoline extends AppCompatActivity {
         }
 
         // Bind to the computer manager service
-        bindService(new Intent(this, ComputerManagerService.class), serviceConnection,
+        serviceBound = bindService(new Intent(this, ComputerManagerService.class), serviceConnection,
                 Service.BIND_AUTO_CREATE);
 
         blockingLoadSpinner = SpinnerDialog.displayDialog(this, getResources().getString(R.string.conn_establishing_title),
@@ -517,12 +530,15 @@ public class ShortcutTrampoline extends AppCompatActivity {
             blockingLoadSpinner = null;
         }
 
-        Dialog.closeDialogs();
+        Dialog.closeDialogs(this);
 
         if (managerBinder != null) {
             managerBinder.stopPolling();
-            unbindService(serviceConnection);
             managerBinder = null;
+        }
+        if (serviceBound) {
+            unbindService(serviceConnection);
+            serviceBound = false;
         }
 
         finish();

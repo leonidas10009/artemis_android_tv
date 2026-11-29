@@ -5,8 +5,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Looper;
 import android.view.View;
-import android.widget.ImageButton;
 import android.widget.RadioButton;
+import android.view.View;
 
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.test.core.app.ApplicationProvider;
@@ -51,16 +51,16 @@ public class ProfilesActivityUiTest {
     }
 
     @Test
-    public void fabLaunchesEditProfileActivity() {
+    public void addButtonLaunchesEditProfileActivity() {
         ActivityController<ProfilesActivity> controller = Robolectric.buildActivity(ProfilesActivity.class).setup();
         ProfilesActivity activity = controller.get();
 
-        ImageButton fab = activity.findViewById(R.id.addProfileFab);
-        assertNotNull(fab);
-        fab.performClick();
+        View addButton = activity.findViewById(R.id.addProfileButton);
+        assertNotNull(addButton);
+        addButton.performClick();
 
         Intent next = Shadows.shadowOf((android.content.ContextWrapper) activity).getNextStartedActivity();
-        assertNotNull("FAB should launch EditProfileActivity", next);
+        assertNotNull("Add profile button should launch EditProfileActivity", next);
         assertEquals("com.limelight.EditProfileActivity", next.getComponent().getClassName());
     }
 
@@ -102,7 +102,7 @@ public class ProfilesActivityUiTest {
         RecyclerView rv = activity.findViewById(R.id.profilesRecyclerView);
         rv.layout(0, 0, 1000, 1000);
         RecyclerView.ViewHolder vh = rv.findViewHolderForAdapterPosition(0);
-        ImageButton deleteBtn = vh.itemView.findViewById(R.id.deleteProfile);
+        View deleteBtn = vh.itemView.findViewById(R.id.deleteProfile);
         deleteBtn.performClick();
 
         // Confirm the dialog

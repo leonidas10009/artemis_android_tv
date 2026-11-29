@@ -6,6 +6,8 @@ import java.nio.ByteOrder;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -23,7 +25,6 @@ import com.limelight.utils.Stereo3DRenderer;
 import com.limelight.utils.TrafficStatsHelper;
 
 import android.annotation.SuppressLint;
-import android.util.LongSparseArray;
 import android.annotation.TargetApi;
 import android.app.Activity;
 import android.content.Context;
@@ -41,6 +42,7 @@ import android.os.Process;
 import android.os.SystemClock;
 import android.util.Range;
 import android.view.Choreographer;
+import android.view.Display;
 import android.view.Surface;
 
 public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements Choreographer.FrameCallback {
@@ -54,8 +56,11 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     /** Toggle tight frame pacing thresholds globally. */
     public void setForceTightThresholds(boolean v) { this.forceTightThresholds = v; }
     // Toggle at runtime if needed
-    // Decode latency tracking: map PTS(us) -> enqueue time (ns)
-    private final LongSparseArray<Long> enqueueNsByPtsUs = new LongSparseArray<>();
+    // Decode latency tracking: map PTS(us) -> enqueue time (ns).
+    // Written by the input thread and consumed by the renderer/Choreographer thread,
+    // so it must be a concurrent collection (LongSparseArray is not thread-safe).
+    private final ConcurrentHashMap<Long, Long> enqueueNsByPtsUs = new ConcurrentHashMap<>();
+    private static final int MAX_DECODE_STATS_ENTRIES = 4096;
 
     // When preferLowerDelays=true we use this configurable timeout (µs) for output dequeue.
 // When preferLowerDelays=false we force 0µs (non-blocking, latest-frame rendering).
@@ -84,9 +89,8 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
 
     // Update stats using real decode time: enqueue->dequeue, instead of uptime - PTS
     private void updateDecodeLatencyStats(long presentationTimeUs) {
-        Long enqNs = enqueueNsByPtsUs.get(presentationTimeUs);
+        Long enqNs = enqueueNsByPtsUs.remove(presentationTimeUs);
         if (enqNs != null) {
-            enqueueNsByPtsUs.delete(presentationTimeUs);
             long decMs = (System.nanoTime() - enqNs) / 1_000_000L;
             if (decMs >= 0 && decMs < 1000) {
                 activeWindowVideoStats.decoderTimeMs += decMs;
@@ -605,6 +609,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         vpsBuffers.clear();
         spsBuffers.clear();
         ppsBuffers.clear();
+        enqueueNsByPtsUs.clear();
 
         // This will contain the actual accepted input format attributes
         inputFormat = videoDecoder.getInputFormat();
@@ -1037,6 +1042,38 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         return false;
     }
 
+    private Display getActivityDisplay() {
+        if (activity != null) {
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    Display display = activity.getDisplay();
+                    if (display != null) {
+                        return display;
+                    }
+                }
+            } catch (RuntimeException ignored) {
+                // Some OEM activities are not associated with a display.
+            }
+            try {
+                return activity.getWindowManager().getDefaultDisplay();
+            } catch (RuntimeException ignored) {
+                // Fall through to the application context below.
+            }
+        }
+        if (context != null) {
+            try {
+                android.view.WindowManager windowManager =
+                        (android.view.WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
+                if (windowManager != null) {
+                    return windowManager.getDefaultDisplay();
+                }
+            } catch (RuntimeException ignored) {
+                // No display available; caller will use the 60 Hz fallback.
+            }
+        }
+        return null;
+    }
+
     @Override
     public void doFrame(long frameTimeNanos) {
         // Do nothing if we're stopping
@@ -1044,7 +1081,10 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
             return;
         }
 
-        frameTimeNanos -= activity.getWindowManager().getDefaultDisplay().getAppVsyncOffsetNanos();
+        Display display = getActivityDisplay();
+        if (display != null) {
+            frameTimeNanos -= display.getAppVsyncOffsetNanos();
+        }
 
         // Don't render unless a new frame is due. This prevents microstutter when streaming
         // at a frame rate that doesn't match the display (such as 60 FPS on 120 Hz).
@@ -1059,24 +1099,12 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
             Integer nextOutputBuffer = outputBufferQueue.poll();
             if (nextOutputBuffer != null) {
                 try {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                        if (preferLowerDelays) {
-                            // ULL: present at next VSYNC (no scheduling)
-                            releaseWithPolicy(nextOutputBuffer, System.nanoTime());} else {
-                            // Smooth/Balanced: keep timestamp scheduling
-                            videoDecoder.releaseOutputBuffer(nextOutputBuffer, frameTimeNanos);
-                        }
-
-                    }
-                    else {
-                        if (android.os.Build.VERSION.SDK_INT >= 21) {
-                            long __ts = System.nanoTime();
-                            releaseWithPolicy(nextOutputBuffer, System.nanoTime());} else {
-                            if (android.os.Build.VERSION.SDK_INT >= 21) {
-                                long __ts = System.nanoTime();
-                                releaseWithPolicy(nextOutputBuffer, frameTimeNanos);} else {
-                                releaseWithPolicy(nextOutputBuffer, frameTimeNanos);}
-                        }
+                    if (preferLowerDelays) {
+                        // ULL: present at next VSYNC (no scheduling)
+                        releaseWithPolicy(nextOutputBuffer, System.nanoTime());
+                    } else {
+                        // Smooth/Balanced: keep timestamp scheduling
+                        videoDecoder.releaseOutputBuffer(nextOutputBuffer, frameTimeNanos);
                     }
 
                     lastRenderedFrameTimeNanos = frameTimeNanos;
@@ -1134,9 +1162,9 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                 long vsyncPeriodNs;
                 float displayHz = 60f;
                 try {
-                    if (Build.VERSION.SDK_INT >= 17 && context != null) {
-                        android.view.Display d = ((android.view.WindowManager) context.getSystemService(android.content.Context.WINDOW_SERVICE)).getDefaultDisplay();
-                        if (d != null) displayHz = d.getRefreshRate();
+                    Display d = getActivityDisplay();
+                    if (d != null) {
+                        displayHz = d.getRefreshRate();
                     }
                 } catch (Throwable ignored) {}
                 if (displayHz <= 0f) displayHz = 60f;
@@ -1151,7 +1179,10 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                 final boolean highRefresh = displayHz >= 90f;
                 final boolean managedMode = (prefs != null && prefs.framePacing == PreferenceConfiguration.FRAME_PACING_BALANCED);
                 // Use stream-aligned thresholds only on lower-refresh screens while in Balanced.
-                final long periodNs = (preferLowerDelays ? vsyncPeriodNs : Math.max(vsyncPeriodNs, streamPeriodNs));
+                // A user-forced tight threshold always uses the vsync period.
+                final long periodNs = forceTightThresholds || preferLowerDelays
+                        ? vsyncPeriodNs
+                        : Math.max(vsyncPeriodNs, streamPeriodNs);
                 boolean isC2Decoder = false;
                 try {
                     String decName = videoDecoder.getName();
@@ -1199,9 +1230,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
 
                             if (__last >= 0) {
                                 long __nowNs = System.nanoTime();
-                                if (android.os.Build.VERSION.SDK_INT >= 21) {
-                                    releaseWithPolicy(__last, System.nanoTime());} else {
-                                    releaseWithPolicy(__last, System.nanoTime());}
+                                releaseWithPolicy(__last, System.nanoTime());
 
                                 // Update decode->present EWMA and decode stats if we have a valid PTS
                                 if (__lastPtsUs >= 0) {
@@ -1449,7 +1478,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                 /* WATCHDOG_C2_SLEEP */
                 try {
                     final long __nowNs = System.nanoTime();
-                    if (__nowNs - lastOutputNs > 1_200_000_000L) { // ~1.2s without output → likely C2 sleep
+                    if (isC2Decoder && __nowNs - lastOutputNs > 1_200_000_000L) { // ~1.2s without output → likely C2 sleep
                         LimeLog.warning("Decoder watchdog: no output >1.2s, flushing codec to recover...");
                         try {
                             videoDecoder.flush();
@@ -1544,6 +1573,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
     public void prepareForStop() {
         // Let the decoding code know to ignore codec exceptions now
         stopping = true;
+        enqueueNsByPtsUs.clear();
 
         // Halt the rendering thread
         if (rendererThread != null) {
@@ -1579,7 +1609,10 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
         // Wait for the Choreographer looper to shut down (if we have one)
         if (choreographerHandlerThread != null) {
             try {
-                choreographerHandlerThread.join();
+                choreographerHandlerThread.join(3000);
+                if (choreographerHandlerThread.isAlive()) {
+                    LimeLog.warning("Choreographer thread did not stop in time");
+                }
             } catch (InterruptedException e) {
                 e.printStackTrace();
 
@@ -1590,22 +1623,36 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
             }
         }
 
-        // Wait for the renderer thread to shut down
-        try {
-            rendererThread.join();
-        } catch (InterruptedException e) {
-            e.printStackTrace();
+        // Wait for the renderer thread to shut down. A bounded join prevents a stuck
+        // codec from blocking the whole stop path forever.
+        if (rendererThread != null) {
+            try {
+                rendererThread.join(3000);
+                if (rendererThread.isAlive()) {
+                    LimeLog.warning("Renderer thread did not stop in time");
+                }
+            } catch (InterruptedException e) {
+                e.printStackTrace();
 
-            // InterruptedException clears the thread's interrupt status. Since we can't
-            // handle that here, we will re-interrupt the thread to set the interrupt
-            // status back to true.
-            Thread.currentThread().interrupt();
+                // InterruptedException clears the thread's interrupt status. Since we can't
+                // handle that here, we will re-interrupt the thread to set the interrupt
+                // status back to true.
+                Thread.currentThread().interrupt();
+            }
         }
     }
 
     @Override
     public void cleanup() {
-        videoDecoder.release();
+        if (videoDecoder != null) {
+            try {
+                videoDecoder.release();
+            } catch (RuntimeException e) {
+                LimeLog.warning("Unable to release video decoder: " + e.getMessage());
+            } finally {
+                videoDecoder = null;
+            }
+        }
     }
 
     @Override
@@ -1646,8 +1693,12 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                     0, nextInputBuffer.position(),
                     timestampUs, codecFlags);
 
-            // Track enqueue time for this PTS
-            try { enqueueNsByPtsUs.put(timestampUs, System.nanoTime()); } catch (Throwable ignored) {}
+            // Track enqueue time for this PTS. Bound the map so dropped frames or a
+            // broken host cannot grow it without limit during a long session.
+            if (enqueueNsByPtsUs.size() >= MAX_DECODE_STATS_ENTRIES) {
+                enqueueNsByPtsUs.clear();
+            }
+            enqueueNsByPtsUs.put(timestampUs, System.nanoTime());
 
             // We need a new buffer now
             nextInputBufferIndex = -1;
@@ -1760,9 +1811,9 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                             sb.append(context.getString(R.string.perf_overlay_lite_bandwidth) + ": ");
                             float realtimeNetData=(netData-lastNetDataNum)/1024f;
                             if(realtimeNetData>=1000){
-                                sb.append(String.format("%.2f", realtimeNetData/1024f) +"M/s\t ");
+                                sb.append(String.format(Locale.ROOT, "%.2f", realtimeNetData/1024f) +"M/s\t ");
                             }else{
-                                sb.append(String.format("%.2f", realtimeNetData) +"K/s\t ");
+                                sb.append(String.format(Locale.ROOT, "%.2f", realtimeNetData) +"K/s\t ");
                             }
                         }
                         lastNetDataNum=netData;
@@ -1820,9 +1871,9 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                             sb.append(context.getString(R.string.perf_overlay_lite_bandwidth) + ": ");
                             float realtimeNetData=(netData-lastNetDataNum)/1024f;
                             if(realtimeNetData>=1000){
-                                sb.append(String.format("%.2f", realtimeNetData/1024f) +"M/s\n");
+                                sb.append(String.format(Locale.ROOT, "%.2f", realtimeNetData/1024f) +"M/s\n");
                             }else{
-                                sb.append(String.format("%.2f", realtimeNetData) +"K/s\n");
+                                sb.append(String.format(Locale.ROOT, "%.2f", realtimeNetData) +"K/s\n");
                             }
                         }
                         lastNetDataNum=netData;
@@ -2215,7 +2266,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
 
     @SuppressLint("DefaultLocale")
     public String getMinDecoderLatency() {
-        return String.format("%1$.2f", minDecodeTime);
+        return String.format(Locale.ROOT, "%1$.2f", minDecodeTime);
     }
 
     public String getMinDecoderLatencyFullLog() {
@@ -2278,7 +2329,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                 str = "ErrorWhileStreaming";
             }
 
-            str += "Format: "+String.format("%x", renderer.videoFormat)+DELIMITER;
+            str += "Format: "+String.format(Locale.ROOT, "%x", renderer.videoFormat)+DELIMITER;
             str += "AVC Decoder: "+((renderer.avcDecoder != null) ? renderer.avcDecoder.getName():"(none)")+DELIMITER;
             str += "HEVC Decoder: "+((renderer.hevcDecoder != null) ? renderer.hevcDecoder.getName():"(none)")+DELIMITER;
             str += "AV1 Decoder: "+((renderer.av1Decoder != null) ? renderer.av1Decoder.getName():"(none)")+DELIMITER;
@@ -2392,7 +2443,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
 
     private boolean isMTKDecoderName(String name) {
         if (name == null) return false;
-        String n = name.toLowerCase();
+        String n = name.toLowerCase(Locale.ROOT);
         return n.startsWith("c2.mtk") || n.startsWith("omx.mtk");
     }
 

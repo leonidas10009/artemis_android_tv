@@ -14,6 +14,14 @@ import java.util.concurrent.Executors;
 public class PerformanceDataTracker {
 
     private static final String PREF_KEY_LOG = "performance_log";
+    private static final int MAX_LOG_ENTRIES = 50;
+
+    // A single shared worker avoids leaking one live thread per stream session.
+    private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor(r -> {
+        Thread thread = new Thread(r, "PerformanceDataTracker");
+        thread.setDaemon(true);
+        return thread;
+    });
 
     // Constants for field names
     private static final String FIELD_DEVICE = "Device";
@@ -28,8 +36,6 @@ public class PerformanceDataTracker {
     private static final String FIELD_AVERAGE = "Average Latency";
     private static final String FIELD_FRAME_PACING = "Frame Pacing";
     private static final String FIELD_DATETIME = "Date/Time";
-
-    private final ExecutorService executorService = Executors.newSingleThreadExecutor();
 
     public void savePerformanceStatistics(
             Context context,
@@ -46,7 +52,15 @@ public class PerformanceDataTracker {
             String framePacing,
             String dateTime) {
 
-        executorService.execute(() -> saveToPreferences(context, device, osVersion, appVersion, codec,
+        Context appContext = context != null ? context.getApplicationContext() : null;
+        if (appContext == null) {
+            appContext = context;
+        }
+        if (appContext == null) {
+            return;
+        }
+        Context finalAppContext = appContext;
+        EXECUTOR.execute(() -> saveToPreferences(finalAppContext, device, osVersion, appVersion, codec,
                 decodingTimeMs, stats, bitrateMbps, resolution, frameRateFps, average, framePacing, dateTime));
     }
 
@@ -113,6 +127,11 @@ public class PerformanceDataTracker {
             if (duplicateIndex != -1) {
                 logsArray.remove(duplicateIndex);
                 Log.d("PerformanceDataTracker", "Replaced older entry with decoding time: " + worstDecodingTime);
+            }
+
+            // Keep the preference bounded. This is diagnostic data, not a history log.
+            while (logsArray.length() >= MAX_LOG_ENTRIES) {
+                logsArray.remove(0);
             }
 
             logsArray.put(newEntry);

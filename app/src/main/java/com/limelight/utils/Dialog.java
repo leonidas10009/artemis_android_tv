@@ -30,13 +30,36 @@ public class Dialog implements Runnable {
     public static void closeDialogs()
     {
         synchronized (rundownDialogs) {
-            for (Dialog d : rundownDialogs) {
-                if (d.alert.isShowing()) {
+            for (Dialog d : new ArrayList<>(rundownDialogs)) {
+                if (d.alert != null && d.alert.isShowing()) {
                     d.alert.dismiss();
                 }
             }
 
             rundownDialogs.clear();
+        }
+    }
+
+    /**
+     * Dismisses only the dialogs owned by the given Activity. This avoids one
+     * screen (for example the external-display controller) closing dialogs that
+     * belong to another Activity.
+     */
+    public static void closeDialogs(Activity activity)
+    {
+        if (activity == null) {
+            return;
+        }
+
+        synchronized (rundownDialogs) {
+            for (Dialog d : new ArrayList<>(rundownDialogs)) {
+                if (d.activity == activity) {
+                    rundownDialogs.remove(d);
+                    if (d.alert != null && d.alert.isShowing()) {
+                        d.alert.dismiss();
+                    }
+                }
+            }
         }
     }
 

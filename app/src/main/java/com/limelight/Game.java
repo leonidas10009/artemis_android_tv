@@ -187,8 +187,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     public NvConnection conn;
     private SpinnerDialog spinner;
     private boolean displayedFailureDialog = false;
-    private boolean connecting = false;
-    public boolean connected = false;
+    private volatile boolean connecting = false;
+    public volatile boolean connected = false;
     private boolean autoEnterPip = false;
     private boolean surfaceCreated = false;
     private boolean attemptedConnection = false;
@@ -544,22 +544,27 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             displayTransientMessage(getResources().getString(R.string.conn_metered));
         }
 
-        // Make sure Wi-Fi is fully powered up
+        // Make sure Wi-Fi is fully powered up. Ethernet-only TV boxes may not
+        // expose a WifiManager at all, so this is best-effort only.
         WifiManager wifiMgr = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
-        try {
-            highPerfWifiLock = wifiMgr.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "Moonlight High Perf Lock");
-            highPerfWifiLock.setReferenceCounted(false);
-            highPerfWifiLock.acquire();
+        if (wifiMgr != null) {
+            try {
+                highPerfWifiLock = wifiMgr.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "Moonlight High Perf Lock");
+                highPerfWifiLock.setReferenceCounted(false);
+                highPerfWifiLock.acquire();
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                lowLatencyWifiLock = wifiMgr.createWifiLock(WifiManager.WIFI_MODE_FULL_LOW_LATENCY, "Moonlight Low Latency Lock");
-                lowLatencyWifiLock.setReferenceCounted(false);
-                lowLatencyWifiLock.acquire();
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    lowLatencyWifiLock = wifiMgr.createWifiLock(WifiManager.WIFI_MODE_FULL_LOW_LATENCY, "Moonlight Low Latency Lock");
+                    lowLatencyWifiLock.setReferenceCounted(false);
+                    lowLatencyWifiLock.acquire();
+                }
+            } catch (RuntimeException e) {
+                // Some Samsung Galaxy S10+/S10e devices throw a SecurityException from
+                // WifiLock.acquire() even though we have android.permission.WAKE_LOCK in our manifest.
+                // Other boxes can throw UnsupportedOperationException. The locks are an
+                // optimisation, not a requirement to stream.
+                LimeLog.warning("Unable to acquire Wi-Fi locks: " + e.getMessage());
             }
-        } catch (SecurityException e) {
-            // Some Samsung Galaxy S10+/S10e devices throw a SecurityException from
-            // WifiLock.acquire() even though we have android.permission.WAKE_LOCK in our manifest.
-            e.printStackTrace();
         }
 
         appName = Game.this.getIntent().getStringExtra(EXTRA_APP_NAME);
@@ -622,11 +627,11 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
                     if (!willStreamHdr) {
                         // Nope, no HDR for us :(
-                        Toast.makeText(this, "Display does not support HDR10", Toast.LENGTH_LONG).show();
+                        Toast.makeText(this, R.string.hdr_display_unsupported, Toast.LENGTH_LONG).show();
                     }
                 }
                 else {
-                    Toast.makeText(this, "HDR requires Android 7.0 or later", Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, R.string.hdr_requires_android_7, Toast.LENGTH_LONG).show();
                 }
             }
         }
@@ -671,53 +676,31 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 glPrefs.glRenderer,
                 this);
 
-// --- Force tight thresholds (prefConfig.forceTightThresholds) ---
-        try {
-            boolean forceTight = false;
-            if (prefConfig != null) {
-                try {
-                    java.lang.reflect.Field f = prefConfig.getClass().getDeclaredField("forceTightThresholds");
-                    f.setAccessible(true);
-                    Object v = f.get(prefConfig);
-                    if (v instanceof Boolean) forceTight = (Boolean) v;
-                } catch (Throwable ignored) {}
-            }
-            try { decoderRenderer.setForceTightThresholds(forceTight); } catch (Throwable ignored) {}
-            if (forceTight) {
-                LimeLog.info("ForceTightThresholds enabled: using vsync-based thresholds on all devices");
-            }
-        } catch (Throwable ignored) {}
-
-// --- latency profile selection ---
-        try {
-            if (prefConfig != null && prefConfig.preferLowerDelays) {
-                // Intermediate: more responsive than Balanced but not 0 µs
-                decoderRenderer.setPreferLowerDelays(true);
-                decoderRenderer.setPreferLowerDelaysTimeoutUs(500);  // 0.5 ms
-                prefConfig.framePacing = PreferenceConfiguration.FRAME_PACING_BALANCED;
-                LimeLog.info("PreferLowerDelays: preferLowerDelays=true, timeout=500us, pacing=BALANCED");
-            } else {
-                // Balanced default
-                decoderRenderer.setPreferLowerDelays(false);
-                decoderRenderer.setPreferLowerDelaysTimeoutUs(2000); // 2 ms
-                prefConfig.framePacing = PreferenceConfiguration.FRAME_PACING_BALANCED;
-                LimeLog.info("Balanced: preferLowerDelays=false, timeout=2000us, pacing=BALANCED");
-            }
-        } catch (Throwable ignored) {}
+        // Apply the low-latency heuristic without overriding the user's frame pacing mode.
+        // Frame pacing is a first-class setting (latency/balanced/smoothness); forcing
+        // BALANCED here silently discarded the selection.
+        if (prefConfig != null) {
+            decoderRenderer.setPreferLowerDelays(prefConfig.preferLowerDelays);
+            decoderRenderer.setPreferLowerDelaysTimeoutUs(prefConfig.preferLowerDelays ? 500 : 2000);
+            decoderRenderer.setForceTightThresholds(prefConfig.forceTightThresholds);
+            LimeLog.info("Frame pacing=" + prefConfig.framePacing
+                    + ", preferLowerDelays=" + prefConfig.preferLowerDelays
+                    + ", forceTightThresholds=" + prefConfig.forceTightThresholds);
+        }
 
 // Don't stream HDR if the decoder can't support it
         if (willStreamHdr && !decoderRenderer.isHevcMain10Hdr10Supported() && !decoderRenderer.isAv1Main10Supported()) {
             willStreamHdr = false;
-            Toast.makeText(this, "Decoder does not support HDR10 profile", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, R.string.decoder_hdr10_unsupported, Toast.LENGTH_LONG).show();
         }
         // Display a message to the user if HEVC was forced on but we still didn't find a decoder
         if (prefConfig.videoFormat == PreferenceConfiguration.FormatOption.FORCE_HEVC && !decoderRenderer.isHevcSupported()) {
-            Toast.makeText(this, "No HEVC decoder found", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, R.string.decoder_hevc_not_found, Toast.LENGTH_LONG).show();
         }
 
         // Display a message to the user if AV1 was forced on but we still didn't find a decoder
         if (prefConfig.videoFormat == PreferenceConfiguration.FormatOption.FORCE_AV1 && !decoderRenderer.isAv1Supported()) {
-            Toast.makeText(this, "No AV1 decoder found", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, R.string.decoder_av1_not_found, Toast.LENGTH_LONG).show();
         }
 
         // H.264 is always supported
@@ -807,6 +790,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 new ComputerDetails.AddressTuple(host, port),
                 httpsPort, uniqueId, config,
                 PlatformBinding.getCryptoProvider(this), serverCert);
+        // Mark the session as starting before any asynchronous work begins. Without this,
+        // stopConnection() ignored Home/Quit while the spinner was visible and the native
+        // connection thread could keep running after the Activity was gone.
+        connecting = true;
         controllerHandler = new ControllerHandler(this, conn, this, prefConfig);
         keyboardTranslator = new KeyboardTranslator(prefConfig);
 
@@ -906,11 +893,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
                     float displayHz = 60f;
                     try {
-                        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
-                            displayHz = currentDisplay.getMode().getRefreshRate();
-                        } else {
-                            displayHz = currentDisplay.getRefreshRate();
-                        }
+                        displayHz = currentDisplay.getMode().getRefreshRate();
                     } catch (Throwable ignored) {}
 
                     float targetFps = (prefConfig != null && prefConfig.fps > 0) ? prefConfig.fps : displayHz;
@@ -1240,7 +1223,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 notificationOverlayView.setVisibility(View.GONE);
 
                 // Disable sensors while in PiP mode
-                controllerHandler.disableSensors();
+                if (controllerHandler != null) {
+                    controllerHandler.disableSensors();
+                }
 
                 // Update GameManager state to indicate we're in PiP (still gaming, but interruptible)
                 UiHelper.notifyStreamEnteringPiP(this);
@@ -1277,7 +1262,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 notificationOverlayView.setVisibility(requestedNotificationOverlayVisibility);
 
                 // Enable sensors again after exiting PiP
-                controllerHandler.enableSensors();
+                if (controllerHandler != null) {
+                    controllerHandler.enableSensors();
+                }
 
                 // Update GameManager state to indicate we're out of PiP (gaming, non-interruptible)
                 UiHelper.notifyStreamExitingPiP(this);
@@ -1332,14 +1319,19 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     }
 
     public void updatePipAutoEnter() {
-        if (!prefConfig.enablePip || isOnExternalDisplay()) {
+        if (prefConfig == null || !prefConfig.enablePip || isOnExternalDisplay() || TvUiHelper.isTv(this)
+                || isFinishing() || isDestroyed()) {
             return;
         }
 
         boolean autoEnter = connected && suppressPipRefCount == 0;
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            setPictureInPictureParams(getPictureInPictureParams(autoEnter));
+            try {
+                setPictureInPictureParams(getPictureInPictureParams(autoEnter));
+            } catch (RuntimeException e) {
+                LimeLog.warning("Unable to update PiP parameters: " + e.getMessage());
+            }
         }
         else {
             autoEnterPip = autoEnter;
@@ -1349,9 +1341,15 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     public void setMetaKeyCaptureState(boolean enabled) {
         // Android has native keyboard capture support starting in API 36.1
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA && Build.VERSION.SDK_INT_FULL >= Build.VERSION_CODES_FULL.BAKLAVA_1) {
-            WindowManager.LayoutParams windowLayoutParams = getWindow().getAttributes();
-            windowLayoutParams.setKeyboardCaptureEnabled(enabled);
-            getWindow().setAttributes(windowLayoutParams);
+            try {
+                WindowManager.LayoutParams windowLayoutParams = getWindow().getAttributes();
+                windowLayoutParams.setKeyboardCaptureEnabled(enabled);
+                getWindow().setAttributes(windowLayoutParams);
+            } catch (RuntimeException e) {
+                // CAPTURE_KEYBOARD is a normal permission, but OEMs can still reject the
+                // request. Keyboard capture is an enhancement, never a reason to crash.
+                LimeLog.warning("Unable to change native keyboard capture: " + e.getMessage());
+            }
         }
         else {
             // This uses custom APIs present on some Samsung devices to allow capture of
@@ -1700,11 +1698,15 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         // that case here too.
         if (isInMultiWindowMode) {
             getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
-            decoderRenderer.notifyVideoBackground();
+            if (decoderRenderer != null) {
+                decoderRenderer.notifyVideoBackground();
+            }
         }
         else {
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
-            decoderRenderer.notifyVideoForeground();
+            if (decoderRenderer != null) {
+                decoderRenderer.notifyVideoForeground();
+            }
         }
 
         // Correct the system UI visibility flags
@@ -1718,21 +1720,37 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         instance = null;
         timerHandler.removeCallbacksAndMessages(null);
 
-        if (prefConfig.enableFullExDisplay) handleDisplayRemoved();
+        // Safety net for a destruction path that did not go through onStop()
+        // (multi-window, OEM task removal, etc.).
+        if (conn != null) {
+            stopConnection();
+        }
+
+        if (prefConfig != null && prefConfig.enableFullExDisplay) handleDisplayRemoved();
 
         if (controllerHandler != null) {
             controllerHandler.destroy();
         }
         if (keyboardTranslator != null) {
             InputManager inputManager = (InputManager) getSystemService(Context.INPUT_SERVICE);
-            inputManager.unregisterInputDeviceListener(keyboardTranslator);
+            if (inputManager != null) {
+                inputManager.unregisterInputDeviceListener(keyboardTranslator);
+            }
         }
 
         if (lowLatencyWifiLock != null) {
-            lowLatencyWifiLock.release();
+            try {
+                lowLatencyWifiLock.release();
+            } catch (RuntimeException e) {
+                LimeLog.warning("Unable to release low-latency Wi-Fi lock: " + e.getMessage());
+            }
         }
         if (highPerfWifiLock != null) {
-            highPerfWifiLock.release();
+            try {
+                highPerfWifiLock.release();
+            } catch (RuntimeException e) {
+                LimeLog.warning("Unable to release high-performance Wi-Fi lock: " + e.getMessage());
+            }
         }
 
         // Save zoom/pan before other cleanup
@@ -1748,11 +1766,17 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         if (connectedToUsbDriverService) {
             // Unbind from the discovery service
             unbindService(usbDriverServiceConnection);
+            connectedToUsbDriverService = false;
         }
 
         // Destroy the capture provider
-        inputCaptureProvider.destroy();
-        streamContainer.onDestroy();
+        if (inputCaptureProvider != null) {
+            inputCaptureProvider.destroy();
+        }
+        if (streamContainer != null) {
+            streamContainer.onDestroy();
+        }
+        commitTextHandler.removeCallbacksAndMessages(null);
     }
 
     @Override
@@ -1775,7 +1799,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         super.onStop();
 
         SpinnerDialog.closeDialogs(this);
-        Dialog.closeDialogs();
+        Dialog.closeDialogs(this);
 
         if (virtualController != null) {
             virtualController.hide();
@@ -1788,7 +1812,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             keyBoardLayoutController.hide();
         }
 
-        if (conn != null) {
+        if (conn != null && decoderRenderer != null) {
             int videoFormat = decoderRenderer.getActiveVideoFormat();
 
             displayedFailureDialog = true;
@@ -3539,51 +3563,76 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     }
 
     private void stopConnection() {
-        if (connecting || connected) {
-            connecting = connected = false;
-            updatePipAutoEnter();
+        if (!connecting && !connected) {
+            return;
+        }
 
+        connecting = connected = false;
+        updatePipAutoEnter();
+
+        if (controllerHandler != null) {
             controllerHandler.stop();
+        }
 
-            // Update GameManager state to indicate we're no longer in game
-            UiHelper.notifyStreamEnded(this);
+        // Update GameManager state to indicate we're no longer in game
+        UiHelper.notifyStreamEnded(this);
 
-            // Stop may take a few hundred ms to do some network I/O to tell
-            // the server we're going away and clean up. Let it run in a separate
-            // thread to keep things smooth for the UI. Inside moonlight-common,
-            // we prevent another thread from starting a connection before and
-            // during the process of stopping this one.
-            new Thread() {
-                public void run() {
-                    conn.stop();
-                    if (httpConn != null && quitOnStop) {
-                        try {
-                            sleep(1000);
-                            httpConn.quitApp();
-                            Game.this.runOnUiThread(() -> Toast.makeText(Game.this, Game.this.getResources().getString(R.string.applist_quit_success) + " " + appName, Toast.LENGTH_LONG).show());
-                        } catch (Exception e) {
-                            Game.this.runOnUiThread(() -> Toast.makeText(Game.this, e.getMessage(), Toast.LENGTH_LONG).show());
-                        }
+        final NvConnection connection = conn;
+        if (connection == null) {
+            return;
+        }
+
+        // Stop may take a few hundred ms to do some network I/O to tell
+        // the server we're going away and clean up. Let it run in a separate
+        // thread to keep things smooth for the UI. Inside moonlight-common,
+        // we prevent another thread from starting a connection before and
+        // during the process of stopping this one.
+        new Thread(() -> {
+            try {
+                connection.stop();
+                if (httpConn != null && quitOnStop) {
+                    try {
+                        Thread.sleep(1000);
+                        httpConn.quitApp();
+                        runOnUiThread(() -> Toast.makeText(Game.this,
+                                getResources().getString(R.string.applist_quit_success) + " " + appName,
+                                Toast.LENGTH_LONG).show());
+                    } catch (Exception e) {
+                        runOnUiThread(() -> Toast.makeText(Game.this,
+                                e.getMessage() == null ? e.toString() : e.getMessage(),
+                                Toast.LENGTH_LONG).show());
                     }
                 }
-            }.start();
-        }
+            } catch (RuntimeException e) {
+                LimeLog.warning("Error stopping stream: " + e.getMessage());
+            }
+        }, "NvConnection-stop").start();
     }
 
     @Override
     public boolean stageFailed(final String stage, final int portFlags, final int errorCode) {
+        if (!connecting && !connected) {
+            return false;
+        }
+
         // Perform a connection test if the failure could be due to a blocked port
         // This does network I/O, so don't do it on the main thread.
         final int portTestResult = MoonBridge.testClientConnectivity(ServerHelper.CONNECTION_TEST_SERVER, 443, portFlags);
 
         if (errorCode == 0 && portFlags != 0 && (portTestResult == MoonBridge.ML_TEST_RESULT_INCONCLUSIVE || portTestResult == 0)) {
-            spinner.setMessage(getResources().getString(R.string.unlocking_or_starting));
+            if (spinner != null) {
+                spinner.setMessage(getResources().getString(R.string.unlocking_or_starting));
+            }
             return true;
         }
 
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+
                 if (spinner != null) {
                     spinner.dismiss();
                     spinner = null;
@@ -3648,6 +3697,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     @Override
     public void connectionTerminated(final int errorCode) {
+        if (!connecting && !connected) {
+            return;
+        }
+
         // Perform a connection test if the failure could be due to a blocked port
         // This does network I/O, so don't do it on the main thread.
         final int portFlags = MoonBridge.getPortFlagsFromTerminationErrorCode(errorCode);
@@ -3656,11 +3709,17 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+
                 // Let the display go to sleep now
                 getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
                 // Stop processing controller input
-                controllerHandler.stop();
+                if (controllerHandler != null) {
+                    controllerHandler.stop();
+                }
                 timerHandler.removeCallbacksAndMessages(null);
 
                 // Ungrab input
@@ -3735,6 +3794,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
+                if (isFinishing() || isDestroyed() || prefConfig == null) {
+                    return;
+                }
                 if (prefConfig.disableWarnings) {
                     return;
                 }
@@ -3765,6 +3827,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
+                if (isFinishing() || isDestroyed() || !connecting) {
+                    return;
+                }
+
                 if (spinner != null) {
                     spinner.dismiss();
                     spinner = null;
@@ -3829,6 +3895,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
                 Toast.makeText(Game.this, message, Toast.LENGTH_LONG).show();
             }
         });
@@ -3836,10 +3905,13 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     @Override
     public void displayTransientMessage(final String message) {
-        if (!prefConfig.disableWarnings) {
+        if (prefConfig != null && !prefConfig.disableWarnings) {
             runOnUiThread(new Runnable() {
                 @Override
                 public void run() {
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
                     Toast.makeText(Game.this, message, Toast.LENGTH_LONG).show();
                 }
             });
@@ -3849,16 +3921,24 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     @Override
     public void rumble(short controllerNumber, short lowFreqMotor, short highFreqMotor) {
         if (prefConfig.enableRumble) {
-            LimeLog.info(String.format((Locale)null, "Rumble on gamepad %d: %04x %04x", controllerNumber, lowFreqMotor, highFreqMotor));
-            controllerHandler.handleRumble(controllerNumber, lowFreqMotor, highFreqMotor);
+            if (BuildConfig.DEBUG) {
+                LimeLog.info(String.format((Locale)null, "Rumble on gamepad %d: %04x %04x", controllerNumber, lowFreqMotor, highFreqMotor));
+            }
+            if (controllerHandler != null) {
+                controllerHandler.handleRumble(controllerNumber, lowFreqMotor, highFreqMotor);
+            }
         }
     }
 
     @Override
     public void rumbleTriggers(short controllerNumber, short leftTrigger, short rightTrigger) {
-        LimeLog.info(String.format((Locale)null, "Rumble on gamepad triggers %d: %04x %04x", controllerNumber, leftTrigger, rightTrigger));
+        if (BuildConfig.DEBUG) {
+            LimeLog.info(String.format((Locale)null, "Rumble on gamepad triggers %d: %04x %04x", controllerNumber, leftTrigger, rightTrigger));
+        }
 
-        controllerHandler.handleRumbleTriggers(controllerNumber, leftTrigger, rightTrigger);
+        if (controllerHandler != null) {
+            controllerHandler.handleRumbleTriggers(controllerNumber, leftTrigger, rightTrigger);
+        }
     }
 
     @Override
@@ -3945,7 +4025,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             // Let the decoder know immediately that the surface is gone
             decoderRenderer.prepareForStop();
 
-            if (connected) {
+            if (connecting || connected) {
                 stopConnection();
             }
         }
@@ -4039,6 +4119,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
+                if (isFinishing() || isDestroyed() || prefConfig == null) {
+                    return;
+                }
                 if(prefConfig.enablePerfOverlayLite){
                     performanceOverlayLite.setText(text);
                 }else{
@@ -4090,6 +4173,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     }
 
     public ArrayList<String> getServerCmds() {
+        if (serverCommands == null) {
+            serverCommands = new ArrayList<>();
+        }
         return serverCommands;
     }
 

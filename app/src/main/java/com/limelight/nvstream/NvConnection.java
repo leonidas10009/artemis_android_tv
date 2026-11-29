@@ -25,6 +25,7 @@ import java.util.Objects;
 import java.util.Timer;
 import java.util.TimerTask;
 import java.util.concurrent.Semaphore;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import javax.crypto.KeyGenerator;
 import javax.crypto.SecretKey;
@@ -49,6 +50,8 @@ public class NvConnection {
     private String uniqueId;
     private ConnectionContext context;
     private static Semaphore connectionAllowed = new Semaphore(1);
+    private final AtomicBoolean connectionPermitHeld = new AtomicBoolean(false);
+    private volatile boolean stopRequested = false;
     private final boolean isMonkey;
     private final Context appContext;
 
@@ -90,6 +93,8 @@ public class NvConnection {
     }
 
     public void stop() {
+        stopRequested = true;
+
         // Interrupt any pending connection. This is thread-safe.
         MoonBridge.interruptConnection();
 
@@ -100,8 +105,11 @@ public class NvConnection {
             MoonBridge.cleanupBridge();
         }
 
-        // Now a pending connection can be processed
-        connectionAllowed.release();
+        // Only release a permit that this connection actually acquired. Releasing an
+        // unheld permit would allow two connections to start concurrently.
+        if (connectionPermitHeld.compareAndSet(true, false)) {
+            connectionAllowed.release();
+        }
     }
 
     private InetAddress resolveServerAddress() throws IOException {
@@ -389,6 +397,10 @@ public class NvConnection {
     {
         new Thread(new Runnable() {
             public void run() {
+                if (stopRequested) {
+                    return;
+                }
+
                 context.connListener = connectionListener;
                 context.videoCapabilities = videoDecoderRenderer.getCapabilities();
 
@@ -399,6 +411,9 @@ public class NvConnection {
                 int tryCount = 0;
 
                 do {
+                    if (stopRequested) {
+                        return;
+                    }
                     boolean retry = false;
                     try {
                         if (!startApp()) {
@@ -439,6 +454,10 @@ public class NvConnection {
                     return;
                 }
 
+                if (stopRequested) {
+                    return;
+                }
+
                 ByteBuffer ib = ByteBuffer.allocate(16);
                 ib.putInt(context.riKeyId);
 
@@ -447,14 +466,32 @@ public class NvConnection {
                 try {
                     connectionAllowed.acquire();
                 } catch (InterruptedException e) {
-                    context.connListener.displayMessage(e.getMessage());
-                    context.connListener.stageFailed(appName, 0, 0);
+                    Thread.currentThread().interrupt();
+                    if (!stopRequested) {
+                        context.connListener.displayMessage(e.getMessage());
+                        context.connListener.stageFailed(appName, 0, 0);
+                    }
+                    return;
+                }
+
+                connectionPermitHeld.set(true);
+                if (stopRequested) {
+                    if (connectionPermitHeld.compareAndSet(true, false)) {
+                        connectionAllowed.release();
+                    }
                     return;
                 }
 
                 // Moonlight-core is not thread-safe with respect to connection start and stop, so
                 // we must not invoke that functionality in parallel.
                 synchronized (MoonBridge.class) {
+                    if (stopRequested) {
+                        if (connectionPermitHeld.compareAndSet(true, false)) {
+                            connectionAllowed.release();
+                        }
+                        return;
+                    }
+
                     MoonBridge.setupBridge(videoDecoderRenderer, audioRenderer, connectionListener);
                     int ret = MoonBridge.startConnection(context.serverAddress.address,
                             context.serverAppVersion, context.serverGfeVersion, context.rtspSessionUrl,
@@ -473,7 +510,9 @@ public class NvConnection {
                         // LiStartConnection() failed, so the caller is not expected
                         // to stop the connection themselves. We need to release their
                         // semaphore count for them.
-                        connectionAllowed.release();
+                        if (connectionPermitHeld.compareAndSet(true, false)) {
+                            connectionAllowed.release();
+                        }
                         return;
                     }
                 }

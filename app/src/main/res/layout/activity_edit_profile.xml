@@ -16,4 +16,39 @@
         android:layout_height="0dp"
         android:layout_weight="1" />
 
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="end|center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/artemis_spacing_xl"
+        android:paddingTop="@dimen/artemis_spacing_sm"
+        android:paddingEnd="@dimen/artemis_spacing_xl"
+        android:paddingBottom="@dimen/artemis_spacing_sm">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/profileCancelButton"
+            style="@style/Widget.Artemis.TvButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/artemis_tv_action_spacing"
+            android:text="@string/cancel" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/profileRenameButton"
+            style="@style/Widget.Artemis.TvButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/artemis_tv_action_spacing"
+            android:text="@string/rename" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/profileSaveButton"
+            style="@style/Widget.Artemis.TvButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/save" />
+
+    </LinearLayout>
+
 </LinearLayout>

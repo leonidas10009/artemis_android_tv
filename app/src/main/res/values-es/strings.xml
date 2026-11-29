@@ -345,5 +345,11 @@
     <string name="tv_add_to_home_failed">Este lanzador no admite canales de Android TV</string>
     <string name="tv_add_pc_hint">Introduce la IP del PC anfitrión. Debe estar en la misma red local.</string>
     <string name="tv_add_pc_example">Ejemplo: 192.168.1.10</string>
+    <string name="language_restart_required">Idioma cambiado. Reiniciando Artemis…</string>
+    <string name="hdr_display_unsupported">La pantalla no admite HDR10</string>
+    <string name="hdr_requires_android_7">HDR requiere Android 7.0 o superior</string>
+    <string name="decoder_hdr10_unsupported">El decodificador no admite HDR10</string>
+    <string name="decoder_hevc_not_found">No se ha encontrado un decodificador HEVC</string>
+    <string name="decoder_av1_not_found">No se ha encontrado un decodificador AV1</string>
 
 </resources>

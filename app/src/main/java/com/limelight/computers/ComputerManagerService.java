@@ -44,6 +44,7 @@ import org.xmlpull.v1.XmlPullParserException;
 
 public class ComputerManagerService extends Service {
     private static final int SERVERINFO_POLLING_PERIOD_MS = 1500;
+    private static final int MAX_SERVERINFO_POLLING_PERIOD_MS = 30000;
     private static final int APPLIST_POLLING_PERIOD_MS = 30000;
     private static final int APPLIST_FAILED_POLLING_RETRY_MS = 2000;
     private static final int MDNS_QUERY_PERIOD_MS = 1000;
@@ -59,9 +60,9 @@ public class ComputerManagerService extends Service {
 
     private IdentityManager idManager;
     private final LinkedList<PollingTuple> pollingTuples = new LinkedList<>();
-    private ComputerManagerListener listener = null;
+    private volatile ComputerManagerListener listener = null;
     private final AtomicInteger activePolls = new AtomicInteger(0);
-    private boolean pollingActive = false;
+    private volatile boolean pollingActive = false;
     private final Lock defaultNetworkLock = new ReentrantLock();
 
     private ConnectivityManager.NetworkCallback networkCallback;
@@ -167,6 +168,7 @@ public class ComputerManagerService extends Service {
             public void run() {
 
                 int offlineCount = 0;
+                long pollingDelayMs = SERVERINFO_POLLING_PERIOD_MS;
                 while (!isInterrupted() && pollingActive && tuple.thread == this) {
                     try {
                         // Only allow one request to the machine at a time
@@ -175,14 +177,20 @@ public class ComputerManagerService extends Service {
                             if (!runPoll(tuple.computer, false, offlineCount)) {
                                 LimeLog.warning(tuple.computer.name + " is offline (try " + offlineCount + ")");
                                 offlineCount++;
+                                // Exponential backoff for offline hosts. This avoids
+                                // hammering the network and the host while it is asleep.
+                                pollingDelayMs = Math.min(
+                                        MAX_SERVERINFO_POLLING_PERIOD_MS,
+                                        Math.max(SERVERINFO_POLLING_PERIOD_MS, pollingDelayMs * 2));
                             } else {
                                 tuple.lastSuccessfulPollMs = SystemClock.elapsedRealtime();
                                 offlineCount = 0;
+                                pollingDelayMs = SERVERINFO_POLLING_PERIOD_MS;
                             }
                         }
 
                         // Wait until the next polling interval
-                        Thread.sleep(SERVERINFO_POLLING_PERIOD_MS);
+                        Thread.sleep(pollingDelayMs);
                     } catch (InterruptedException e) {
                         break;
                     }
@@ -202,7 +210,11 @@ public class ComputerManagerService extends Service {
             ComputerManagerService.this.listener = listener;
 
             // Start mDNS autodiscovery too
-            discoveryBinder.startDiscovery(MDNS_QUERY_PERIOD_MS);
+            if (discoveryBinder != null) {
+                discoveryBinder.startDiscovery(MDNS_QUERY_PERIOD_MS);
+            } else {
+                LimeLog.warning("Discovery service not ready; mDNS disabled for this session");
+            }
 
             synchronized (pollingTuples) {
                 for (PollingTuple tuple : pollingTuples) {
@@ -226,10 +238,16 @@ public class ComputerManagerService extends Service {
 
         public void waitForReady() {
             synchronized (discoveryServiceConnection) {
+                long deadline = SystemClock.elapsedRealtime() + 10000;
                 try {
                     while (discoveryBinder == null) {
+                        long remaining = deadline - SystemClock.elapsedRealtime();
+                        if (remaining <= 0) {
+                            LimeLog.warning("Timed out waiting for discovery service");
+                            return;
+                        }
                         // Wait for the bind notification
-                        discoveryServiceConnection.wait(1000);
+                        discoveryServiceConnection.wait(Math.min(1000, remaining));
                     }
                 } catch (InterruptedException e) {
                     e.printStackTrace();
@@ -526,7 +544,7 @@ public class ComputerManagerService extends Service {
         releaseLocalDatabaseReference();
     }
 
-    private boolean getLocalDatabaseReference() {
+    private synchronized boolean getLocalDatabaseReference() {
         if (dbRefCount.get() == 0) {
             return false;
         }
@@ -535,7 +553,7 @@ public class ComputerManagerService extends Service {
         return true;
     }
 
-    private void releaseLocalDatabaseReference() {
+    private synchronized void releaseLocalDatabaseReference() {
         if (dbRefCount.decrementAndGet() == 0) {
             dbManager.close();
         }

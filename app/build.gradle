@@ -8,6 +8,17 @@ if (keystorePropsFile.exists()) {
 def universalApk = project.hasProperty("universalApk")
 def compatSideload = project.hasProperty("compatSideload")
 
+// Fail closed for release builds: an unsigned APK must never be exported as a
+// release artefact by accident. Local experiments can pass -PallowUnsignedRelease.
+def releaseTaskRequested = gradle.startParameter.taskNames.any {
+    it.toLowerCase(java.util.Locale.ROOT).contains("release")
+}
+if (releaseTaskRequested && !keystorePropsFile.exists() && !project.hasProperty("allowUnsignedRelease")) {
+    throw new GradleException(
+            "Release signing requested but keystore.properties is missing. " +
+            "Create it or pass -PallowUnsignedRelease for an unsigned test build.")
+}
+
 android {
     ndkVersion "29.0.14206865"
 
@@ -19,8 +30,8 @@ android {
         minSdk 21
         targetSdk 36
 
-        versionName "1.0.2-TV"
-        versionCode = 3
+        versionName "1.0.3-TV"
+        versionCode = 4
 
         // TV-only builds require Leanback. Sideload/compat builds relax the
         // feature so 32-bit boxes or launchers that don't declare Leanback can
@@ -108,7 +119,7 @@ android {
             resValue "string", "app_label_root", "Artemis TV (Root)"
             resValue "string", "app_label_game", "Artemis TV (Game)"
 
-            minifyEnabled true
+            minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
         release {
@@ -156,8 +167,6 @@ dependencies {
     implementation 'androidx.preference:preference:1.2.1'
     implementation 'androidx.recyclerview:recyclerview:1.4.0'
     implementation 'com.google.android.material:material:1.13.0'
-    implementation 'com.github.ByteHamster:SearchPreference:v2.5.1'
-    implementation 'com.github.PhilJay:MPAndroidChart:v3.1.0'
     implementation 'com.google.ai.edge.litert:litert:1.4.0'
     implementation 'com.google.ai.edge.litert:litert-gpu:1.4.0'
     implementation 'org.opencv:opencv:4.12.0'

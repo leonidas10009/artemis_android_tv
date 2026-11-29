@@ -20,6 +20,7 @@ import com.limelight.ui.AdapterFragment;
 import com.limelight.ui.AdapterFragmentCallbacks;
 import com.limelight.utils.CacheHelper;
 import com.limelight.utils.Dialog;
+import com.limelight.utils.HelpLauncher;
 import com.limelight.utils.ServerHelper;
 import com.limelight.utils.ShortcutHelper;
 import com.limelight.utils.SpinnerDialog;
@@ -109,6 +110,8 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
     public final static String SHOW_HIDDEN_APPS_EXTRA = "ShowHiddenApps";
 
     private ComputerManagerService.ComputerManagerBinder managerBinder;
+    private volatile boolean serviceBound;
+    private boolean runningPolling;
     private final ServiceConnection serviceConnection = new ServiceConnection() {
         public void onServiceConnected(ComponentName className, IBinder binder) {
             final ComputerManagerService.ComputerManagerBinder localBinder =
@@ -120,6 +123,16 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
                 public void run() {
                     // Wait for the binder to be ready
                     localBinder.waitForReady();
+
+                    if (isFinishing() || isDestroyed()) {
+                        runOnUiThread(() -> {
+                            if (serviceBound) {
+                                unbindService(serviceConnection);
+                                serviceBound = false;
+                            }
+                        });
+                        return;
+                    }
 
                     // Get the computer object
                     computer = localBinder.getComputer(uuidString);
@@ -219,9 +232,10 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
         }
     }
 
-    private void startComputerUpdates() {
-        // Don't start polling if we're not bound or in the foreground
-        if (managerBinder == null || !inForeground) {
+    private synchronized void startComputerUpdates() {
+        // Don't start polling if we're not bound or in the foreground, and never
+        // start a second poller while one is already running.
+        if (managerBinder == null || !inForeground || runningPolling) {
             return;
         }
 
@@ -305,9 +319,12 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
             poller = managerBinder.createAppListPoller(computer);
         }
         poller.start();
+        runningPolling = true;
     }
 
-    private void stopComputerUpdates() {
+    private synchronized void stopComputerUpdates() {
+        runningPolling = false;
+
         if (poller != null) {
             poller.stop();
         }
@@ -342,6 +359,21 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
             getSupportActionBar().setSubtitle(getString(R.string.apollo_2026));
         }
 
+        // TV-first action row. Toolbar items alone are not guaranteed to be
+        // D-pad reachable on every Android TV implementation.
+        View appProfilesButton = findViewById(R.id.tvProfilesButton);
+        if (appProfilesButton != null) {
+            appProfilesButton.setOnClickListener(v -> openProfiles());
+        }
+        View appSettingsButton = findViewById(R.id.tvSettingsButton);
+        if (appSettingsButton != null) {
+            appSettingsButton.setOnClickListener(v -> openSettings());
+        }
+        View appHelpButton = findViewById(R.id.tvHelpButton);
+        if (appHelpButton != null) {
+            appHelpButton.setOnClickListener(v -> HelpLauncher.launchSetupGuide(this));
+        }
+
         // Allow floating expanded PiP overlays while browsing apps
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             setShouldDockBigOverlays(false);
@@ -368,7 +400,7 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
         updateEmptyState();
 
         // Bind to the computer manager service
-        bindService(new Intent(this, ComputerManagerService.class), serviceConnection,
+        serviceBound = bindService(new Intent(this, ComputerManagerService.class), serviceConnection,
                 Service.BIND_AUTO_CREATE);
     }
 
@@ -379,6 +411,14 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
         }
         // Gamepad A -> click, for every focusable view in this screen.
         return super.dispatchKeyEvent(TvUiHelper.remapUiKey(event));
+    }
+
+    private void openProfiles() {
+        startActivity(new Intent(this, ProfilesActivity.class));
+    }
+
+    private void openSettings() {
+        startActivity(new Intent(this, com.limelight.preferences.StreamSettings.class));
     }
 
     private void updateEmptyState() {
@@ -584,11 +624,17 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
             appListTimeoutDialog = null;
         }
         SpinnerDialog.closeDialogs(this);
-        Dialog.closeDialogs();
+        Dialog.closeDialogs(this);
 
-        if (managerBinder != null) {
-            unbindService(serviceConnection);
+        stopComputerUpdates();
+        if (appGridAdapter != null) {
+            appGridAdapter.shutdown();
         }
+        if (serviceBound) {
+            unbindService(serviceConnection);
+            serviceBound = false;
+        }
+        managerBinder = null;
     }
 
     @Override

@@ -92,6 +92,18 @@ public class CachedAppAssetLoader {
         memoryLoader.clearCache();
     }
 
+    /**
+     * Releases the loader worker threads. Safe to call more than once.
+     */
+    public void shutdown() {
+        cancelBackgroundLoads();
+        cancelForegroundLoads();
+        cacheExecutor.shutdownNow();
+        foregroundExecutor.shutdownNow();
+        networkExecutor.shutdownNow();
+        memoryLoader.clearCache();
+    }
+
     private ScaledBitmap doNetworkAssetLoad(LoaderTuple tuple, LoaderTask task) {
         // Try 3 times
         for (int i = 0; i < 3; i++) {

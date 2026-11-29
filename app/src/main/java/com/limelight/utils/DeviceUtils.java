@@ -325,8 +325,8 @@ public final class DeviceUtils {
      */
     public static boolean isEmulator(Context context) {
         boolean checkProperty = Build.FINGERPRINT.startsWith("generic")
-                || Build.FINGERPRINT.toLowerCase().contains("vbox")
-                || Build.FINGERPRINT.toLowerCase().contains("test-keys")
+                || Build.FINGERPRINT.toLowerCase(java.util.Locale.ROOT).contains("vbox")
+                || Build.FINGERPRINT.toLowerCase(java.util.Locale.ROOT).contains("test-keys")
                 || Build.MODEL.contains("google_sdk")
                 || Build.MODEL.contains("Emulator")
                 || Build.MODEL.contains("Android SDK built for x86")
@@ -343,7 +343,7 @@ public final class DeviceUtils {
                 operatorName = name;
             }
         }
-        boolean checkOperatorName = operatorName.toLowerCase().equals("android");
+        boolean checkOperatorName = operatorName.toLowerCase(java.util.Locale.ROOT).equals("android");
         if (checkOperatorName) return true;
 
         String url = "tel:" + "123456";
@@ -390,7 +390,7 @@ public final class DeviceUtils {
                 sb.append(readLine);
             }
             responseReader.close();
-            result = sb.toString().toLowerCase();
+            result = sb.toString().toLowerCase(java.util.Locale.ROOT);
         } catch (IOException ignored) {
         }
         return result;
