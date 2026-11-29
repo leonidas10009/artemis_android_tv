@@ -17,7 +17,7 @@
   y fluido en el Xiaomi TV Box S 2.ª gen físico con 1.0.2-TV**; 1.0.3-TV está
   pendiente de revalidación física. Quedan pendientes el touchpad, el mando
   PS5/DualSense y el resto de la checklist 5.2.
-- **Release actual:** `v1.0.3-TV` (release ID `462296203`, **pre-release**), tag
+- **Release actual:** `v1.0.3-TV` (release ID `462296203`, **latest**), tag
   `v1.0.3-TV`, commit `b8c4707`.
 - **Release:** `Release\artemis-tv.apk` (arm64-v8a, firmado con la keystore
   de Artemis 2026).
@@ -632,8 +632,7 @@ Después se crea la release en GitHub con los seis assets:
 | `v1.0.2-TV` | `461936798` | <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.2-TV> |
 | `v1.0.3-TV` | `462296203` | <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.3-TV> |
 
-`v1.0.3-TV` está publicada como **pre-release**; `v1.0.2-TV` sigue siendo la
-release marcada como **latest** hasta completar la revalidación física.
+`v1.0.3-TV` es la release marcada como **latest**.
 
 ---
 
@@ -684,10 +683,10 @@ motor de streaming se conserva sin cambios y la experiencia de 10 pies está
 cubierta: foco, acciones, perfiles, ajustes, alta manual, menú en juego, CEC,
 el workaround de HEVC Amlogic y el hardening estructural de la auditoría 2026.
 
-- **Release actual (pre-release):** [v1.0.3-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.3-TV)
+- **Release latest:** [v1.0.3-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.3-TV)
   (release ID `462296203`, tag `v1.0.3-TV`, commit `b8c4707`).
-- **Release latest:** `v1.0.2-TV` hasta completar la revalidación física de
-  1.0.3-TV.
+- **Release anterior:** `v1.0.2-TV`, conservada como referencia de la
+  validación física de vídeo.
 - **APK recomendado:** `artemis-tv-universal.apk`.
 - **Validado (2026-11-29):** vídeo **HEVC fluido** en el **Xiaomi TV Box S
   2.ª gen** físico con 1.0.2-TV. 1.0.3-TV conserva el pipeline, pendiente de

@@ -9,7 +9,7 @@ Firma release   : keystore de Artemis 2026 (CN=Artemis 2026)
 Firma debug     : Android Debug
 Fecha           : 2026-11-29
 Release         : https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.3-TV
-Estado          : pre-release (pendiente de revalidación física)
+Estado          : latest (pendiente de revalidación física)
 
 VARIANTES
 ---------
