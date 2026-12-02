@@ -790,4 +790,7 @@
 
 	<string name="title_checkbox_full_screen">啟用全螢幕</string>
 	<string name="summary_checkbox_full_screen">以沉浸模式隱藏系統列</string>
+    <string name="action_support">支持</string>
+    <string name="title_support_project">支持專案</string>
+    <string name="summary_support_project">在 Buy Me a Coffee 請我喝杯咖啡，支持 Artemis 2026 的開發</string>
 </resources>

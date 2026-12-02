@@ -674,4 +674,7 @@
     <string name="render_mode_2d">По умолчанию 2D</string>
     <string name="title_checkbox_full_screen">Включить полноэкранный режим</string>
     <string name="summary_checkbox_full_screen">Скрывать системные панели в режиме погружения</string>
+    <string name="action_support">Поддержать</string>
+    <string name="title_support_project">Поддержать проект</string>
+    <string name="summary_support_project">Угостите меня кофе на Buy Me a Coffee, чтобы поддержать разработку Artemis 2026</string>
 </resources>
