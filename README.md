@@ -20,6 +20,15 @@ para **Apollo/Sunshine** basado en **Moonlight**.
 **Fork no oficial.** No está afiliado a ClassicOldSong, Moonlight Stream,
 LizardByte ni Google. Artemis TV conserva la licencia GPLv3 del proyecto base.
 
+**English:** Artemis TV is the Android TV edition of Artemis 2026, an independent
+Moonlight-based client for Apollo 2026 and Sunshine. It adds a D-pad-first
+interface, a Leanback launcher, TV-first dialogs and a tested workaround for the
+Amlogic HEVC black screen. It is not affiliated with ClassicOldSong, Moonlight
+Stream, LizardByte or Google. GPL-3.0.
+
+**Documentation:** [Apollo 2026 docs](https://leonidas10009.github.io/apollo-2026-docs/android-tv/) ·
+[Amlogic HEVC black-screen fix](https://leonidas10009.github.io/apollo-2026-docs/moonlight-amlogic-hevc-black-screen/)
+
 ## Apoyar el proyecto
 
 Si Artemis TV te resulta útil, puedes [invitarme a un café](https://buymeacoffee.com/leonidas10009). Tu apoyo ayuda a mantener el desarrollo y las releases.
@@ -142,7 +151,7 @@ Requisitos: JDK 17+ (se usa el JBR de Android Studio), SDK Android 37,
 NDK 29.0.14206865 y Gradle Wrapper 9.7.1.
 
 ```powershell
-cd E:\ProyectoProgramacion\apolo_V2026\artemis_android_tv
+cd artemis_android_tv
 $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
 
 .\gradlew.bat :app:assembleNonRoot_gameDebug --no-daemon
@@ -217,8 +226,7 @@ artemis_android_tv/
 - [`MEMORIA_ARTEMIS_TV.md`](MEMORIA_ARTEMIS_TV.md): estado actual, comandos,
   artefactos, checklist de regresión y mantenimiento.
 - **Plan de integración ApolloInput (servidor):**
-  `..\_update\Apollo-git\docs\PLAN_APOLLO_INPUT_SERVIDOR.md`
-  ([GitHub Apollo_2026](https://github.com/leonidas10009/Apollo_2026/blob/main/docs/PLAN_APOLLO_INPUT_SERVIDOR.md)).
+  [`PLAN_APOLLO_INPUT_SERVIDOR.md`](https://github.com/leonidas10009/Apollo_2026/blob/main/docs/PLAN_APOLLO_INPUT_SERVIDOR.md).
   Es documentación del host, no del cliente TV.
 - [`MEMORIA_ARTEMIS.md`](MEMORIA_ARTEMIS.md): memoria técnica de la base
   Artemis 2026 (motor, mandos, actualización, incidencias).
