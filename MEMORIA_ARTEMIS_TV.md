@@ -29,7 +29,8 @@
   de 32 bits: `artemis-tv-armeabi-v7a.apk`.
 - **Paquete:** `com.leonidas10009.artemis2026.tv` (`...tv.debug` en debug).
 - **Manifiesto:** TV-only (`android.software.leanback required=true`),
-  landscape, banner propio, sin `POST_NOTIFICATIONS`.
+  landscape, banner propio, `CAPTURE_KEYBOARD` y `POST_NOTIFICATIONS`
+  declarados y protegidos por comprobaciones de permiso.
 - **UI:** foco D-pad, fila de acciones, diálogos de acciones, long-press OK,
   perfiles TV-first, menú en juego sin opciones táctiles.
 - **Entrada:** OK/Select por HDMI-CEC remapeado a Enter; PiP desactivado en TV.
@@ -126,7 +127,7 @@ El motor de streaming es el mismo: no se tocaron
 ### 3.1 Proyecto y manifiesto
 
 - Nuevo proyecto Gradle autónomo en `artemis_android_tv`.
-- `applicationId` `.tv`, label **Artemis TV**, versión `1.0.3-TV`.
+- `applicationId` `.tv`, label **Artemis TV**, versión `1.0.4-TV`.
 - Un solo flavor `nonRoot_game`; se eliminó el flavor `root`.
 - Exportación automática a `Release\artemis-tv.apk` y
   `Release\artemis-tv-debug.apk`.
@@ -134,7 +135,8 @@ El motor de streaming es el mismo: no se tocaron
   - `android.software.leanback required="true"`.
   - `android.hardware.touchscreen required="false"`.
   - `screenOrientation="landscape"` en actividades de navegación.
-  - `POST_NOTIFICATIONS` retirado.
+  - `CAPTURE_KEYBOARD` y `POST_NOTIFICATIONS` declarados y protegidos por
+    comprobaciones de permiso.
   - `supportsPictureInPicture="false"` en `Game`.
   - Banner TV propio.
 - Banner 320×180 (xhdpi) y 640×360 (xxhdpi) con icono circular, texto
@@ -553,9 +555,14 @@ además con `-PuniversalApk`. El manifiesto usa el placeholder
   con `artemis-tv-universal.apk`, vídeo **HEVC fluido**.
 - [x] Primera prueba funcional **1.0.3-TV** (2026-11-29): instalación y
   funcionamiento general correcto en el Mi Box S 2.ª gen.
+- [x] Prueba funcional **1.0.4-TV** en emulador Google TV API 36 (2026-12-02):
+  arranque, menú **Support**, carga de Buy Me a Coffee y preferencia visible en
+  Ajustes. Sin errores en `AndroidRuntime`.
 
 ### 5.2 Pendiente en TV física, launcher y mandos
 
+- [ ] Instalar **1.0.4-TV** en el Mi Box S 2.ª gen y validar el acceso
+  **Support** en la TV física.
 - [ ] Tile/banner en el launcher de un Google TV ya configurado (el AVD estaba
   en el asistente inicial de Google TV; la app se lanzó por ADB).
 - [ ] Perfiles: crear, activar, editar y borrar en TV.

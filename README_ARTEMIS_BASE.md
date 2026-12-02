@@ -7,10 +7,10 @@
 La documentación vigente está en:
 
 - [`README.md`](README.md) — guía actual, instalación y variantes de APK
-  (**1.0.3-TV**).
+  (**1.0.4-TV**).
 - [`MEMORIA_ARTEMIS_TV.md`](MEMORIA_ARTEMIS_TV.md) — estado, releases,
   compilación, checklist de pruebas y limitaciones.
-- [`CHANGELOG.md`](CHANGELOG.md) — historial de cambios 1.0.0-TV → 1.0.3-TV.
+- [`CHANGELOG.md`](CHANGELOG.md) — historial de cambios 1.0.0-TV → 1.0.4-TV.
 - [`INVESTIGACION_ANDROID_TV.md`](INVESTIGACION_ANDROID_TV.md) — investigación
   inicial y decisiones de diseño.
 
