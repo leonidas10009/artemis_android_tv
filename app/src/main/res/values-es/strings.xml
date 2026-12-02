@@ -329,6 +329,9 @@
     <string name="summary_software_update">Artemis 2026: visita GitHub Releases para la última versión firmada</string>
     <string name="title_follow_update">Ver releases</string>
     <string name="summary_follow_update">Abre la página de releases de Artemis 2026 en GitHub</string>
+    <string name="action_support">Apoyar</string>
+    <string name="title_support_project">Apoyar el proyecto</string>
+    <string name="summary_support_project">Invítame a un café en Buy Me a Coffee para apoyar el desarrollo de Artemis 2026</string>
     <string name="title_export_sunshine_launcher_file">Exportar archivo de lanzamiento</string>
     <string name="message_export_sunshine_launcher_file">Exportar un archivo de lanzamiento es inestable y puede fallar en cualquier momento. Tendrás que volver a exportarlo cada vez que cambies el nombre o la imagen de la app.\nUsa directamente la lista de apps de Apollo para una experiencia más estable.</string>
 

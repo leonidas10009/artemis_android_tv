@@ -485,6 +485,9 @@
     <string name="summary_software_update">Artemis 2026 - Visit GitHub Releases for the latest signed version</string>
     <string name="title_follow_update">View Releases</string>
     <string name="summary_follow_update">Open the Artemis 2026 GitHub Releases page</string>
+    <string name="action_support">Support</string>
+    <string name="title_support_project">Support the project</string>
+    <string name="summary_support_project">Buy me a coffee to support Artemis 2026 development</string>
     <string name="title_special_key_layout">Special Key Layout</string>
     <string name="title_show_virtual_key">Display virtual keys on screen</string>
     <string name="summary_show_virtual_key">Display a layer of virtual special keys on the touchscreen.\nKey opacity is shared with the virtual gamepad above.</string>

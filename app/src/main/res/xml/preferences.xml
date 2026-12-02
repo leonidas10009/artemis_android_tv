@@ -1028,5 +1028,12 @@
             android:summary="@string/summary_follow_update"
             android:title="@string/title_follow_update"
             app:iconSpaceReserved="false" />
+
+        <com.limelight.preferences.WebLauncherPreference
+            url="https://buymeacoffee.com/leonidas10009"
+            android:key="option_support_project"
+            android:summary="@string/summary_support_project"
+            android:title="@string/title_support_project"
+            app:iconSpaceReserved="false" />
     </PreferenceCategory>
 </PreferenceScreen>

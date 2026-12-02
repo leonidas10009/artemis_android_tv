@@ -32,4 +32,10 @@
         android:icon="@drawable/ic_help"
         android:title="@string/action_help"
         app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_support"
+        android:icon="@drawable/ic_coffee"
+        android:title="@string/action_support"
+        app:showAsAction="never" />
 </menu>

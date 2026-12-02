@@ -8,6 +8,8 @@ import android.net.Uri;
 import com.limelight.HelpActivity;
 
 public class HelpLauncher {
+    private static final String SUPPORT_URL = "https://buymeacoffee.com/leonidas10009";
+
     public static void launchUrl(Context context, String url) {
         if (url.startsWith("@")) {
             try {
@@ -55,5 +57,9 @@ public class HelpLauncher {
 
     public static void launchGameStreamEolFaq(Context context) {
         launchUrl(context, "https://github.com/moonlight-stream/moonlight-docs/wiki/NVIDIA-GameStream-End-Of-Service-Announcement-FAQ");
+    }
+
+    public static void launchSupport(Context context) {
+        launchUrl(context, SUPPORT_URL);
     }
 }

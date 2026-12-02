@@ -3,6 +3,7 @@
 [![Release](https://img.shields.io/github/v/release/leonidas10009/artemis_android_tv?label=release)](https://github.com/leonidas10009/artemis_android_tv/releases)
 [![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE.txt)
 [![Platform](https://img.shields.io/badge/platform-Android%20TV-green)](https://github.com/leonidas10009/artemis_android_tv/releases)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/leonidas10009)
 
 Edición **dedicada a Android TV** de **Artemis 2026**, el cliente de streaming
 para **Apollo/Sunshine** basado en **Moonlight**.
@@ -18,6 +19,10 @@ para **Apollo/Sunshine** basado en **Moonlight**.
 
 **Fork no oficial.** No está afiliado a ClassicOldSong, Moonlight Stream,
 LizardByte ni Google. Artemis TV conserva la licencia GPLv3 del proyecto base.
+
+## Apoyar el proyecto
+
+Si Artemis TV te resulta útil, puedes [invitarme a un café](https://buymeacoffee.com/leonidas10009). Tu apoyo ayuda a mantener el desarrollo y las releases.
 
 ---
 

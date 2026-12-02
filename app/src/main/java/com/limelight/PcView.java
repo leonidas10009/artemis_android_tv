@@ -324,6 +324,10 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
             openHelp();
             return true;
         }
+        else if (itemId == R.id.action_support) {
+            HelpLauncher.launchSupport(this);
+            return true;
+        }
 
         return super.onOptionsItemSelected(item);
     }
