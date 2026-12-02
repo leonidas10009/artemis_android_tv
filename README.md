@@ -8,7 +8,7 @@
 Edición **dedicada a Android TV** de **Artemis 2026**, el cliente de streaming
 para **Apollo/Sunshine** basado en **Moonlight**.
 
-> **Versión:** `1.0.3-TV` (versionCode `4`)
+> **Versión:** `1.0.4-TV` (versionCode `5`)
 > **Paquete release:** `com.leonidas10009.artemis2026.tv`
 > **Paquete debug:** `com.leonidas10009.artemis2026.tv.debug`
 > **Base:** Artemis `1.0.3` + Moonlight `v12.2` (`b48494c`)
@@ -28,11 +28,15 @@ Si Artemis TV te resulta útil, puedes [invitarme a un café](https://buymeacoff
 
 ## Estado actual
 
-- **1.0.3-TV instalada y funcionando en el Xiaomi TV Box S 2.ª gen
-  (primera comprobación, 2026-11-29).** El vídeo HEVC estaba validado en
-  **1.0.2-TV** y 1.0.3-TV conserva el pipeline Amlogic.
-- **Release:** [v1.0.3-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.3-TV)
-  (**latest**), tag `v1.0.3-TV`, commit `b8c4707`.
+- **1.0.4-TV preparada para publicar (2026-12-02).** Añade el acceso a
+  **Buy Me a Coffee** desde el menú y desde Ajustes → MISC → Advanced. No cambia el
+  motor de streaming ni el workaround Amlogic HEVC. Pendiente de instalar en
+  la TV física.
+- **Última release publicada:** [v1.0.3-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.3-TV)
+  (**latest**), tag `v1.0.3-TV`, commit `b8c4707`. Se instaló y funcionó con
+  normalidad en el Xiaomi TV Box S 2.ª gen (primera comprobación, 2026-11-29).
+- **Validación de vídeo:** HEVC fluido en **1.0.2-TV** con
+  `artemis-tv-universal.apk`; 1.0.3-TV conserva el pipeline Amlogic.
 - **Pendiente:** cerrar la checklist de 1.0.3-TV (confirmación de HEVC,
   touchpad, mando PS5/DualSense, 4K real y audio) y el resto de la checklist
   de TV (`MEMORIA_ARTEMIS_TV.md`, sección 5.2).

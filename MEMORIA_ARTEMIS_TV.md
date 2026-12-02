@@ -1,25 +1,28 @@
 # MEMORIA ARTEMIS TV 2026
 
 > Documento de trabajo de la **edición Android TV** de Artemis 2026.
-> Última actualización: **2026-11-29**.
+> Última actualización: **2026-12-02**.
 > Proyecto: `E:\ProyectoProgramacion\apolo_V2026\artemis_android_tv`
 > Repositorio: <https://github.com/leonidas10009/artemis_android_tv>
-> Versión: **Artemis TV 1.0.3-TV (versionCode 4)**
+> Versión: **Artemis TV 1.0.4-TV (versionCode 5)**
 > Base: **Artemis 1.0.3** + **Moonlight v12.2** (`b48494c`).
 
 ---
 
 ## 0. Resumen ejecutivo
 
-- **Estado (2026-11-29):** edición TV compilada, firmada y publicada. La última
-  release es **v1.0.3-TV**, que añade el hardening estructural sobre el
-  workaround de HEVC para decoders Amlogic de 1.0.2-TV. **1.0.3-TV se instaló y
-  funcionó con normalidad en el Xiaomi TV Box S 2.ª gen (primera comprobación)**;
-  la validación de vídeo HEVC previa corresponde a 1.0.2-TV. Quedan pendientes
-  la confirmación específica de HEVC, el touchpad, el mando PS5/DualSense y el
-  resto de la checklist 5.2.
-- **Release actual:** `v1.0.3-TV` (release ID `462296203`, **latest**), tag
-  `v1.0.3-TV`, commit `b8c4707`.
+- **Estado (2026-12-02):** **1.0.4-TV preparada para publicar**, con el acceso
+  a **Buy Me a Coffee** en el menú y en Ajustes. No cambia el motor de
+  streaming ni el workaround HEVC de 1.0.2-TV. Pendiente de instalar en la TV
+  física y de publicar la release.
+- **Última release publicada:** `v1.0.3-TV` (release ID `462296203`,
+  **latest**), tag `v1.0.3-TV`, commit `b8c4707`. **1.0.3-TV se instaló y
+  funcionó con normalidad en el Xiaomi TV Box S 2.ª gen (primera
+  comprobación)**; la validación de vídeo HEVC previa corresponde a 1.0.2-TV.
+  Quedan pendientes la confirmación específica de HEVC, el touchpad, el mando
+  PS5/DualSense y el resto de la checklist 5.2.
+- **Release preparada:** `v1.0.4-TV` (tag local creado), pendiente de push y
+  publicación.
 - **Release:** `Release\artemis-tv.apk` (arm64-v8a, firmado con la keystore
   de Artemis 2026).
 - **Debug:** `Release\artemis-tv-debug.apk` (arm64-v8a, clave debug).
@@ -51,8 +54,10 @@
 | `v1.0.1-TV` | 2026-11-29 | Long-press OK al soltar, botón **Salir**, navegación ARRIBA. |
 | `v1.0.2-TV` | 2026-11-29 | Workaround **Amlogic HEVC low-latency** (pantalla negra/diapositiva). |
 | `v1.0.3-TV` | 2026-11-29 | Hardening estructural: gates, ciclo de vida, concurrencia, perfiles, TV, CI y release. |
+| `v1.0.4-TV` | 2026-12-02 | Acceso **Apoyar** (Buy Me a Coffee) en menú y Ajustes; variantes regeneradas. |
 
-**Última release:** <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.3-TV>
+**Última release publicada:** <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.3-TV>
+**Release preparada:** `v1.0.4-TV` (pendiente de publicar).
 
 > **Validación física (2026-11-29):** Xiaomi TV Box S 2.ª gen (MDZ-28-AA,
 > S905X4) con **1.0.2-TV** y `artemis-tv-universal.apk`: vídeo **HEVC fluido**.
@@ -67,8 +72,8 @@
 | Elemento | Valor |
 |---|---|
 | Producto | Artemis TV |
-| Versión | **1.0.3-TV** |
-| versionCode | **4** |
+| Versión | **1.0.4-TV** |
+| versionCode | **5** |
 | Paquete release | `com.leonidas10009.artemis2026.tv` |
 | Paquete debug | `com.leonidas10009.artemis2026.tv.debug` |
 | Label | **Artemis TV** |
@@ -414,7 +419,7 @@ $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
 .\gradlew.bat :app:assembleNonRoot_gameRelease --no-daemon
 ```
 
-### 4.3 Resultados
+### 4.3 Resultados 1.0.3-TV
 
 - `assembleNonRoot_gameDebug`: **BUILD SUCCESSFUL** (~1m 5s).
 - `assembleNonRoot_gameRelease`: **BUILD SUCCESSFUL** (~1m 58s).
@@ -445,7 +450,7 @@ $env:JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
 `aapt dump badging` confirma:
 
 - `package: com.leonidas10009.artemis2026.tv.debug`
-- `versionName='1.0.3-TV'`, `versionCode='4'`
+- `versionName='1.0.4-TV'`, `versionCode='5'`
 - `application-label:'Artemis TV'`
 - `banner='res/drawable-xhdpi-v4/atv_banner.png'`
 - `leanback-launchable-activity: com.limelight.PcView`
@@ -465,6 +470,39 @@ Variantes de compatibilidad:
 Las variantes de sideload se generan con `-PcompatSideload`; el APK universal
 además con `-PuniversalApk`. El manifiesto usa el placeholder
 `${leanbackRequired}` para no relajar la build TV-only.
+
+### 4.5 Resultados 1.0.4-TV (2026-12-02)
+
+- `testNonRoot_gameDebugUnitTest`: **56 pruebas, 0 fallos**.
+- `lintNonRoot_gameDebug`: **0 errores**.
+- `assembleNonRoot_gameRelease` y `assembleNonRoot_gameDebug`: **BUILD
+  SUCCESSFUL**; R8 y `lintVital` correctos.
+- Variante universal (`-PuniversalApk -PcompatSideload`) y 32 bits
+  (`-PcompatSideload`): **BUILD SUCCESSFUL**.
+- APKs finales:
+  - `Release\artemis-tv.apk` (arm64-v8a, Leanback obligatorio):
+    **40.415.816 bytes**,
+    SHA-256 `A16253CD71FB8A484B502297203F1997A0CF086B6262F28D23AFD8522E4E2F50`.
+  - `Release\artemis-tv-universal.apk` (todas las ABIs, Leanback no
+    obligatorio): **104.227.991 bytes**,
+    SHA-256 `5576E9E3F5A829F1A226B2580D0B50F1762A0F4BC2FF90864766082DCF7B823D`.
+  - `Release\artemis-tv-armeabi-v7a.apk` (32 bits, Leanback no obligatorio):
+    **37.617.998 bytes**,
+    SHA-256 `48E8F0538E726EDBE6574A06AD4C42B9A11714DFB5DEB9F6E0839743589BC22D`.
+  - `Release\artemis-tv-debug.apk` (arm64-v8a):
+    **51.254.430 bytes**,
+    SHA-256 `81056262C81B48D1E2CE4C7A7EDF57FC1A73A5CC4181F152603160BBE8ED1C5D`.
+- `aapt dump badging`: `versionCode='5'`, `versionName='1.0.4-TV'`;
+  Leanback obligatorio en `artemis-tv.apk` y debug, no obligatorio en
+  universal y 32 bits; ABIs correctas en cada variante.
+- `action_support` y la URL de Buy Me a Coffee están presentes en los cuatro
+  APKs.
+- Prueba en emulador **Google TV API 36 x86_64** con
+  `artemis-tv-universal.apk`: la app arranca como **1.0.4-TV**, la acción
+  **Support** del menú abre `HelpActivity` y carga
+  <https://buymeacoffee.com/leonidas10009> en el WebView; la preferencia
+  **Support the project** aparece en Ajustes → MISC → Advanced. Sin errores en
+  `AndroidRuntime`.
 
 ---
 
@@ -636,7 +674,10 @@ Después se crea la release en GitHub con los seis assets:
 | `v1.0.2-TV` | `461936798` | <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.2-TV> |
 | `v1.0.3-TV` | `462296203` | <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.3-TV> |
 
-`v1.0.3-TV` es la release marcada como **latest**.
+| `v1.0.4-TV` | pendiente | pendiente de publicar |
+
+`v1.0.3-TV` es la release marcada como **latest**. `v1.0.4-TV` está preparada
+para publicar con los APKs regenerados y el acceso a Buy Me a Coffee.
 
 ---
 
@@ -680,15 +721,19 @@ Después se crea la release en GitHub con los seis assets:
 
 ---
 
-## 10. Estado final (2026-11-29)
+## 10. Estado final (2026-12-02)
 
-La edición TV está **compilada, firmada y publicada** como **1.0.3-TV**. El
-motor de streaming se conserva sin cambios y la experiencia de 10 pies está
-cubierta: foco, acciones, perfiles, ajustes, alta manual, menú en juego, CEC,
-el workaround de HEVC Amlogic y el hardening estructural de la auditoría 2026.
+La edición TV está **compilada y firmada** como **1.0.4-TV**, preparada para
+publicar. El motor de streaming se conserva sin cambios y la experiencia de 10
+pies está cubierta: foco, acciones, perfiles, ajustes, alta manual, menú en
+juego, CEC, el workaround de HEVC Amlogic y el hardening estructural de la
+auditoría 2026. La novedad es el acceso a **Buy Me a Coffee** desde el menú y
+desde Ajustes → MISC → Advanced.
 
-- **Release latest:** [v1.0.3-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.3-TV)
+- **Release latest publicada:** [v1.0.3-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.3-TV)
   (release ID `462296203`, tag `v1.0.3-TV`, commit `b8c4707`).
+- **Release preparada:** `v1.0.4-TV` (versionCode `5`), tag local creado;
+  pendiente de push y publicación.
 - **Release anterior:** `v1.0.2-TV`, conservada como referencia de la
   validación física de vídeo.
 - **APK recomendado:** `artemis-tv-universal.apk`.
@@ -696,7 +741,8 @@ el workaround de HEVC Amlogic y el hardening estructural de la auditoría 2026.
   normalidad** en el **Xiaomi TV Box S 2.ª gen** físico (primera comprobación).
   El vídeo **HEVC fluido** se validó previamente con 1.0.2-TV; queda confirmar
   HEVC de forma específica en 1.0.3-TV.
-- **Pendiente:** touchpad y mando PS5/DualSense (problemas de uso), 4K real,
-  audio y checklist 5.2 completa. Ver sección 3.10.
+- **Pendiente:** instalar 1.0.4-TV en la TV física, touchpad y mando
+  PS5/DualSense (problemas de uso), 4K real, audio y checklist 5.2 completa.
+  Ver sección 3.10.
 - La release se considera **de prueba** hasta completar la validación de
   entrada; no se etiquetará como estable antes.

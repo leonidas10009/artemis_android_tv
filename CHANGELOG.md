@@ -1,13 +1,39 @@
 # Changelog — Artemis TV
 
-> **Última release:** [v1.0.3-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.3-TV)
-> (2026-11-29).
-> **Estado:** publicada y marcada como **latest** (ID `462296203`). 1.0.3-TV se
-> instaló y funcionó con normalidad en el Xiaomi TV Box S 2.ª gen en una
-> primera comprobación (2026-11-29). La validación de vídeo HEVC previa
-> corresponde a 1.0.2-TV; queda cerrar la checklist de entrada (confirmación
-> de HEVC, touchpad, mando PS5/DualSense, 4K real y audio). Ver
+> **Última release publicada:** [v1.0.3-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.3-TV)
+> (2026-11-29), marcada como **latest** (ID `462296203`).
+> **Preparada para publicar:** **v1.0.4-TV** (2026-12-02), que añade el acceso
+> a Buy Me a Coffee sin cambios en el motor de streaming. 1.0.3-TV se instaló
+> y funcionó con normalidad en el Xiaomi TV Box S 2.ª gen en una primera
+> comprobación (2026-11-29); la validación de vídeo HEVC previa corresponde a
+> 1.0.2-TV y queda cerrar la checklist de entrada (confirmación de HEVC,
+> touchpad, mando PS5/DualSense, 4K real y audio). Ver
 > `MEMORIA_ARTEMIS_TV.md`.
+
+## 1.0.4-TV (versionCode 5) — 2026-12-02
+
+> Release de soporte sobre 1.0.3-TV. No cambia el motor de streaming ni el
+> workaround Amlogic HEVC. Añade el acceso a Buy Me a Coffee y regenera todas
+> las variantes con la misma versión.
+
+### Añadido
+
+- Acción **Apoyar** en el menú de `PcView` y preferencia **Apoyar el proyecto**
+  en Ajustes → MISC → Advanced; ambas abren
+  <https://buymeacoffee.com/leonidas10009>.
+- Botón de financiación en GitHub (`.github/FUNDING.yml`) y badge en README.
+- Traducciones de las nuevas cadenas en español, ruso, chino simplificado y
+  chino tradicional. El resto de idiomas usa el texto en inglés.
+
+### Validación
+
+- 56 pruebas unitarias, 0 fallos.
+- Lint con 0 errores; R8 y `lintVital` correctos.
+- APKs firmados regenerados: arm64, universal, armeabi-v7a y debug.
+- Probado en emulador **Google TV API 36 x86_64**: arranque de 1.0.4-TV,
+  acción **Support** en el menú y carga de la página de Buy Me a Coffee en el
+  WebView; la preferencia aparece en Ajustes → MISC → Advanced.
+- Pendiente: instalar 1.0.4-TV en la TV física y cerrar la checklist 5.2.
 
 ## 1.0.3-TV (versionCode 4) — 2026-11-29
 

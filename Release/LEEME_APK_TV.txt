@@ -1,15 +1,15 @@
-ARTEMIS TV 1.0.3-TV
+ARTEMIS TV 1.0.4-TV
 ====================
 
 Paquete release : com.leonidas10009.artemis2026.tv
 Paquete debug   : com.leonidas10009.artemis2026.tv.debug
-versionCode     : 4
+versionCode     : 5
 Base            : Artemis 1.0.3 + Moonlight v12.2
 Firma release   : keystore de Artemis 2026 (CN=Artemis 2026)
 Firma debug     : Android Debug
-Fecha           : 2026-11-29
-Release         : https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.3-TV
-Estado          : latest (primera comprobación funcional correcta)
+Fecha           : 2026-12-02
+Release         : https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.4-TV
+Estado          : latest (release de soporte Buy Me a Coffee)
 
 VARIANTES
 ---------
@@ -50,6 +50,8 @@ Valores típicos: arm64-v8a (64 bits) o armeabi-v7a (32 bits).
 
 NOVEDADES PRINCIPALES
 ---------------------
+- **1.0.4-TV:** acceso **Apoyar** en el menú y en Ajustes -> MISC -> Advanced
+  (Buy Me a Coffee: https://buymeacoffee.com/leonidas10009).
 - Edición dedicada Android TV (Leanback launcher, banner, landscape).
 - Navegación D-pad: foco visible, ARRIBA -> Add PC, ABAJO -> parrilla.
 - Fila de acciones: Añadir PC, Ajustes, Perfiles, Ayuda.
@@ -76,6 +78,9 @@ NOVEDADES PRINCIPALES
 
 VALIDACIÓN
 ----------
+- 2026-12-02: 1.0.4-TV compilada y firmada; 56 pruebas unitarias, 0 fallos
+  y lint con 0 errores. Probada en emulador Google TV API 36: menú Support y
+  carga de Buy Me a Coffee correctos. Pendiente de instalar en la TV física.
 - 2026-11-29: Xiaomi TV Box S 2.ª gen + Artemis TV 1.0.2-TV
   (artemis-tv-universal.apk) -> vídeo HEVC fluido.
 - 2026-11-29: Artemis TV 1.0.3-TV instalada y funcionando con normalidad en
