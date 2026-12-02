@@ -1,14 +1,13 @@
 # Changelog — Artemis TV
 
-> **Última release publicada:** [v1.0.3-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.3-TV)
-> (2026-11-29), marcada como **latest** (ID `462296203`).
-> **Preparada para publicar:** **v1.0.4-TV** (2026-12-02), que añade el acceso
-> a Buy Me a Coffee sin cambios en el motor de streaming. 1.0.3-TV se instaló
-> y funcionó con normalidad en el Xiaomi TV Box S 2.ª gen en una primera
-> comprobación (2026-11-29); la validación de vídeo HEVC previa corresponde a
-> 1.0.2-TV y queda cerrar la checklist de entrada (confirmación de HEVC,
-> touchpad, mando PS5/DualSense, 4K real y audio). Ver
-> `MEMORIA_ARTEMIS_TV.md`.
+> **Última release:** [v1.0.4-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.4-TV)
+> (2026-12-02), publicada y marcada como **latest** (ID `466503072`).
+> **Release anterior:** v1.0.3-TV (2026-11-29), que se instaló y funcionó con
+> normalidad en el Xiaomi TV Box S 2.ª gen en una primera comprobación.
+> 1.0.4-TV añade el acceso a Buy Me a Coffee sin cambios en el motor de
+> streaming. La validación de vídeo HEVC previa corresponde a 1.0.2-TV y queda
+> cerrar la checklist de entrada (confirmación de HEVC, touchpad, mando
+> PS5/DualSense, 4K real y audio). Ver `MEMORIA_ARTEMIS_TV.md`.
 
 ## 1.0.4-TV (versionCode 5) — 2026-12-02
 
