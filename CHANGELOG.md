@@ -1,9 +1,9 @@
 # Changelog — Artemis TV
 
-> **Última release:** [v1.0.5-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.5-TV)
-> (2026-12-04, ID `469211611`), publicada y marcada como **latest**.
-> **Release anterior:** v1.0.4-TV (2026-12-02), con el acceso a Buy Me a Coffee
-> y sin cambios en el motor de streaming.
+> **Última release:** [v1.0.6-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.6-TV)
+> (2026-12-04, ID `469478019`), publicada y marcada como **latest**.
+> **Release anterior:** v1.0.5-TV (2026-12-04, ID `469211611`), con
+> foco/selección, área segura TV y traducciones.
 > La validación de vídeo HEVC previa corresponde a 1.0.2-TV y queda cerrar la
 > checklist de entrada (confirmación de HEVC, touchpad, mando PS5/DualSense,
 > 4K real y audio). Ver `MEMORIA_ARTEMIS_TV.md`.

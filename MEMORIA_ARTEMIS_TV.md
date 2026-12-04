@@ -17,8 +17,8 @@
   HiddenApiBypass), el permiso Nearby devices y la cancelación de rumble
   residual. Gates: **69 tests, 0 fallos; lint 0 errores; debug y release
   correctos**.
-- **Release publicada:** `v1.0.6-TV` (versionCode 7, **latest**), tag
-  `v1.0.6-TV`.
+- **Release publicada:** `v1.0.6-TV` (release ID `469478019`, versionCode 7,
+  **latest**), tag `v1.0.6-TV`.
 - **Release anterior:** `v1.0.5-TV` (release ID `469211611`, versionCode 6).
 - **APK release:** `artemis-tv.apk` 1.0.6-TV (versionCode 7), SHA-256
   `1BCE465780EB0DF9605FD238382BAEB2C719B81A417EAAA8DEC8C2BD464D195F`.
@@ -764,6 +764,7 @@ Después se crea la release en GitHub con los seis assets:
 | `v1.0.3-TV` | `462296203` | <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.3-TV> |
 | `v1.0.4-TV` | `466503072` | <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.4-TV> |
 | `v1.0.5-TV` | `469211611` | <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.5-TV> |
+| `v1.0.6-TV` | `469478019` | <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.6-TV> |
 
 `v1.0.6-TV` es la release marcada como **latest**. `v1.0.5-TV` queda como
 release anterior, conservada para la validación física.
