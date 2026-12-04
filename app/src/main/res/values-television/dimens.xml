@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!--
+        TV UI dimensions.
+
+        Android TV panels are 16:9, so a 1080p set usually reports
+        960 x 540 dp (smallest width 540 dp). That means values-sw600dp does
+        NOT apply on most TVs, even though the UI is a 10-foot UI. Keep the
+        TV sizes here so they are actually selected by the television UI mode;
+        values-sw600dp remains for tablets in landscape/portrait.
+    -->
+    <dimen name="artemis_pc_card_width">240dp</dimen>
+    <dimen name="artemis_pc_card_min_height">248dp</dimen>
+    <dimen name="artemis_pc_icon_frame">140dp</dimen>
+    <dimen name="artemis_pc_icon">132dp</dimen>
+    <dimen name="artemis_pc_title_size">20sp</dimen>
+    <dimen name="artemis_app_card_width">220dp</dimen>
+    <dimen name="artemis_app_card_height">285dp</dimen>
+    <dimen name="artemis_app_title_size">18sp</dimen>
+    <dimen name="artemis_app_card_width_small">150dp</dimen>
+    <dimen name="artemis_app_card_height_small">200dp</dimen>
+    <dimen name="artemis_app_title_size_small">14sp</dimen>
+    <dimen name="artemis_grid_padding">32dp</dimen>
+    <dimen name="artemis_grid_spacing">12dp</dimen>
+    <dimen name="artemis_grid_bottom_padding">24dp</dimen>
+    <dimen name="artemis_content_max_width">1000dp</dimen>
+
+</resources>

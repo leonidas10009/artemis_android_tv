@@ -8,6 +8,7 @@ import android.view.Display;
 
 import com.limelight.nvstream.jni.MoonBridge;
 import com.limelight.profiles.ProfilesManager;
+import com.limelight.utils.TvUiHelper;
 
 public class PreferenceConfiguration {
 
@@ -33,6 +34,8 @@ public class PreferenceConfiguration {
     public static final String CUSTOM_BITRATE_PREF_STRING = "edit_diy_bitrate";
     public static final String CUSTOM_REFRESH_RATE_PREF_STRING = "custom_refresh_rate";
     public static final String CUSTOM_RESOLUTION_PREF_STRING = "edit_diy_w_h";
+    public static final String TV_OVERSCAN_PREF_STRING = "list_tv_overscan_percent";
+    public static final int MAX_TV_OVERSCAN_PERCENT = 5;
 
     private static final String LEGACY_RES_FPS_PREF_STRING = "list_resolution_fps";
     private static final String LEGACY_ENABLE_51_SURROUND_PREF_STRING = "checkbox_51_surround";
@@ -251,6 +254,11 @@ public class PreferenceConfiguration {
     public String onscreenKeyboardAlignMode;
     public boolean enforceDisplayMode, useVirtualDisplay, enableSops, playHostAudio, disableWarnings, fullScreen;
     public ScaleMode videoScaleMode;
+    /**
+     * Percentage of the TV panel reserved as a border around the video.
+     * 0 disables the compensation; 1-5 % hides host apps from HDMI overscan.
+     */
+    public int tvOverscanPercent;
     public String language;
     public int renderMode;
     public boolean smallIconMode, multiController, usbDriver, flipFaceButtons;
@@ -660,6 +668,17 @@ public class PreferenceConfiguration {
         }
     }
 
+    /**
+     * Persists the TV video safe-area percentage. Used by the in-game menu so
+     * the value can be calibrated while watching the stream.
+     */
+    public static void setTvOverscanPercent(Context context, int percent) {
+        int clamped = Math.max(0, Math.min(MAX_TV_OVERSCAN_PERCENT, percent));
+        SharedPreferences prefs = ProfilesManager.getInstance()
+                .getOverlayingSharedPreferences(context);
+        prefs.edit().putString(TV_OVERSCAN_PREF_STRING, Integer.toString(clamped)).apply();
+    }
+
     public static String getSelectedFramePacingName(Context context) {
         SharedPreferences prefs = ProfilesManager.getInstance().getOverlayingSharedPreferences(context);
         return prefs.getString(FRAME_PACING_PREF_STRING, DEFAULT_FRAME_PACING);
@@ -892,6 +911,17 @@ private static int getFramePacingValue(Context context) {
         }
 
         config.videoScaleMode = getVideoScaleMode(context);
+
+        // TV safe-area default: a small 2 % border protects host windows from
+        // the most common HDMI overscan without visibly shrinking the image.
+        // Non-TV devices always use the full screen.
+        if (TvUiHelper.isTv(context)) {
+            config.tvOverscanPercent = Math.max(0, Math.min(MAX_TV_OVERSCAN_PERCENT,
+                    parseIntOrDefault(prefs.getString(TV_OVERSCAN_PREF_STRING, "2"), 2)));
+        }
+        else {
+            config.tvOverscanPercent = 0;
+        }
 
         config.videoFormat = getVideoFormatValue(context);
         config.framePacing = getFramePacingValue(context);

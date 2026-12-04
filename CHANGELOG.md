@@ -1,13 +1,65 @@
 # Changelog — Artemis TV
 
-> **Última release:** [v1.0.4-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.4-TV)
-> (2026-12-02), publicada y marcada como **latest** (ID `466503072`).
-> **Release anterior:** v1.0.3-TV (2026-11-29), que se instaló y funcionó con
-> normalidad en el Xiaomi TV Box S 2.ª gen en una primera comprobación.
-> 1.0.4-TV añade el acceso a Buy Me a Coffee sin cambios en el motor de
-> streaming. La validación de vídeo HEVC previa corresponde a 1.0.2-TV y queda
-> cerrar la checklist de entrada (confirmación de HEVC, touchpad, mando
-> PS5/DualSense, 4K real y audio). Ver `MEMORIA_ARTEMIS_TV.md`.
+> **Última release:** [v1.0.5-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.5-TV)
+> (2026-12-04), publicada y marcada como **latest**.
+> **Release anterior:** v1.0.4-TV (2026-12-02), con el acceso a Buy Me a Coffee
+> y sin cambios en el motor de streaming.
+> La validación de vídeo HEVC previa corresponde a 1.0.2-TV y queda cerrar la
+> checklist de entrada (confirmación de HEVC, touchpad, mando PS5/DualSense,
+> 4K real y audio). Ver `MEMORIA_ARTEMIS_TV.md`.
+
+## 1.0.5-TV (versionCode 6) — 2026-12-04
+
+> Release de UI/foco, área segura del stream y traducciones. Ver
+> [`REVISION_2026-12-04.md`](REVISION_2026-12-04.md) y
+> [`TRANSLATIONS.md`](TRANSLATIONS.md).
+
+### Corregido
+
+- **Doble selección:** el `listSelector` de las parrillas era una forma
+  estática y seguía pintándose al enfocar Ajustes/Perfiles. Ahora usa
+  `state_focused` y desaparece cuando la parrilla pierde el foco.
+- **Overscan 4K:** el margen fijo de 24 dp era el 1,25 % de un panel 4K a
+  320 dpi. Se usa un área segura del **5 % del panel físico** (mínimo 24 dp),
+  combinada con los insets de sistema/cutout.
+- **Dimensiones TV:** los tamaños de 10 pies estaban en `values-sw600dp`, que
+  no aplica en TVs 16:9 (540 dp de smallest width). Se añadió
+  `values-television/dimens.xml`.
+- **Navegación D-pad:** ARRIBA desde una fila intermedia ya no salta a la fila
+  de acciones; la parrilla de apps usa `TvGridView`.
+- **Perfiles:** el estado activo se consulta al hacer clic, evitando
+  activar/desactivar el perfil equivocado con filas recicladas.
+- **Pantallas auxiliares:** `HelpActivity` y `DebugInfoActivity` reciben el
+  área segura TV; `applyStatusBarPadding` ya no duplica insets ni borra el
+  padding de la parrilla.
+- **Pantalla de streaming:** nueva opción **Área segura de TV (0–5 %)** en
+  Ajustes → Vídeo y en el menú del juego. Reduce el vídeo con un borde negro
+  centrado para compensar el overscan HDMI sin deformar la relación de
+  aspecto. En TV vale 2 % por defecto; se puede calibrar en vivo con el mando
+  y se guarda para la siguiente sesión.
+
+### Textos e idiomas
+
+- **Codificación reparada:** 27 archivos `values-*/strings.xml` tenían doble
+  codificación UTF-8 (`gelÃ¶scht`, `ÐŸ...`, `æ–‡...`). Se corrigieron y se
+  verificaron alemán, francés, ruso y chino en el emulador.
+- **Bloque TV traducido** al español, francés, alemán, italiano, portugués de
+  Brasil, ruso, chino simplificado, japonés, coreano y chino tradicional:
+  navegación, perfiles, energía remota, acciones de apps, área segura y menú
+  del juego.
+- Añadidos **búlgaro, polaco y turco** a `locales_config.xml` y al selector de
+  idioma.
+- **Textos ingleses corregidos:** `PIN`, concordancia de `resolution`,
+  `client-side`, `Select New Profile`, `Back: return` y una `s` suelta dentro
+  de `<resources>`.
+- Cobertura detallada y pendientes en [`TRANSLATIONS.md`](TRANSLATIONS.md).
+
+### Validación
+
+- 63 tests, 0 fallos (7 nuevos de área segura y margen de stream).
+- Lint: 0 errores, 387 warnings.
+- Debug y release (R8 + `lintVital`) correctos.
+- Verificado en emulador Google TV API 36 `tv_1080p` (1920×1080, 320 dpi).
 
 ## 1.0.4-TV (versionCode 5) — 2026-12-02
 

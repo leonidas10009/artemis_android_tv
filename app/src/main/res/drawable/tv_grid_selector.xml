@@ -1,11 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<inset xmlns:android="http://schemas.android.com/apk/res/android"
-    android:inset="2dp">
-    <shape android:shape="rectangle">
-        <solid android:color="@color/artemis_focus_tint" />
-        <stroke
-            android:width="3dp"
-            android:color="@color/artemis_primary" />
-        <corners android:radius="18dp" />
-    </shape>
-</inset>
+<!--
+    TV grid focus ring.
+
+    The previous drawable was a plain shape, so AbsListView kept painting the
+    ring on the last selected card even after the D-pad moved to the action row
+    or the toolbar. That made two items look selected at once. The ring is now
+    tied to state_focused: when the grid loses focus (Settings, Profiles, a
+    dialog, etc.) the selector becomes transparent, and it comes back when the
+    grid regains focus on the same card.
+-->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <inset android:inset="2dp">
+            <shape android:shape="rectangle">
+                <solid android:color="@color/artemis_focus_tint" />
+                <stroke
+                    android:width="3dp"
+                    android:color="@color/artemis_primary" />
+                <corners android:radius="18dp" />
+            </shape>
+        </inset>
+    </item>
+    <item android:drawable="@android:color/transparent" />
+</selector>

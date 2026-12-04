@@ -431,6 +431,15 @@ public class StreamSettings extends AppCompatActivity {
                 }
             }
 
+            // The stream safe-area control is TV-only.
+            if (!TvUiHelper.isTv(activity)) {
+                Preference tvSafeArea =
+                        findPreference(PreferenceConfiguration.TV_OVERSCAN_PREF_STRING);
+                if (tvSafeArea != null) {
+                    tvSafeArea.setVisible(false);
+                }
+            }
+
             // Fire TV apps are not allowed to use WebViews or browsers, so hide the Help category
             /*if (getActivity().getPackageManager().hasSystemFeature("amazon.hardware.fire_tv")) {
                 PreferenceCategory category =

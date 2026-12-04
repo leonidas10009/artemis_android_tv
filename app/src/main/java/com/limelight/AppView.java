@@ -18,6 +18,7 @@ import com.limelight.preferences.PreferenceConfiguration;
 import com.limelight.profiles.ProfilesManager;
 import com.limelight.ui.AdapterFragment;
 import com.limelight.ui.AdapterFragmentCallbacks;
+import com.limelight.ui.TvGridView;
 import com.limelight.utils.CacheHelper;
 import com.limelight.utils.Dialog;
 import com.limelight.utils.HelpLauncher;
@@ -1018,6 +1019,11 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
                 showAppActions(app, null);
             }
         });
+        if (listView instanceof TvGridView) {
+            // UP from the first row must reach the TV action row instead of
+            // being consumed by the GridView and trapping focus.
+            ((TvGridView) listView).setUpFocusTarget(findViewById(R.id.tvProfilesButton));
+        }
         UiHelper.applyStatusBarPadding(listView);
         if (listView.getSelectedItemPosition() == AdapterView.INVALID_POSITION) {
             listView.setSelection(0);

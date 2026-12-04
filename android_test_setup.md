@@ -1,20 +1,22 @@
 Quick-start guide: writing JVM/Robolectric unit tests for this repo
 ===================================================================
 
+> Estado 2026-12-04: **63 tests, 0 fallos**. Este proyecto solo tiene el flavor
+> `nonRoot_game`; no existe `testRootDebugUnitTest`.
+
 0.  Where tests live  
     • Path: `app/src/test/java/com/limelight/...` (plain JVM tests, *not* instrumented).  
     • Build task:  
-      – Default flavour: `./gradlew :app:testNonRoot_gameDebugUnitTest`  
-      – Root flavour:   `./gradlew :app:testRootDebugUnitTest`  
-      – All:           `./gradlew :app:testDebugUnitTest`
+      – Default/only flavour: `./gradlew :app:testNonRoot_gameDebugUnitTest`
+      – All unit tests:       `./gradlew :app:testDebugUnitTest`
 
 1.  Dependencies & Gradle switches  
     `app/build.gradle` already contains everything you need:  
 
         testImplementation 'junit:junit:4.13.2'
-        testImplementation 'androidx.test:core:1.5.0'
-        testImplementation 'org.robolectric:robolectric:4.11.1'
-        testImplementation 'org.mockito:mockito-core:5.11.0'
+        testImplementation 'androidx.test:core:1.7.0'
+        testImplementation 'org.robolectric:robolectric:4.16'
+        testImplementation 'org.mockito:mockito-core:5.19.0'
 
     Extra flag:  
 
@@ -51,7 +53,7 @@ Quick-start guide: writing JVM/Robolectric unit tests for this repo
     }
     ```
 
-    • `@Config(sdk = {33})` makes Robolectric emulate Android 13 (matches `compileSdk 34` while staying stable).  
+    • `@Config(sdk = {33})` makes Robolectric emulate Android 13. El proyecto compila con `compileSdk 37` y `targetSdk 36`; el SDK 33 se mantiene por estabilidad de Robolectric.
     • `shadows = …` suppresses native or platform calls:
 
       – `ShadowMoonBridge` eliminates the static initializer that tries `System.loadLibrary("moonbr")`, and provides minimal stubs/constants used by the app.  

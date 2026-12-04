@@ -317,6 +317,25 @@ public class GameMenu implements Game.GameMenuCallbacks {
         showMenuDialog(getString(R.string.game_menu_advanced), options.toArray(new MenuOption[options.size()]));
     }
 
+    private void showTvSafeAreaMenu() {
+        List<MenuOption> options = new ArrayList<>();
+        int current = game.getTvOverscanPercent();
+
+        for (int i = 0; i <= PreferenceConfiguration.MAX_TV_OVERSCAN_PERCENT; i++) {
+            final int percent = i;
+            String label = game.getString(R.string.game_menu_tv_safe_area_value, percent);
+            if (i == current) {
+                label = "✓ " + label;
+            }
+            options.add(new MenuOption(label,
+                    () -> game.setTvOverscanPercent(percent)));
+        }
+
+        options.add(new MenuOption(getString(R.string.game_menu_cancel), null));
+        showMenuDialog(getString(R.string.game_menu_tv_safe_area),
+                options.toArray(new MenuOption[options.size()]));
+    }
+
     private void showServerCmd(ArrayList<String> serverCmds) {
         List<MenuOption> options = new ArrayList<>();
 
@@ -376,6 +395,18 @@ public class GameMenu implements Game.GameMenuCallbacks {
         if (dialogScreenContext == game && !isTv) {
             options.add(new MenuOption(getString(R.string.game_menu_rotate_screen), true,
                     game::rotateScreen));
+        }
+
+        if (isTv) {
+            // Calibrate the video border while the stream is visible. The
+            // value is persisted and used by the next session too.
+            options.add(new MenuOption(
+                    getString(R.string.game_menu_tv_safe_area) + " ("
+                            + game.getTvOverscanPercent() + "%)",
+                    () -> {
+                        hideMenu();
+                        showTvSafeAreaMenu();
+                    }));
         }
 
         options.add(new MenuOption(getString(R.string.game_menu_advanced), true,

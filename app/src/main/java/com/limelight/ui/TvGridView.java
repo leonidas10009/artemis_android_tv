@@ -60,6 +60,9 @@ public class TvGridView extends GridView {
     private boolean isInFirstRow() {
         int position = getSelectedItemPosition();
         if (position == INVALID_POSITION) {
+            // In touch mode there may be no selection yet. Treat the first
+            // visible row as the reference only while the grid is at the top;
+            // otherwise let GridView handle UP normally.
             position = getFirstVisiblePosition();
         }
 
@@ -73,6 +76,10 @@ public class TvGridView extends GridView {
                     : 1;
         }
 
-        return position < getFirstVisiblePosition() + columns;
+        // Compare against the first row of the adapter, not the first row
+        // currently visible. Using getFirstVisiblePosition() here made UP
+        // escape to the action row from any scrolled position instead of
+        // moving to the previous row.
+        return position < columns;
     }
 }

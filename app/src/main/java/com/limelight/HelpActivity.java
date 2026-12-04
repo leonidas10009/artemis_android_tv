@@ -13,6 +13,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.limelight.utils.SpinnerDialog;
 import com.limelight.utils.TvUiHelper;
+import com.limelight.utils.UiHelper;
 
 import android.view.KeyEvent;
 
@@ -51,6 +52,7 @@ public class HelpActivity extends AppCompatActivity {
 
         webView = new WebView(this);
         setContentView(webView);
+        UiHelper.notifyNewRootView(this);
 
         // These allow the user to zoom the page
         webView.getSettings().setBuiltInZoomControls(true);

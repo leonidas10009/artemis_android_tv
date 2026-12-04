@@ -61,7 +61,7 @@
     <string name="pair_fail">Pairing failed</string>
     <string name="pair_already_in_progress">Pairing already in progress</string>
     <string name="pair_passphrase_hint">Passphrase</string>
-    <string name="pair_pin_length_msg">Pin must be 4 digits long</string>
+    <string name="pair_pin_length_msg">PIN must be 4 digits long</string>
     <string name="pair_passphrase_length_msg">Passphrase must be at least 4 characters long</string>
 
     <!-- WOL messages -->
@@ -202,7 +202,7 @@
     <string name="summary_seekbar_metered_bitrate">High bitrates consume more data, lower bitrates improve smoothness in metered networks.\nSet 0 for ¼ of the above bitrate settings.</string>
     <string name="suffix_seekbar_bitrate_mbps">Mbps</string>
     <string name="title_resolution_scale_factor">Resolution Scale Factor</string>
-    <string name="summary_resolution_scale_factor">Server side requested virtual screen resolution will be multiplied by this factor. Streaming resolution are not affected.\ne.g. 120% will make 2000x1000 become 2400x1200.\nSetting a higher scale factor will improve image quality for some games.\nRequires Apollo to take effect.</string>
+    <string name="summary_resolution_scale_factor" formatted="false">The server-side virtual screen resolution is multiplied by this factor. The streaming resolution is not affected.\nFor example, 120% turns 2000x1000 into 2400x1200.\nA higher factor can improve image quality in some games.\nRequires Apollo.</string>
     <string name="resolution_prefix_native">Native</string>
     <string name="resolution_prefix_native_fullscreen">Native Full-Screen</string>
     <string name="resolution_prefix_native_landscape">(Landscape)</string>
@@ -214,6 +214,8 @@
     <string name="summary_checkbox_auto_invert_video_resolution">Automatically invert the width and height of the video stream when in portrait mode.\nFor example: 1920x1080 will become 1080x1920.</string>
     <string name="title_video_scale_mode">Video Scale Mode</string>
     <string name="summary_video_scale_mode">Select between Fit, Fill and Stretch</string>
+    <string name="title_tv_safe_area">TV safe area (overscan)</string>
+    <string name="summary_tv_safe_area" formatted="false">Shrinks the video by a percentage of the TV panel so Windows apps and games are not hidden by HDMI overscan. It defaults to 2 % on TV; set it to zero if the TV is configured for Just Scan / Screen Fit. You can also adjust it live from the in-game menu.</string>
     <string name="video_scale_mode_fit">Fit</string>
     <string name="video_scale_mode_fill">Fill</string>
     <string name="video_scale_mode_stretch">Stretch</string>
@@ -396,6 +398,9 @@
     <string name="game_menu_toggle_mouse_off">Disable Controller Mouse Emulation</string>
     <string name="game_menu_disconnect">Disconnect</string>
     <string name="game_menu_cancel">Cancel</string>
+    <string name="game_menu_tv_safe_area">TV safe area</string>
+    <string name="game_menu_tv_safe_area_value">%1$d%% margin</string>
+    <string name="game_menu_tv_safe_area_applied">TV safe area: %1$d%%</string>
     <string name="game_menu_task_manager">Open Task Manager</string>
     <string name="game_menu_send_keys">Send special keys</string>
     <string name="game_menu_send_keys_esc">ESC</string>
@@ -579,7 +584,7 @@
    	<string name="title_checkbox_forceTightThresholds">Tight Vsync (Experimental)</string>
     <string name="summary_checkbox_forceTightThresholds">Tighter VSYNC thresholds for lower latency; may increase drops.</string>
     <string name="title_checkbox_use_virtual_display">Use Virtual Display</string>
-    <string name="summary_checkbox_use_virtual_display">Use Virtual Display by default.\nVirtual Display can automatically match your client side resolution and frame rate settings, giving you a seamless streaming experience.\nRequires Apollo as host streaming software.</string>
+    <string name="summary_checkbox_use_virtual_display">Use Virtual Display by default.\nVirtual Display automatically matches your client-side resolution and frame rate for a seamless experience.\nRequires Apollo on the host PC.</string>
     <string name="title_checkbox_resume_without_confirm">Quick Resume</string>
     <string name="summary_checkbox_resume_without_confirm">Do not show resume menu when clicking resume button, resume the app immediately.</string>
     <string name="title_checkbox_enable_sticky_modifier_key_virtual_keyboard">Sticky modifier keys</string>
@@ -726,21 +731,21 @@
     <string name="profile_manager_new_profile_with">New Profile: %s</string>
     <string name="profile_manager_no_profiles_yet">No profiles yet</string>
     <string name="profile_manager_profiles_description">Profiles allow you to create and save different streaming configurations. Each profile stores its own settings which can be quickly switched between.</string>
-    <string name="profile_manager_tap_create_profile">Select New profile to create your first profile</string>
+    <string name="profile_manager_tap_create_profile">Select New Profile to create your first profile</string>
 
     <!-- Android TV edition -->
     <string name="action_profiles">Profiles</string>
     <string name="profile_manager_title">Profiles</string>
     <string name="tv_hint_pc_view">OK: open  ·  Hold OK: options  ·  Back: exit</string>
-    <string name="tv_hint_app_view">OK: start  ·  Hold OK: options  ·  Back: back</string>
-    <string name="tv_hint_profiles">OK: activate  ·  Up/Down: move  ·  Back: back</string>
+    <string name="tv_hint_app_view">OK: start  ·  Hold OK: options  ·  Back: return</string>
+    <string name="tv_hint_profiles">OK: activate  ·  Up/Down: move  ·  Back: return</string>
     <string name="tv_options">Options</string>
     <string name="tv_add_to_home">Add to Android TV home</string>
     <string name="tv_add_to_home_success">Added to the Android TV home channel</string>
     <string name="tv_add_to_home_failed">This launcher does not support Android TV channels</string>
     <string name="tv_add_pc_hint">Enter the IP address of the host PC. It must be on the same local network.</string>
     <string name="tv_add_pc_example">Example: 192.168.1.10</string>
-s
+
     <string name="profile_manager_choose_profile">Choose Profile</string>
     <string name="profile_manager_deactivated_profile">Deactivated profile</string>
     <string name="profile_manager_activated_profile">Activated profile \'%s\'</string>

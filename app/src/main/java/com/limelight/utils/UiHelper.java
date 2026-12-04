@@ -5,7 +5,6 @@ import android.app.AlertDialog;
 import android.app.GameManager;
 import android.app.GameState;
 import android.app.LocaleManager;
-import android.app.UiModeManager;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.SharedPreferences;
@@ -15,6 +14,7 @@ import android.os.Build;
 import android.os.LocaleList;
 import android.text.Html;
 import android.text.method.LinkMovementMethod;
+import android.util.DisplayMetrics;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -41,6 +41,15 @@ public class UiHelper {
 
     private static final int TV_VERTICAL_PADDING_DP = 24;
     private static final int TV_HORIZONTAL_PADDING_DP = 24;
+
+    /**
+     * Android TV overscan guideline: keep important content inside the inner
+     * 90% of the panel (5% per edge). A fixed dp margin is not enough because
+     * 4K TVs can keep the same 320 dpi density as 1080p panels: 24 dp is 2.5%
+     * of a 1920 px panel but only 1.25% of a 3840 px one, which is why UI
+     * elements close to the corners looked cropped on some 4K sets.
+     */
+    private static final float TV_OVERSCAN_FRACTION = 0.05f;
 
     private static void setGameModeStatus(Context context, boolean streaming, boolean interruptible) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -173,15 +182,30 @@ public class UiHelper {
     }
 
     public static void applyStatusBarPadding(View view) {
+        if (view == null) {
+            return;
+        }
+
+        // On TV the root content view already receives a resolution-aware
+        // overscan margin (plus any real system-bar insets). Adding the
+        // navigation-bar inset again here shrinks the grid and can eat the
+        // bottom row, so leave the XML padding untouched.
+        if (TvUiHelper.isTv(view.getContext())) {
+            return;
+        }
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             // This applies the padding that we omitted in notifyNewRootView() on Q
             view.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
                 @Override
                 public WindowInsets onApplyWindowInsets(View view, WindowInsets windowInsets) {
+                    // Keep the layout's own bottom padding (grid spacing); only
+                    // grow it when the system navigation bar needs more room.
                     view.setPadding(view.getPaddingLeft(),
                             view.getPaddingTop(),
                             view.getPaddingRight(),
-                            windowInsets.getTappableElementInsets().bottom);
+                            Math.max(view.getPaddingBottom(),
+                                    windowInsets.getTappableElementInsets().bottom));
                     return windowInsets;
                 }
             });
@@ -192,7 +216,9 @@ public class UiHelper {
     public static void notifyNewRootView(final Activity activity)
     {
         View rootView = activity.findViewById(android.R.id.content);
-        UiModeManager modeMgr = (UiModeManager) activity.getSystemService(Context.UI_MODE_SERVICE);
+        if (rootView == null) {
+            return;
+        }
 
         // Set GameState.MODE_NONE initially for all activities
         setGameModeStatus(activity, false, false);
@@ -207,14 +233,10 @@ public class UiHelper {
                     WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         }
 
-        if (modeMgr.getCurrentModeType() == Configuration.UI_MODE_TYPE_TELEVISION) {
-            // Increase view padding on TVs
-            float scale = activity.getResources().getDisplayMetrics().density;
-            int verticalPaddingPixels = (int) (TV_VERTICAL_PADDING_DP*scale + 0.5f);
-            int horizontalPaddingPixels = (int) (TV_HORIZONTAL_PADDING_DP*scale + 0.5f);
-
-            rootView.setPadding(horizontalPaddingPixels, verticalPaddingPixels,
-                    horizontalPaddingPixels, verticalPaddingPixels);
+        // TvUiHelper also covers Leanback-only boxes whose UiModeManager does
+        // not report UI_MODE_TYPE_TELEVISION (some Fire TV / OEM builds).
+        if (TvUiHelper.isTv(activity)) {
+            applyTvSafeArea(activity, rootView);
         }
         else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             // Draw under the status bar on Android Q devices
@@ -244,6 +266,90 @@ public class UiHelper {
 
             activity.getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
         }
+    }
+
+    /**
+     * Applies the TV-safe area to the Activity content view.
+     *
+     * <p>The margin is derived from the physical panel size, not from a fixed
+     * dp value, so 1080p and 4K TVs get the same visible 5% safety border even
+     * when the manufacturer keeps the same 320 dpi density. Real system bars
+     * and display cutouts are merged with the overscan margin.</p>
+     */
+    private static void applyTvSafeArea(final Activity activity, final View rootView) {
+        final DisplayMetrics metrics = activity.getResources().getDisplayMetrics();
+        final int[] safeArea = computeTvSafeAreaPixels(
+                metrics.widthPixels, metrics.heightPixels, metrics.density);
+        final int horizontalInset = safeArea[0];
+        final int verticalInset = safeArea[1];
+
+        rootView.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+            @Override
+            public WindowInsets onApplyWindowInsets(View view, WindowInsets windowInsets) {
+                int left = horizontalInset;
+                int top = verticalInset;
+                int right = horizontalInset;
+                int bottom = verticalInset;
+
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    Insets bars = windowInsets.getInsets(
+                            WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                    left = Math.max(left, bars.left);
+                    top = Math.max(top, bars.top);
+                    right = Math.max(right, bars.right);
+                    bottom = Math.max(bottom, bars.bottom);
+                }
+                else {
+                    //noinspection deprecation
+                    left = Math.max(left, windowInsets.getSystemWindowInsetLeft());
+                    //noinspection deprecation
+                    top = Math.max(top, windowInsets.getSystemWindowInsetTop());
+                    //noinspection deprecation
+                    right = Math.max(right, windowInsets.getSystemWindowInsetRight());
+                    //noinspection deprecation
+                    bottom = Math.max(bottom, windowInsets.getSystemWindowInsetBottom());
+                }
+
+                view.setPadding(left, top, right, bottom);
+                return windowInsets;
+            }
+        });
+        rootView.requestApplyInsets();
+    }
+
+    /**
+     * Calculates the horizontal/vertical TV safe-area margins in pixels.
+     *
+     * <p>Uses 5% of the physical panel size per edge, with a 24 dp minimum.
+     * Kept separate from the window-insets code so it can be unit-tested
+     * against the 1080p and 4K layouts.</p>
+     *
+     * @return a two-element array: {horizontal, vertical}
+     */
+    static int[] computeTvSafeAreaPixels(int widthPixels, int heightPixels, float density) {
+        int minInset = Math.max(1, Math.round(
+                Math.max(TV_HORIZONTAL_PADDING_DP, TV_VERTICAL_PADDING_DP) * density));
+        int horizontal = Math.max(minInset, Math.round(widthPixels * TV_OVERSCAN_FRACTION));
+        int vertical = Math.max(minInset, Math.round(heightPixels * TV_OVERSCAN_FRACTION));
+        return new int[] { horizontal, vertical };
+    }
+
+    /**
+     * Computes the horizontal/vertical border for the streaming surface.
+     *
+     * <p>The value is a percentage of the full panel size, so a 2 % setting
+     * gives 38 x 22 px at 1080p and 77 x 43 px at 4K, keeping the video
+     * centered without distorting its aspect ratio.</p>
+     *
+     * @return a two-element array: {horizontal, vertical}
+     */
+    public static int[] computeOverscanMargins(int widthPixels, int heightPixels,
+                                               int percent) {
+        int clamped = Math.max(0, Math.min(10, percent));
+        return new int[] {
+                Math.round(widthPixels * clamped / 100f),
+                Math.round(heightPixels * clamped / 100f)
+        };
     }
 
     public static void showDecoderCrashDialog(Activity activity) {

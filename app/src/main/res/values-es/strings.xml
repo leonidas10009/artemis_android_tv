@@ -355,4 +355,40 @@
     <string name="decoder_hevc_not_found">No se ha encontrado un decodificador HEVC</string>
     <string name="decoder_av1_not_found">No se ha encontrado un decodificador AV1</string>
 
+    <string name="title_tv_safe_area">Área segura de TV (overscan)</string>
+    <string name="summary_tv_safe_area" formatted="false">Reduce el vídeo un porcentaje del panel para que las ventanas y juegos del host no queden ocultos por el overscan HDMI. En TV vale 2 % por defecto; ponlo en cero si la TV está configurada en Just Scan / Ajuste de pantalla. También puedes ajustarlo en vivo desde el menú del juego.</string>
+    <string name="game_menu_tv_safe_area">Área segura de TV</string>
+    <string name="game_menu_tv_safe_area_value">%1$d%% de margen</string>
+    <string name="game_menu_tv_safe_area_applied">Área segura de TV: %1$d%%</string>
+
+
+    <!-- TV UI translations -->
+    <string name="profile_manager_new_profile">Nuevo perfil</string>
+    <string name="profile_manager_profiles_description">Los perfiles permiten crear y guardar distintas configuraciones de streaming. Cada perfil conserva sus propios ajustes y puedes cambiar entre ellos rápidamente.</string>
+    <string name="profile_manager_no_profiles_yet">Aún no hay perfiles</string>
+    <string name="profile_manager_choose_profile">Elegir perfil</string>
+    <string name="profile_manager_edit_profile_name">Editar nombre del perfil</string>
+    <string name="profile_manager_delete_profile">Eliminar perfil</string>
+    <string name="profile_manager_delete">Eliminar</string>
+    <string name="profile_manager_activated_profile">Perfil «%s» activado</string>
+    <string name="profile_manager_deactivated_profile">Perfil desactivado</string>
+    <string name="profile_manager_profile_deleted">Perfil «%s» eliminado</string>
+    <string name="profile_manager_confirm_profile_deleteion">¿Seguro que quieres eliminar «%s»?</string>
+    <string name="profile_manager_failed_to_save">No se pudo guardar el perfil. Revisa logcat para más detalles.</string>
+    <string name="profile_manager_failed_to_load">No se pudieron cargar los perfiles. Revisa logcat para más detalles.</string>
+    <string name="quick_menu_title">Menú rápido</string>
+    <string name="game_menu_disconnect">Desconectar</string>
+    <string name="game_menu_quit_session">Cerrar sesión</string>
+    <string name="game_menu_cancel">Cancelar</string>
+    <string name="game_menu_advanced">Menú avanzado</string>
+    <string name="game_menu_server_cmd">Comandos del servidor</string>
+    <string name="game_menu_send_keys">Enviar teclas especiales</string>
+    <string name="game_menu_toggle_hud">Mostrar/ocultar overlay de rendimiento</string>
+    <string name="applist_menu_export_launcher">Exportar archivo de lanzamiento</string>
+    <string name="applist_menu_start_vdisplay">Iniciar en pantalla virtual</string>
+    <string name="applist_menu_start_primarydisplay">Iniciar en pantalla principal</string>
+    <string name="applist_menu_quit_and_start_vdisplay">Cerrar el juego actual e iniciar en pantalla virtual</string>
+    <string name="applist_menu_quit_and_start_primarydisplay">Cerrar el juego actual e iniciar en pantalla principal</string>
+    <string name="pcview_menu_pair_pc_otp">Emparejar con OTP</string>
+    <string name="pcview_menu_open_management_page">Abrir configuración del servidor</string>
 </resources>

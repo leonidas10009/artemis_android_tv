@@ -171,7 +171,7 @@
     <string name="summary_seekbar_metered_bitrate">Un débit élevé consomme plus de données, un débit plus faible améliore la fluidité sur les réseaux limités.\nDéfinissez sur 0 pour ¼ de la valeur ci-dessus.</string>
     <string name="suffix_seekbar_bitrate_mbps">Mbps</string>
     <string name="title_resolution_scale_factor">Facteur d\'échelle de la résolution</string>
-    <string name="summary_resolution_scale_factor">La résolution de l\'écran virtuel demandée côté serveur sera multipliée par ce facteur. Le streaming résolution ne sera pas affecté.\nPar exemple, 120 % transformera 2000x1000 en 2400x1200.\nL\'utilisation d\'un facteur d\'échelle plus élevé améliorera la qualité de l\'image pour certains jeux.\nNécessite Apollo pour prendre effet.</string>
+    <string name="summary_resolution_scale_factor" formatted="false">La résolution de l\'écran virtuel demandée côté serveur sera multipliée par ce facteur. Le streaming résolution ne sera pas affecté.\nPar exemple, 120 % transformera 2000x1000 en 2400x1200.\nL\'utilisation d\'un facteur d\'échelle plus élevé améliorera la qualité de l\'image pour certains jeux.\nNécessite Apollo pour prendre effet.</string>
     <string name="resolution_prefix_native">Native</string>
     <string name="resolution_prefix_native_fullscreen">Plein-écran natif</string>
     <string name="resolution_prefix_native_landscape">(Paysage)</string>
@@ -590,4 +590,68 @@
     <string name="category_basic_settings">Paramètres de base</string>
     <string name="title_checkbox_stretch_video">Étirer la vidéo en plein écran</string>
     <string name="error_code_prefix">Code d\'erreur :</string>
+
+    <!-- TV UI translations -->
+    <string name="action_search">Rechercher</string>
+    <string name="action_settings">Paramètres</string>
+    <string name="action_add_pc">Ajouter un PC</string>
+    <string name="action_help">Aide</string>
+    <string name="action_exit">Quitter</string>
+    <string name="action_profiles">Profils</string>
+    <string name="action_support">Soutenir</string>
+    <string name="tv_hint_pc_view">OK : ouvrir  ·  Maintenir OK : options  ·  Retour : quitter</string>
+    <string name="tv_hint_app_view">OK : démarrer  ·  Maintenir OK : options  ·  Retour : revenir</string>
+    <string name="tv_hint_profiles">OK : activer  ·  Haut/Bas : naviguer  ·  Retour : revenir</string>
+    <string name="tv_add_to_home">Ajouter à l\'accueil Android TV</string>
+    <string name="tv_add_to_home_success">Ajouté à la chaîne d\'accueil Android TV</string>
+    <string name="tv_add_to_home_failed">Ce lanceur ne prend pas en charge les chaînes Android TV</string>
+    <string name="tv_add_pc_hint">Saisissez l\'adresse IP du PC hôte. Il doit être sur le même réseau local.</string>
+    <string name="tv_add_pc_example">Exemple : 192.168.1.10</string>
+    <string name="no_pcs_found">Aucun PC trouvé</string>
+    <string name="no_apps_found">Aucune application trouvée</string>
+    <string name="pc_card_online">En ligne</string>
+    <string name="pc_card_offline">Hors ligne</string>
+    <string name="pc_card_unknown">Actualisation</string>
+    <string name="profile_manager_title">Profils</string>
+    <string name="profile_manager_new_profile">Nouveau profil</string>
+    <string name="profile_manager_profiles_description">Les profils permettent de créer et d\'enregistrer différentes configurations de streaming. Chaque profil conserve ses propres réglages et vous pouvez passer rapidement de l\'un à l\'autre.</string>
+    <string name="profile_manager_tap_create_profile">Sélectionnez Nouveau profil pour créer votre premier profil</string>
+    <string name="profile_manager_no_profiles_yet">Aucun profil pour le moment</string>
+    <string name="profile_manager_choose_profile">Choisir le profil</string>
+    <string name="profile_manager_edit_profile_name">Modifier le nom du profil</string>
+    <string name="profile_manager_delete_profile">Supprimer le profil</string>
+    <string name="profile_manager_delete">Supprimer</string>
+    <string name="profile_manager_activated_profile">Profil « %s » activé</string>
+    <string name="profile_manager_deactivated_profile">Profil désactivé</string>
+    <string name="profile_manager_profile_deleted">Profil « %s » supprimé</string>
+    <string name="profile_manager_confirm_profile_deleteion">Voulez-vous vraiment supprimer « %s » ?</string>
+    <string name="profile_manager_failed_to_save">Impossible d\'enregistrer le profil. Consultez logcat pour plus de détails.</string>
+    <string name="profile_manager_failed_to_load">Impossible de charger les profils. Consultez logcat pour plus de détails.</string>
+    <string name="title_tv_safe_area">Zone sûre TV (overscan)</string>
+    <string name="summary_tv_safe_area" formatted="false">Réduit la vidéo d\'un pourcentage du panneau TV afin que les fenêtres et jeux Windows ne soient pas masqués par l\'overscan HDMI. La valeur par défaut est de 2 % sur TV ; mettez-la à zéro si la TV est réglée sur Just Scan / Screen Fit. Vous pouvez aussi l\'ajuster en direct depuis le menu du jeu.</string>
+    <string name="game_menu_tv_safe_area">Zone sûre TV</string>
+    <string name="game_menu_tv_safe_area_value">marge de %1$d %%</string>
+    <string name="game_menu_tv_safe_area_applied">Zone sûre TV : %1$d %%</string>
+    <string name="applist_timeout_title">La liste des applications met trop de temps</string>
+    <string name="applist_timeout_message">L\'hôte a accepté la connexion mais n\'a pas renvoyé la liste des applications. Vérifiez qu\'Apollo est en cours d\'exécution et que les ports TCP 47984 et 47989 sont autorisés dans le pare-feu de l\'hôte. Vous pouvez aussi redémarrer Apollo et réessayer.</string>
+    <string name="applist_menu_show_app">Afficher l\'application</string>
+    <string name="applist_menu_export_launcher">Exporter le fichier de lancement</string>
+    <string name="power_section">Alimentation</string>
+    <string name="power_off">Éteindre le PC</string>
+    <string name="power_reboot">Redémarrer le PC</string>
+    <string name="power_cancel_shutdown">Annuler l\'extinction</string>
+    <string name="power_off_confirm_title">Éteindre le PC</string>
+    <string name="power_off_confirm_message">Éteindre le PC hôte ? La session de streaming et l\'ordinateur seront fermés.</string>
+    <string name="power_reboot_confirm_title">Redémarrer le PC</string>
+    <string name="power_reboot_confirm_message">Redémarrer le PC hôte ? La session de streaming et l\'ordinateur seront redémarrés.</string>
+    <string name="power_cancel_shutdown_message">Annuler l\'extinction/redémarrage en attente du PC hôte ?</string>
+    <string name="power_command_sent">Commande d\'alimentation envoyée</string>
+    <string name="power_command_failed">Impossible d\'envoyer la commande d\'alimentation : %1$s</string>
+    <string name="power_permission_denied">L\'hôte a refusé l\'autorisation des commandes serveur.</string>
+    <string name="language_restart_required">Langue modifiée. Redémarrage d\'Artemis.</string>
+    <string name="hdr_display_unsupported">L\'écran ne prend pas en charge HDR10</string>
+    <string name="hdr_requires_android_7">HDR nécessite Android 7.0 ou version ultérieure</string>
+    <string name="decoder_hdr10_unsupported">Le décodeur ne prend pas en charge le profil HDR10</string>
+    <string name="decoder_hevc_not_found">Aucun décodeur HEVC trouvé</string>
+    <string name="decoder_av1_not_found">Aucun décodeur AV1 trouvé</string>
 </resources>

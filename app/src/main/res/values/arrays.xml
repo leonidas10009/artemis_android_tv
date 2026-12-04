@@ -43,6 +43,23 @@
         <item>stretch</item>
     </string-array>
 
+    <string-array name="tv_overscan_names">
+        <item>0 %</item>
+        <item>1 %</item>
+        <item>2 %</item>
+        <item>3 %</item>
+        <item>4 %</item>
+        <item>5 %</item>
+    </string-array>
+    <string-array name="tv_overscan_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+    </string-array>
+
     <string-array name="audio_config_names">
         <item>@string/audioconf_stereo</item>
         <item>@string/audioconf_51surround</item>
@@ -82,6 +99,9 @@
         <item>Esperanto</item>
         <item>Latviešu valoda</item>
         <item>தமிழ்</item>
+        <item>Български</item>
+        <item>Polski</item>
+        <item>Türkçe</item>
     </string-array>
     <string-array name="language_values" translatable="false">
         <item>default</item>
@@ -110,6 +130,9 @@
         <item>eo</item>
         <item>lv</item>
         <item>ta</item>
+        <item>bg</item>
+        <item>pl</item>
+        <item>tr</item>
     </string-array>
 
     <string-array name="video_format_names">

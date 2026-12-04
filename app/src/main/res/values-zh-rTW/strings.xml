@@ -197,7 +197,7 @@
 	<string name="summary_seekbar_metered_bitrate">較高的位元率會消耗更多數據，較低的位元率可改善在計量網路下的流暢度。\n設定為 0 時，位元率為上述設定的 1/4。</string>
 	<string name="suffix_seekbar_bitrate_mbps">Mbps</string>
 	<string name="title_resolution_scale_factor">解析度縮放係數</string>
-	<string name="summary_resolution_scale_factor">伺服器端請求的虛擬螢幕解析度將乘以此係數。串流解析度不受影響。\n例如：120% 會將 2000x1000 變為 2400x1200。\n設定較高的縮放係數可改善部分遊戲的影像品質。\n需要 Apollo 才能生效。</string>
+	<string name="summary_resolution_scale_factor" formatted="false">伺服器端請求的虛擬螢幕解析度將乘以此係數。串流解析度不受影響。\n例如：120% 會將 2000x1000 變為 2400x1200。\n設定較高的縮放係數可改善部分遊戲的影像品質。\n需要 Apollo 才能生效。</string>
 	<string name="resolution_prefix_native">原生</string>
 	<string name="resolution_prefix_native_fullscreen">原生全螢幕</string>
 	<string name="resolution_prefix_native_landscape">（橫向）</string>
@@ -416,8 +416,8 @@
 	<string name="perf_overlay_lite_netdrops">%1$.2f%%</string>
 	<string name="perf_overlay_lite_streamdetails">%1$s</string>
 	<string name="perf_overlay_lite_fps">%1$.2f</string>
-	<string name="perf_overlay_drawn_fps">GPU FPS：</string>
-	<string name="perf_overlay_ai_fps">3D FPS：</string>
+	<string name="perf_overlay_drawn_fps">GPU FPS:</string>
+	<string name="perf_overlay_ai_fps">3D FPS:</string>
 	<string name="perf_overlay_ai_delegate">代理：</string>
 	<string name="perf_overlay_lite_decoder">解碼器：%1$s</string>
 
@@ -655,7 +655,7 @@
 	<string name="debug_info_sensors">陀螺儀： </string>
 	<string name="debug_info_no_relevant_driver">無（無相關驅動或不支援該手把）</string>
 	<string name="debug_info_no_api_below_android12">Android 12 以下無對應 API</string>
-	<string name="debug_info_vid_pid">VID_PID： </string>
+	<string name="debug_info_vid_pid">VID_PID: </string>
 	<string name="debug_info_vibration">震動： </string>
 	<string name="debug_info_supported">支援</string>
 	<string name="debug_info_not_supported">不支援</string>
@@ -793,4 +793,52 @@
     <string name="action_support">支持</string>
     <string name="title_support_project">支持專案</string>
     <string name="summary_support_project">在 Buy Me a Coffee 請我喝杯咖啡，支持 Artemis 2026 的開發</string>
+
+    <!-- TV UI translations -->
+    <string name="action_search">搜尋</string>
+    <string name="action_settings">設定</string>
+    <string name="action_add_pc">新增 PC</string>
+    <string name="action_help">說明</string>
+    <string name="action_exit">結束</string>
+    <string name="action_profiles">設定檔</string>
+    <string name="tv_hint_pc_view">OK：開啟  ·  長按 OK：選項  ·  返回：結束</string>
+    <string name="tv_hint_app_view">OK：開始  ·  長按 OK：選項  ·  返回：返回</string>
+    <string name="tv_hint_profiles">OK：啟用  ·  上/下：移動  ·  返回：返回</string>
+    <string name="tv_add_to_home">新增至 Android TV 主畫面</string>
+    <string name="tv_add_to_home_success">已新增至 Android TV 主畫面頻道</string>
+    <string name="tv_add_to_home_failed">此啟動器不支援 Android TV 頻道</string>
+    <string name="tv_add_pc_hint">輸入主機 PC 的 IP 位址。它必須位於同一個區域網路中。</string>
+    <string name="tv_add_pc_example">範例：192.168.1.10</string>
+    <string name="no_pcs_found">找不到 PC</string>
+    <string name="no_apps_found">找不到應用程式</string>
+    <string name="pc_card_online">線上</string>
+    <string name="pc_card_offline">離線</string>
+    <string name="pc_card_unknown">正在重新整理</string>
+    <string name="profile_manager_title">設定檔</string>
+    <string name="title_tv_safe_area">電視安全區域（過掃描）</string>
+    <string name="summary_tv_safe_area">依電視面板的百分比縮小畫面，避免 Windows 視窗和遊戲被 HDMI 過掃描裁掉。電視上預設為 2 %；如果電視已設定為 Just Scan / Screen Fit，請設為 0。也可以在遊戲選單中即時調整。</string>
+    <string name="game_menu_tv_safe_area">電視安全區域</string>
+    <string name="game_menu_tv_safe_area_value">邊距 %1$d %%</string>
+    <string name="game_menu_tv_safe_area_applied">電視安全區域：%1$d %%</string>
+    <string name="applist_timeout_title">應用程式清單載入時間過長</string>
+    <string name="applist_timeout_message">主機已接受連線，但未傳回應用程式清單。請確認 Apollo 正在執行，且主機防火牆允許 TCP 連接埠 47984 與 47989。您也可以重新啟動 Apollo 後再試一次。</string>
+    <string name="applist_menu_show_app">顯示應用程式</string>
+    <string name="power_section">電源</string>
+    <string name="power_off">關閉 PC</string>
+    <string name="power_reboot">重新啟動 PC</string>
+    <string name="power_cancel_shutdown">取消關機</string>
+    <string name="power_off_confirm_title">關閉 PC</string>
+    <string name="power_off_confirm_message">要關閉主機 PC 嗎？串流工作階段與電腦將會關閉。</string>
+    <string name="power_reboot_confirm_title">重新啟動 PC</string>
+    <string name="power_reboot_confirm_message">要重新啟動主機 PC 嗎？串流工作階段與電腦將會重新啟動。</string>
+    <string name="power_cancel_shutdown_message">要取消主機 PC 待執行的關機/重新啟動嗎？</string>
+    <string name="power_command_sent">已傳送電源命令</string>
+    <string name="power_command_failed">無法傳送電源命令：%1$s</string>
+    <string name="power_permission_denied">主機拒絕了伺服器命令權限。</string>
+    <string name="language_restart_required">語言已變更。正在重新啟動 Artemis。</string>
+    <string name="hdr_display_unsupported">顯示器不支援 HDR10</string>
+    <string name="hdr_requires_android_7">HDR 需要 Android 7.0 或更新版本</string>
+    <string name="decoder_hdr10_unsupported">解碼器不支援 HDR10 設定檔</string>
+    <string name="decoder_hevc_not_found">找不到 HEVC 解碼器</string>
+    <string name="decoder_av1_not_found">找不到 AV1 解碼器</string>
 </resources>

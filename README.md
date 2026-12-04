@@ -8,7 +8,7 @@
 Edición **dedicada a Android TV** de **Artemis 2026**, el cliente de streaming
 para **Apollo/Sunshine** basado en **Moonlight**.
 
-> **Versión:** `1.0.4-TV` (versionCode `5`)
+> **Versión:** `1.0.5-TV` (versionCode `6`)
 > **Paquete release:** `com.leonidas10009.artemis2026.tv`
 > **Paquete debug:** `com.leonidas10009.artemis2026.tv.debug`
 > **Base:** Artemis `1.0.3` + Moonlight `v12.2` (`b48494c`)
@@ -37,19 +37,23 @@ Si Artemis TV te resulta útil, puedes [invitarme a un café](https://buymeacoff
 
 ## Estado actual
 
-- **1.0.4-TV publicada (2026-12-02).** Añade el acceso a **Buy Me a Coffee**
-  desde el menú y desde Ajustes → MISC → Advanced. No cambia el motor de
-  streaming ni el workaround Amlogic HEVC. Pendiente de instalar en la TV
-  física.
-- **Última release:** [v1.0.4-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.4-TV)
-  (**latest**), tag `v1.0.4-TV`, commit `c105286`.
-- **Release anterior:** [v1.0.3-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.3-TV),
+- **1.0.5-TV publicada (2026-12-04).** Correcciones de foco/selección, área
+  segura 4K, margen de overscan para el stream, reparación de codificación de
+  idiomas y traducción de la UI TV a **10 idiomas**. Gates: **63 tests, 0
+  fallos; lint 0 errores; debug y release correctos**. Detalle en
+  [`REVISION_2026-12-04.md`](REVISION_2026-12-04.md) y
+  [`TRANSLATIONS.md`](TRANSLATIONS.md).
+- **Última release:** [v1.0.5-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.5-TV)
+  (**latest**), tag `v1.0.5-TV`.
+- **Release anterior:** [v1.0.4-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.4-TV)
+  (2026-12-02), con el acceso a **Buy Me a Coffee**.
+- **Release 1.0.3-TV:** [v1.0.3-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.3-TV),
   instalada y funcionando con normalidad en el Xiaomi TV Box S 2.ª gen
   (primera comprobación, 2026-11-29).
 - **Validación de vídeo:** HEVC fluido en **1.0.2-TV** con
-  `artemis-tv-universal.apk`; 1.0.3-TV y 1.0.4-TV conservan el pipeline
-  Amlogic.
-- **Pendiente:** cerrar la checklist de 1.0.4-TV (hereda la de 1.0.3-TV:
+  `artemis-tv-universal.apk`; 1.0.3-TV, 1.0.4-TV y 1.0.5-TV conservan el
+  pipeline Amlogic.
+- **Pendiente:** cerrar la checklist de 1.0.5-TV (hereda la de 1.0.4-TV:
   confirmación de HEVC, touchpad, mando PS5/DualSense, 4K real y audio) y el
   resto de la checklist de TV (`MEMORIA_ARTEMIS_TV.md`, sección 5.2).
 - **Si otro box Amlogic sigue en negro:** en Ajustes → **Change codec
@@ -75,7 +79,13 @@ interacción diseñada para un televisor y un mando a distancia:
 - Corrección del botón **OK/Select por HDMI-CEC** en la actividad de juego.
 - Resolución por defecto **1080p60** en instalaciones nuevas.
 - Acción **Añadir al inicio de Android TV** para apps compatibles.
-- Overscan seguro de 24 dp y textos/tarjetas a 10 pies.
+- Área segura de TV del 5 % del panel (mínimo 24 dp) y textos/tarjetas a
+  10 pies; los tamaños TV se aplican con `values-television`.
+- Ajuste **Área segura de TV (0–5 %, 2 % por defecto en TV)** para la pantalla
+  de streaming, también accesible desde el menú del juego, para compensar el
+  overscan HDMI.
+- **UI TV traducida** a español, francés, alemán, italiano, portugués de Brasil,
+  ruso, chino simplificado, japonés, coreano y chino tradicional.
 
 **Lo que no cambia:** el pipeline de vídeo, audio, red, mandos, portapapeles,
 Virtual Display, SBS 3D y el protocolo Apollo son los mismos que en Artemis

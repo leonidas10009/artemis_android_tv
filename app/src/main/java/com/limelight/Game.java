@@ -471,6 +471,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) streamContainer.getLayoutParams();
             params.gravity = Gravity.CENTER_HORIZONTAL|Gravity.TOP;
         }
+
+        // Apply the optional TV overscan compensation before the surface is
+        // created. The user can still change it from the in-game menu.
+        applyTvOverscan();
         // Listen for touch events on the background touch view to enable trackpad mode
         // to work on areas outside of the StreamView itself. We use a separate View
         // for this rather than just handling it at the Activity level, because that
@@ -1461,6 +1465,60 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     public boolean isOnExternalDisplay() {
         return onExternelDisplay;
+    }
+
+    /**
+     * Insets the streaming surface by a percentage of the TV panel so host
+     * windows/apps are not hidden by HDMI overscan. This only affects the
+     * client view; the host virtual display keeps its negotiated resolution.
+     */
+    private void applyTvOverscan() {
+        if (streamContainer == null) {
+            return;
+        }
+
+        ViewGroup.LayoutParams layoutParams = streamContainer.getLayoutParams();
+        if (!(layoutParams instanceof FrameLayout.LayoutParams)) {
+            return;
+        }
+
+        int percent = prefConfig == null ? 0 : prefConfig.tvOverscanPercent;
+        int[] margins = UiHelper.computeOverscanMargins(
+                getResources().getDisplayMetrics().widthPixels,
+                getResources().getDisplayMetrics().heightPixels,
+                percent);
+
+        FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) layoutParams;
+        params.leftMargin = params.rightMargin = margins[0];
+        params.topMargin = params.bottomMargin = margins[1];
+        streamContainer.setLayoutParams(params);
+
+        LimeLog.info("TV overscan safe area: " + percent + "% ("
+                + margins[0] + " x " + margins[1] + " px)");
+    }
+
+    public int getTvOverscanPercent() {
+        return prefConfig == null ? 0 : prefConfig.tvOverscanPercent;
+    }
+
+    /**
+     * Changes the streaming safe area live from the in-game menu and persists
+     * it for the next session.
+     */
+    public void setTvOverscanPercent(int percent) {
+        if (prefConfig == null) {
+            return;
+        }
+
+        int clamped = Math.max(0,
+                Math.min(PreferenceConfiguration.MAX_TV_OVERSCAN_PERCENT, percent));
+        prefConfig.tvOverscanPercent = clamped;
+        PreferenceConfiguration.setTvOverscanPercent(this, clamped);
+        applyTvOverscan();
+
+        Toast.makeText(this,
+                getString(R.string.game_menu_tv_safe_area_applied, clamped),
+                Toast.LENGTH_SHORT).show();
     }
 
     private float prepareDisplayForRendering(Display currentDisplay) {

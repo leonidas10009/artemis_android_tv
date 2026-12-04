@@ -51,9 +51,16 @@ public class ProfilesAdapter extends RecyclerView.Adapter<ProfilesAdapter.Profil
         boolean isActive = activeProfile != null && activeProfile.getUuid().equals(profile.getUuid());
         holder.profileActive.setChecked(isActive);
 
-        // Set click listeners
+        // Set click listeners. Read the active profile at click time instead of
+        // using the value captured at bind time: RecyclerView rows can be
+        // recycled and a stale isActive flag would deactivate/activate the
+        // wrong profile.
         holder.profileActive.setOnClickListener(v -> {
-            if (isActive) {
+            SettingsProfile currentActive = profilesManager.getActive();
+            boolean currentlyActive = currentActive != null &&
+                    currentActive.getUuid().equals(profile.getUuid());
+
+            if (currentlyActive) {
                 profilesManager.setActive(null);
                 Toast.makeText(context, R.string.profile_manager_deactivated_profile, Toast.LENGTH_SHORT).show();
             } else {

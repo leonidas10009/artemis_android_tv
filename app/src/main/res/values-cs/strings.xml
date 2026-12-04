@@ -16,7 +16,7 @@
     <string name="nettest_text_success">Vypadá to, že vaše síť Moonlight neblokuje. Pokud máte i tak potíže s připojením, zkontrolujte nastavení firewallu vašeho PC.
 \n
 \nPokud se pokoušíte streamovat po internetu, nainstalujte si na svůj počítač Moonlight Internet Hosting Tool a spusťte přiložený program Internet Streaming Tester pro kontrolu vašeho připojení k Internetu.</string>
-    <string name="error_unknown_host">Nezdařilo se zjistit hostitele</string>
+    <string name="error_unknown_host">Nezdarilo se zjistit hostitele</string>
     <string name="nettest_text_waiting">Moonlight testuje vaše síťové připojení, aby zjistil, jestli je NVIDIA GameStream zablokován.
 \n
 \nTo může chvilku zabrat…</string>
@@ -38,19 +38,19 @@
     <string name="no_video_received_error">Od hostitele nebylo přijato žádné video.</string>
     <string name="no_frame_received_error">Vaše připojení k síti není dost rychlé. Zkuste snížit datový tok videa nebo použijte rychlejší připojení.</string>
     <string name="applist_menu_hide_app">Skrýt aplikaci</string>
-    <string name="title_add_pc">Přidat PC ručně</string>
+    <string name="title_add_pc">Pridat PC rucne</string>
     <string name="title_audio_config_list">Konfigurace prostorového zvuku</string>
     <string name="searching_pc">Hledání PC, na kterých běží GameStream...
 \n
 \nUjistěte se, že je GameStream povolen v záložce SHIELD v nastavení GeForce Experience.</string>
-    <string name="applist_menu_quit">Ukončit</string>
-    <string name="applist_menu_quit_and_start">Ukončit současnou hru a spustit</string>
+    <string name="applist_menu_quit">Ukoncit</string>
+    <string name="applist_menu_quit_and_start">Ukoncit soucasnou hru a spustit</string>
     <string name="applist_menu_cancel">Zrušit</string>
     <string name="applist_menu_tv_channel">Přidat do kanálu</string>
     <string name="applist_refresh_title">Seznam aplikací</string>
-    <string name="applist_menu_resume">Pokračovat</string>
+    <string name="applist_menu_resume">Pokracovat</string>
     <string name="applist_menu_details">Zobrazit detaily</string>
-    <string name="applist_menu_scut">Vytvořit zkratku</string>
+    <string name="applist_menu_scut">Vytvorit zkratku</string>
     <string name="addpc_success">Počítač přidán úspěšně</string>
     <string name="applist_details_id">ID aplikace:</string>
     <string name="addpc_fail">K zadanému počítači se nepodařilo připojit. Ujistěte se, že jsou ve firewallu povoleny nezbytné porty.</string>
@@ -73,7 +73,7 @@
     <string name="summary_checkbox_vibrate_fallback">Rozvibruje vaše zařízení pro emulaci vibrací ovladače, pokud je váš herní ovladač nepodporuje</string>
     <string name="suffix_seekbar_deadzone">%</string>
     <string name="summary_seekbar_deadzone">Poznámka: Některé hry mohou vynutit větší deadzone, než jaká je nastavena v Moonlightu.</string>
-    <string name="title_checkbox_xb1_driver">Xbox 360/One USB gamepad ovladač</string>
+    <string name="title_checkbox_xb1_driver">Xbox 360/One USB gamepad ovladac</string>
     <string name="title_checkbox_usb_bind_all">Vynutit nativní podporu herního ovladače Xbox</string>
     <string name="summary_checkbox_mouse_emulation">Dlouhým podržením tlačítka Start přepnete herní ovladač do režimu myši</string>
     <string name="summary_checkbox_usb_bind_all">Použít USB ovladač Moonlightu pro všechny podporované gamepady, i když existuje nativní podpora pro Xbox ovladač</string>
@@ -109,7 +109,7 @@
     <string name="title_checkbox_enable_audiofx">Povolit podporu systémového ekvalizéru</string>
     <string name="category_input_settings">Nastavení vstupu</string>
     <string name="summary_setup_guide">Zobrazit instrukce k nastavení vašeho herního PC pro streamování</string>
-    <string name="dialog_title_osc_opacity">Změnit průhlednost</string>
+    <string name="dialog_title_osc_opacity">Zmenit pruhlednost</string>
     <string name="fps_60">60 FPS</string>
     <string name="fps_90">90 FPS</string>
     <string name="fps_120">120 FPS</string>
@@ -172,7 +172,7 @@
     <string name="summary_checkbox_touchscreen_trackpad">Pokud je povoleno, dotykový displej funguje jako trackpad. Pokud je zakázáno, dotykový displej ovládá kurzor myši přímo.</string>
     <string name="title_reset_osc">Vymazat uložené rozložení ovladače na obrazovce</string>
     <string name="summary_reset_osc">Resetuje všechna nastavení ovladače na obrazovce na jejich výchozí velikost a pozici</string>
-    <string name="title_osc_opacity">Změnit průhlednost ovladače na obrazovce</string>
+    <string name="title_osc_opacity">Zmenit pruhlednost ovladace na obrazovce</string>
     <string name="category_advanced_settings">Pokročilá nastavení</string>
     <string name="title_unlock_fps">Odemknout všechny možné snímkové frekvence</string>
     <string name="title_checkbox_reduce_refresh_rate">Povolit snížení obnovovací frekvence</string>
@@ -202,9 +202,9 @@
     <string name="scut_invalid_app_id">Zadaná aplikace není platná</string>
     <string name="help_loading_title">Zobrazení nápovědy</string>
     <string name="wol_waking_msg">Může trvat pár sekund, než se váš počítač probudí. Pokud se tak nestane, ujistěte se, že máte správně nastaveno Wake-On-LAN.</string>
-    <string name="wol_fail">Nezdařilo se odeslat Wake-On-LAN pakety</string>
+    <string name="wol_fail">Nezdarilo se odeslat Wake-On-LAN pakety</string>
     <string name="help">Nápověda</string>
-    <string name="delete_pc_msg">Určitě chcete smazat tento PC\?</string>
+    <string name="delete_pc_msg">Urcite chcete smazat tento PC\?</string>
     <string name="slow_connection_msg">Pomalé připojení k PC
 \nSnižte datový tok</string>
     <string name="poor_connection_msg">Špatné připojení k PC</string>

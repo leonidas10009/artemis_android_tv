@@ -219,7 +219,7 @@
     <string name="no_frame_received_error">Ваше сетевое подключение не справляется с заданными настройками. Попробуйте изменить битрейт или использовать более быстрое подключение.</string>
     <string name="no_video_received_error">Видео от хоста не получено.</string>
     <string name="nettest_text_blocked">Текущее сетевое соединение вашего устройства блокирует Artemis. Потоковая передача через Интернет может не работать при подключении к этой сети.</string>
-    <string name="summary_resolution_scale_factor">Запрашиваемое на сервере виртуальное разрешение экрана будет умножено на этот коэффициент. Разрешение стрима не изменяется.\nПример: 120% превратит 2000×1000 в 2400×1200.\nПовышение коэффициента может улучшить качество изображения в некоторых играх.\nТребуется Apollo для применения.</string>
+    <string name="summary_resolution_scale_factor" formatted="false">Запрашиваемое на сервере виртуальное разрешение экрана будет умножено на этот коэффициент. Разрешение стрима не изменяется.\nПример: 120% превратит 2000×1000 в 2400×1200.\nПовышение коэффициента может улучшить качество изображения в некоторых играх.\nТребуется Apollo для применения.</string>
     <string name="resolution_prefix_native">Нативное</string>
     <string name="text_native_res_dialog">Режимы родного разрешения официально не поддерживаются GeForce Experience, поэтому он не будет устанавливать разрешение экрана вашего хоста самостоятельно. Вам нужно будет установить его вручную.
 \n
@@ -677,4 +677,52 @@
     <string name="action_support">Поддержать</string>
     <string name="title_support_project">Поддержать проект</string>
     <string name="summary_support_project">Угостите меня кофе на Buy Me a Coffee, чтобы поддержать разработку Artemis 2026</string>
+
+    <!-- TV UI translations -->
+    <string name="action_search">Поиск</string>
+    <string name="action_settings">Настройки</string>
+    <string name="action_add_pc">Добавить ПК</string>
+    <string name="action_help">Справка</string>
+    <string name="action_exit">Выход</string>
+    <string name="action_profiles">Профили</string>
+    <string name="tv_hint_pc_view">OK: открыть  ·  Удерживайте OK: параметры  ·  Назад: выход</string>
+    <string name="tv_hint_app_view">OK: запустить  ·  Удерживайте OK: параметры  ·  Назад: вернуться</string>
+    <string name="tv_hint_profiles">OK: активировать  ·  Вверх/Вниз: перемещение  ·  Назад: вернуться</string>
+    <string name="tv_add_to_home">Добавить на главный экран Android TV</string>
+    <string name="tv_add_to_home_success">Добавлено в канал главного экрана Android TV</string>
+    <string name="tv_add_to_home_failed">Этот лаунчер не поддерживает каналы Android TV</string>
+    <string name="tv_add_pc_hint">Введите IP-адрес ПК-хоста. Он должен находиться в той же локальной сети.</string>
+    <string name="tv_add_pc_example">Пример: 192.168.1.10</string>
+    <string name="no_pcs_found">ПК не найдены</string>
+    <string name="no_apps_found">Приложения не найдены</string>
+    <string name="pc_card_online">В сети</string>
+    <string name="pc_card_offline">Не в сети</string>
+    <string name="pc_card_unknown">Обновление</string>
+    <string name="profile_manager_title">Профили</string>
+    <string name="title_tv_safe_area">Безопасная зона ТВ (оверскан)</string>
+    <string name="summary_tv_safe_area" formatted="false">Уменьшает видео на процент от панели ТВ, чтобы окна Windows и игры не обрезались оверсканом HDMI. На ТВ по умолчанию 2 %; установите 0, если телевизор настроен на Just Scan / Screen Fit. Можно изменить в реальном времени в меню игры.</string>
+    <string name="game_menu_tv_safe_area">Безопасная зона ТВ</string>
+    <string name="game_menu_tv_safe_area_value">отступ %1$d %%</string>
+    <string name="game_menu_tv_safe_area_applied">Безопасная зона ТВ: %1$d %%</string>
+    <string name="applist_timeout_title">Список приложений загружается слишком долго</string>
+    <string name="applist_timeout_message">Хост принял подключение, но не вернул список приложений. Проверьте, что Apollo запущен, а TCP-порты 47984 и 47989 разрешены в брандмауэре хоста. Можно также перезапустить Apollo и повторить попытку.</string>
+    <string name="applist_menu_show_app">Показать приложение</string>
+    <string name="power_section">Питание</string>
+    <string name="power_off">Выключить ПК</string>
+    <string name="power_reboot">Перезагрузить ПК</string>
+    <string name="power_cancel_shutdown">Отменить выключение</string>
+    <string name="power_off_confirm_title">Выключить ПК</string>
+    <string name="power_off_confirm_message">Выключить ПК-хост? Сеанс потоковой передачи и компьютер будут закрыты.</string>
+    <string name="power_reboot_confirm_title">Перезагрузить ПК</string>
+    <string name="power_reboot_confirm_message">Перезагрузить ПК-хост? Сеанс потоковой передачи и компьютер будут перезапущены.</string>
+    <string name="power_cancel_shutdown_message">Отменить ожидающее выключение/перезагрузку ПК-хоста?</string>
+    <string name="power_command_sent">Команда питания отправлена</string>
+    <string name="power_command_failed">Не удалось отправить команду питания: %1$s</string>
+    <string name="power_permission_denied">Хост отклонил разрешение на команды сервера.</string>
+    <string name="language_restart_required">Язык изменён. Перезапуск Artemis.</string>
+    <string name="hdr_display_unsupported">Дисплей не поддерживает HDR10</string>
+    <string name="hdr_requires_android_7">Для HDR требуется Android 7.0 или новее</string>
+    <string name="decoder_hdr10_unsupported">Декодер не поддерживает профиль HDR10</string>
+    <string name="decoder_hevc_not_found">Декодер HEVC не найден</string>
+    <string name="decoder_av1_not_found">Декодер AV1 не найден</string>
 </resources>
