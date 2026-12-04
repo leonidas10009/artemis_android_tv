@@ -334,7 +334,13 @@ public class NvHTTP {
         // 0xFFFFFFFF, which will cause Integer.parseInt() to throw a NumberFormatException due
         // to exceeding Integer.MAX_VALUE. We'll get the desired error code of -1 by just casting
         // the resulting long into an int.
-        int statusCode = (int)Long.parseLong(xpp.getAttributeValue(XmlPullParser.NO_NAMESPACE, "status_code"));
+        String statusValue = xpp.getAttributeValue(XmlPullParser.NO_NAMESPACE, "status_code");
+        int statusCode;
+        try {
+            statusCode = (int) Long.parseLong(statusValue);
+        } catch (NumberFormatException e) {
+            throw new HostHttpResponseException(0, "Malformed host response status");
+        }
         if (statusCode != 200) {
             String statusMsg = xpp.getAttributeValue(XmlPullParser.NO_NAMESPACE, "status_message");
             if (statusCode == -1 && "Invalid".equals(statusMsg)) {
@@ -368,7 +374,11 @@ public class NvHTTP {
                     // Detect if we failed due to a server cert mismatch
                     if (e.getCause() instanceof CertificateException) {
                         // Jump to the GfeHttpResponseException exception handler to retry
-                        // over HTTP which will allow us to pair again to update the cert
+                        // over HTTP which will allow us to pair again to update the cert.
+                        // This is a protocol requirement for re-pairing, but it must not
+                        // be silent: a paired host changing its certificate is security
+                        // relevant and the user/support log should be able to see it.
+                        LimeLog.warning("Pinned TLS certificate mismatch; falling back to HTTP for re-pairing");
                         throw new HostHttpResponseException(401, "Server certificate mismatch");
                     }
                     else {
@@ -530,10 +540,8 @@ public class NvHTTP {
     }
 
     private String openHttpConnectionToString(OkHttpClient client, HttpUrl baseUrl, String path, String query, RequestBody requestBody) throws IOException {
-        try {
-            ResponseBody resp = openHttpConnection(client, baseUrl, path, query, requestBody);
+        try (ResponseBody resp = openHttpConnection(client, baseUrl, path, query, requestBody)) {
             String respString = resp.string();
-            resp.close();
 
             if (verbose && !path.equals("serverinfo")) {
                 LimeLog.info(getCompleteUrl(baseUrl, path, query)+" -> "+respString);

@@ -21,6 +21,7 @@ verifica las versiones y los textos de licencia exactos de cada artefacto.
 | OkHttp | HTTP/HTTPS | Apache License 2.0 |
 | Gson | Serialización de perfiles | Apache License 2.0 |
 | jMDNS | Descubrimiento mDNS | Apache License 2.0 |
+| HiddenApiBypass 6.2 (LSPosed) | Acceso a `BluetoothHidHost.sendData` para gatillos DualSense por Bluetooth | Apache License 2.0 |
 | AndroidX / Material Components | UI | Apache License 2.0 |
 | JCodec | Parseo SPS/VUI de H.264 | BSD-2-Clause |
 
@@ -31,5 +32,9 @@ verifica las versiones y los textos de licencia exactos de cada artefacto.
 - El modelo `midas-midas-v2-w8a8.tflite` se distribuye como asset. Confirma la
   licencia y la atribución del checkpoint exacto antes de una release pública.
 - `LICENSE.txt` contiene el texto GPLv3 del proyecto base.
+- La ruta de gatillos DualSense por Bluetooth usa el layout público de Linux
+  `hid-playstation`, SDL y las notas de Nielk1. HiddenApiBypass se usa solo para
+  alcanzar la API oculta de Android; no se distribuye código de Starwire ni de
+  Moonlight V+.
 - Este archivo no sustituye a los textos completos de licencia; es un índice
   de cumplimiento para revisión legal.

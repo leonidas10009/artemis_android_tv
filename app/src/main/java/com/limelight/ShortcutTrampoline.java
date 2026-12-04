@@ -37,6 +37,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.StringReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -51,10 +52,10 @@ public class ShortcutTrampoline extends AppCompatActivity {
     private ArrayList<Intent> intentStack = new ArrayList<>();
 
     private int wakeHostTries = 10;
-    private ComputerDetails computer;
+    private volatile ComputerDetails computer;
     private SpinnerDialog blockingLoadSpinner;
 
-    private ComputerManagerService.ComputerManagerBinder managerBinder;
+    private volatile ComputerManagerService.ComputerManagerBinder managerBinder;
     private volatile boolean serviceBound;
 
     private static final String TAG = "ShortcutTrampoline";
@@ -329,10 +330,14 @@ public class ShortcutTrampoline extends AppCompatActivity {
         Map<String, String> artData = new HashMap<>();
 
         try (InputStream inputStream = getContentResolver().openInputStream(fileUri);
-             BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream))) {
+             BufferedReader reader = new BufferedReader(
+                     new InputStreamReader(inputStream, StandardCharsets.UTF_8))) {
             String line;
             while ((line = reader.readLine()) != null) {
                 line = line.trim();
+                if (line.length() > 8192) {
+                    throw new IOException("Invalid .art file: line too long");
+                }
                 if (line.startsWith("#") || line.isEmpty()) {
                     continue; // Skip comments and empty lines
                 }

@@ -1,9 +1,11 @@
 package com.limelight.binding.input;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.annotation.TargetApi;
 import android.app.Activity;
 import android.content.Context;
+import android.content.pm.PackageManager;
 import android.hardware.BatteryState;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
@@ -26,7 +28,6 @@ import android.os.VibrationAttributes;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.os.VibratorManager;
-import android.util.SparseArray;
 import android.view.InputDevice;
 import android.view.InputEvent;
 import android.view.KeyEvent;
@@ -40,6 +41,7 @@ import com.limelight.R;
 import com.limelight.binding.input.driver.AbstractController;
 import com.limelight.binding.input.driver.UsbDriverListener;
 import com.limelight.binding.input.driver.UsbDriverService;
+import com.limelight.binding.input.dualsense.DualSenseBluetoothTriggerSender;
 import com.limelight.nvstream.NvConnection;
 import com.limelight.nvstream.input.ControllerPacket;
 import com.limelight.nvstream.input.MouseButtonPacket;
@@ -56,8 +58,11 @@ import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class ControllerHandler implements InputManager.InputDeviceListener, UsbDriverListener {
+
+    public static final int BLUETOOTH_PERMISSION_REQUEST_CODE = 0x4254;
 
     private static final int MAXIMUM_BUMPER_UP_DELAY_MS = 100;
 
@@ -113,8 +118,8 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
 
     private final Vector2d inputVector = new Vector2d();
 
-    private final SparseArray<InputDeviceContext> inputDeviceContexts = new SparseArray<>();
-    private final SparseArray<UsbDeviceContext> usbDeviceContexts = new SparseArray<>();
+    private final ConcurrentHashMap<Integer, InputDeviceContext> inputDeviceContexts = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<Integer, UsbDeviceContext> usbDeviceContexts = new ConcurrentHashMap<>();
 
     private final NvConnection conn;
     private final Activity activityContext;
@@ -130,20 +135,26 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
     private final HandlerThread backgroundHandlerThread;
     private final Handler backgroundThreadHandler;
     private boolean hasGameController;
-    private boolean stopped = false;
+    private volatile boolean stopped = false;
+    private volatile boolean adaptiveTriggerUnsupportedNotified = false;
+    private volatile boolean bluetoothPermissionRequested = false;
+    private volatile boolean bluetoothPermissionDenied = false;
+    private final DualSenseBluetoothTriggerSender dualSenseTriggerSender;
 
     private final PreferenceConfiguration prefConfig;
     private short currentControllers, initialControllers;
 
     public ControllerHandler(Activity activityContext, NvConnection conn, GameGestures gestures, PreferenceConfiguration prefConfig) {
         this.activityContext = activityContext;
+        this.dualSenseTriggerSender = new DualSenseBluetoothTriggerSender(activityContext);
         this.conn = conn;
         this.gestures = gestures;
         this.prefConfig = prefConfig;
 		
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             this.deviceVibratorManager = (VibratorManager) activityContext.getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
-            this.deviceVibrator = (Vibrator) this.deviceVibratorManager.getDefaultVibrator();
+            this.deviceVibrator = this.deviceVibratorManager != null
+                    ? this.deviceVibratorManager.getDefaultVibrator() : null;
         }
         else {
             this.deviceVibratorManager = null;
@@ -240,12 +251,14 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
 
     @Override
     public void onInputDeviceRemoved(int deviceId) {
-        InputDeviceContext context = inputDeviceContexts.get(deviceId);
+        if (stopped) {
+            return;
+        }
+        InputDeviceContext context = inputDeviceContexts.remove(deviceId);
         if (context != null) {
             LimeLog.info("Removed controller: "+context.name+" ("+deviceId+")");
             releaseControllerNumber(context);
             context.destroy();
-            inputDeviceContexts.remove(deviceId);
         }
     }
 
@@ -253,6 +266,9 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
     // Input devices that have a trackpad may gain/lose AXIS_RELATIVE_X/Y.
     @Override
     public void onInputDeviceChanged(int deviceId) {
+        if (stopped) {
+            return;
+        }
         InputDevice device = InputDevice.getDevice(deviceId);
         if (device == null) {
             return;
@@ -283,17 +299,18 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
         // Unregister our input device callbacks
         inputManager.unregisterInputDeviceListener(this);
 
-        for (int i = 0; i < inputDeviceContexts.size(); i++) {
-            InputDeviceContext deviceContext = inputDeviceContexts.valueAt(i);
+        for (InputDeviceContext deviceContext : inputDeviceContexts.values()) {
             deviceContext.destroy();
         }
 
-        for (int i = 0; i < usbDeviceContexts.size(); i++) {
-            UsbDeviceContext deviceContext = usbDeviceContexts.valueAt(i);
+        for (UsbDeviceContext deviceContext : usbDeviceContexts.values()) {
             deviceContext.destroy();
         }
 
-        deviceVibrator.cancel();
+        if (deviceVibrator != null) {
+            deviceVibrator.cancel();
+        }
+        dualSenseTriggerSender.close();
     }
 
     public void destroy() {
@@ -306,8 +323,7 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
     }
 
     public void disableSensors() {
-        for (int i = 0; i < inputDeviceContexts.size(); i++) {
-            InputDeviceContext deviceContext = inputDeviceContexts.valueAt(i);
+        for (InputDeviceContext deviceContext : inputDeviceContexts.values()) {
             deviceContext.disableSensors();
         }
     }
@@ -317,8 +333,7 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
             return;
         }
 
-        for (int i = 0; i < inputDeviceContexts.size(); i++) {
-            InputDeviceContext deviceContext = inputDeviceContexts.valueAt(i);
+        for (InputDeviceContext deviceContext : inputDeviceContexts.values()) {
             deviceContext.enableSensors();
         }
     }
@@ -728,6 +743,9 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
         LimeLog.info(dev.toString());
 
         context.inputDevice = dev;
+        if (isSonyDualSense(dev)) {
+            requestBluetoothPermission();
+        }
         context.name = devName;
         context.id = dev.getId();
         context.external = isExternal(dev);
@@ -1240,8 +1258,7 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
         // In order to properly handle controllers that are split into multiple devices,
         // we must aggregate all controllers with the same controller number into a single
         // device before we send it.
-        for (int i = 0; i < inputDeviceContexts.size(); i++) {
-            GenericControllerContext context = inputDeviceContexts.valueAt(i);
+        for (GenericControllerContext context : inputDeviceContexts.values()) {
             if (context.assignedControllerNumber &&
                     context.controllerNumber == controllerNumber &&
                     context.mouseEmulationActive == originalContext.mouseEmulationActive) {
@@ -1254,8 +1271,7 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
                 rightStickY |= maxByMagnitude(rightStickY, context.rightStickY);
             }
         }
-        for (int i = 0; i < usbDeviceContexts.size(); i++) {
-            GenericControllerContext context = usbDeviceContexts.valueAt(i);
+        for (GenericControllerContext context : usbDeviceContexts.values()) {
             if (context.assignedControllerNumber &&
                     context.controllerNumber == controllerNumber &&
                     context.mouseEmulationActive == originalContext.mouseEmulationActive) {
@@ -2044,9 +2060,13 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
 
         for (int i = 0; i < vibratorIds.length; i++) {
             // It's illegal to create a VibrationEffect with an amplitude of 0.
-            // Simply excluding that vibrator from our ParallelCombination will turn it off.
+            // Cancel the channel explicitly instead of only omitting it from the
+            // new combination, or a previous 60-second one-shot keeps running.
             if (vibratorAmplitudes[i] != 0) {
                 combo.addVibrator(vibratorIds[i], VibrationEffect.createOneShot(60000, vibratorAmplitudes[i]));
+            }
+            else {
+                vm.getVibrator(vibratorIds[i]).cancel();
             }
         }
 
@@ -2102,9 +2122,13 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
 
         for (int i = 0; i < vibratorIds.length; i++) {
             // It's illegal to create a VibrationEffect with an amplitude of 0.
-            // Simply excluding that vibrator from our ParallelCombination will turn it off.
+            // Cancel the channel explicitly instead of only omitting it from the
+            // new combination, or a previous 60-second one-shot keeps running.
             if (vibratorAmplitudes[i] != 0) {
                 combo.addVibrator(vibratorIds[i], VibrationEffect.createOneShot(60000, vibratorAmplitudes[i]));
+            }
+            else {
+                vm.getVibrator(vibratorIds[i]).cancel();
             }
         }
 
@@ -2182,9 +2206,7 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
             return;
         }
 
-        for (int i = 0; i < inputDeviceContexts.size(); i++) {
-            InputDeviceContext deviceContext = inputDeviceContexts.valueAt(i);
-
+        for (InputDeviceContext deviceContext : inputDeviceContexts.values()) {
             if (deviceContext.controllerNumber == controllerNumber) {
                 foundMatchingDevice = true;
 
@@ -2216,9 +2238,7 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
             }
         }
 
-        for (int i = 0; i < usbDeviceContexts.size(); i++) {
-            UsbDeviceContext deviceContext = usbDeviceContexts.valueAt(i);
-
+        for (UsbDeviceContext deviceContext : usbDeviceContexts.values()) {
             if (deviceContext.controllerNumber == controllerNumber) {
                 foundMatchingDevice = vibrated = true;
                 deviceContext.device.rumble(lowFreqMotor, highFreqMotor);
@@ -2230,10 +2250,12 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
             // If we didn't find a matching device, it must be the on-screen
             // controls that triggered the rumble. Vibrate the device if
             // the user has requested that behavior.
-            if (!foundMatchingDevice && prefConfig.onscreenController && !prefConfig.onlyL3R3 && prefConfig.vibrateOsc) {
+            if (!foundMatchingDevice && deviceVibrator != null &&
+                    prefConfig.onscreenController && !prefConfig.onlyL3R3 && prefConfig.vibrateOsc) {
                 rumbleSingleVibrator(deviceVibrator, lowFreqMotor, highFreqMotor);
             }
-            else if (foundMatchingDevice && !vibrated && prefConfig.vibrateFallbackToDevice) {
+            else if (foundMatchingDevice && !vibrated && deviceVibrator != null &&
+                    prefConfig.vibrateFallbackToDevice) {
                 // We found a device to vibrate but it didn't have rumble support. The user
                 // has requested us to vibrate the device in this case.
 
@@ -2256,9 +2278,7 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            for (int i = 0; i < inputDeviceContexts.size(); i++) {
-                InputDeviceContext deviceContext = inputDeviceContexts.valueAt(i);
-
+            for (InputDeviceContext deviceContext : inputDeviceContexts.values()) {
                 if (deviceContext.controllerNumber == controllerNumber) {
                     deviceContext.leftTriggerMotor = leftTrigger;
                     deviceContext.rightTriggerMotor = rightTrigger;
@@ -2272,13 +2292,147 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
             }
         }
 
-        for (int i = 0; i < usbDeviceContexts.size(); i++) {
-            UsbDeviceContext deviceContext = usbDeviceContexts.valueAt(i);
-
+        for (UsbDeviceContext deviceContext : usbDeviceContexts.values()) {
             if (deviceContext.controllerNumber == controllerNumber) {
                 deviceContext.device.rumbleTriggers(leftTrigger, rightTrigger);
             }
         }
+    }
+
+    /**
+     * Handles an adaptive-trigger report from the host.
+     *
+     * The normal Android gamepad path cannot carry HID output reports. A direct
+     * USB driver may override AbstractController.setAdaptiveTriggers(); for a
+     * Bluetooth DualSense this method uses the isolated hidden Bluetooth HID
+     * output path in DualSenseBluetoothTriggerSender. If neither is available,
+     * the user is told once instead of every effect being dropped silently.
+     */
+    public void handleSetAdaptiveTriggers(short controllerNumber, byte eventFlags,
+                                          byte typeLeft, byte typeRight,
+                                          byte[] left, byte[] right) {
+        if (stopped) {
+            return;
+        }
+
+        boolean applied = false;
+        for (UsbDeviceContext deviceContext : usbDeviceContexts.values()) {
+            if (deviceContext.controllerNumber == controllerNumber) {
+                applied |= deviceContext.device.setAdaptiveTriggers(
+                        eventFlags, typeLeft, typeRight, left, right);
+            }
+        }
+
+        if (applied) {
+            return;
+        }
+
+        if (dualSenseTriggerSender.needsPermission()) {
+            if (bluetoothPermissionDenied) {
+                notifyAdaptiveTriggersUnavailable("Bluetooth permission denied");
+            } else {
+                requestBluetoothPermission();
+            }
+            return;
+        }
+
+        InputDeviceContext padContext = findInputDeviceContext(controllerNumber);
+        String description = null;
+        String descriptor = null;
+        boolean allowSingleHid = false;
+        if (padContext != null && padContext.inputDevice != null) {
+            description = padContext.inputDevice.toString();
+            descriptor = padContext.inputDevice.getDescriptor();
+            allowSingleHid = isSonyDualSense(padContext.inputDevice);
+        }
+
+        DualSenseBluetoothTriggerSender.Result result =
+                dualSenseTriggerSender.send(eventFlags, typeLeft, typeRight, left, right,
+                        description, descriptor, allowSingleHid);
+        if (result == DualSenseBluetoothTriggerSender.Result.SENT
+                || result == DualSenseBluetoothTriggerSender.Result.PENDING) {
+            return;
+        }
+
+        notifyAdaptiveTriggersUnavailable("result=" + result
+                + (dualSenseTriggerSender.lastError() != null
+                ? " (" + dualSenseTriggerSender.lastError() + ")" : ""));
+    }
+
+    /**
+     * Reports a missing adaptive-trigger path once per session. This can be
+     * called from the JNI callback thread, so it always posts the Toast.
+     */
+    public void notifyAdaptiveTriggersUnavailable(String reason) {
+        LimeLog.warning("DualSense adaptive triggers not applied: " + reason);
+        if (adaptiveTriggerUnsupportedNotified) {
+            return;
+        }
+        adaptiveTriggerUnsupportedNotified = true;
+        mainThreadHandler.post(() -> {
+            try {
+                Toast.makeText(activityContext.getApplicationContext(),
+                        R.string.toast_adaptive_triggers_unsupported,
+                        Toast.LENGTH_LONG).show();
+            } catch (RuntimeException e) {
+                LimeLog.warning("Unable to show adaptive-trigger notice: " + e);
+            }
+        });
+    }
+
+    /**
+     * Receives the Nearby devices / Bluetooth permission result for the
+     * experimental DualSense output path. Called by Game.onRequestPermissionsResult().
+     */
+    public void onRequestPermissionsResult(int requestCode, int[] grantResults) {
+        if (requestCode != BLUETOOTH_PERMISSION_REQUEST_CODE) {
+            return;
+        }
+        boolean granted = grantResults.length > 0
+                && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+        if (granted) {
+            bluetoothPermissionDenied = false;
+            LimeLog.info("Bluetooth permission granted for DualSense adaptive triggers");
+        } else {
+            bluetoothPermissionDenied = true;
+            notifyAdaptiveTriggersUnavailable("Bluetooth permission denied");
+        }
+    }
+
+    private InputDeviceContext findInputDeviceContext(short controllerNumber) {
+        for (InputDeviceContext context : inputDeviceContexts.values()) {
+            if (context.assignedControllerNumber && context.controllerNumber == controllerNumber) {
+                return context;
+            }
+        }
+        return null;
+    }
+
+    private static boolean isSonyDualSense(InputDevice device) {
+        int vendor = device.getVendorId();
+        int product = device.getProductId();
+        return vendor == 0x054C && (product == 0x0CE6 || product == 0x0DF2);
+    }
+
+    private void requestBluetoothPermission() {
+        if (bluetoothPermissionRequested || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+            return;
+        }
+        bluetoothPermissionRequested = true;
+        mainThreadHandler.post(() -> {
+            try {
+                if (activityContext.isFinishing()) {
+                    bluetoothPermissionDenied = true;
+                    return;
+                }
+                activityContext.requestPermissions(
+                        new String[] {Manifest.permission.BLUETOOTH_CONNECT},
+                        BLUETOOTH_PERMISSION_REQUEST_CODE);
+            } catch (RuntimeException e) {
+                bluetoothPermissionDenied = true;
+                LimeLog.warning("Could not request the Bluetooth permission: " + e);
+            }
+        });
     }
 
     private SensorEventListener createSensorListener(final short controllerNumber, final byte motionType, final boolean needsDeviceOrientationCorrection) {
@@ -2373,14 +2527,12 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
         // Report rate is restricted to <= 200 Hz without the HIGH_SAMPLING_RATE_SENSORS permission
         reportRateHz = (short) Math.min(200, reportRateHz);
 
-        for (int i = 0; i < inputDeviceContexts.size() + usbDeviceContexts.size(); i++) {
-            InputDeviceContext deviceContext;
-            if (i < inputDeviceContexts.size()) {
-                deviceContext = inputDeviceContexts.valueAt(i);
-            } else {
-                deviceContext = usbDeviceContexts.valueAt(i - inputDeviceContexts.size());
-            }
+        List<InputDeviceContext> deviceContexts = new ArrayList<>(
+                inputDeviceContexts.size() + usbDeviceContexts.size());
+        deviceContexts.addAll(inputDeviceContexts.values());
+        deviceContexts.addAll(usbDeviceContexts.values());
 
+        for (InputDeviceContext deviceContext : deviceContexts) {
             if (deviceContext.controllerNumber == controllerNumber) {
                 // Store the desired report rate even if we don't have sensors. In some cases,
                 // input devices can be reconfigured at runtime which results in a change where
@@ -2441,9 +2593,7 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            for (int i = 0; i < inputDeviceContexts.size(); i++) {
-                InputDeviceContext deviceContext = inputDeviceContexts.valueAt(i);
-
+            for (InputDeviceContext deviceContext : inputDeviceContexts.values()) {
                 // Ignore input devices without an RGB LED
                 if (deviceContext.controllerNumber == controllerNumber && deviceContext.hasRgbLed) {
                     // Convert the RGB components into the integer value that LightState uses
@@ -3007,12 +3157,14 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
 
     @Override
     public void deviceRemoved(AbstractController controller) {
-        UsbDeviceContext context = usbDeviceContexts.get(controller.getControllerId());
+        if (stopped) {
+            return;
+        }
+        UsbDeviceContext context = usbDeviceContexts.remove(controller.getControllerId());
         if (context != null) {
             LimeLog.info("Removed controller: "+controller.getControllerId());
             releaseControllerNumber(context);
             context.destroy();
-            usbDeviceContexts.remove(controller.getControllerId());
         }
     }
 

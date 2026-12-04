@@ -77,6 +77,27 @@ public abstract class AbstractController {
 
     public abstract void rumbleTriggers(short leftTrigger, short rightTrigger);
 
+    /**
+     * Applies a DualSense adaptive-trigger effect on a controller with a direct
+     * output path.
+     *
+     * The default implementation is a no-op because Android's InputDevice API
+     * does not expose HID output reports. A USB driver that owns the HID
+     * interface can override this method.
+     *
+     * @param eventFlags Valid trigger blocks: 0x04 right, 0x08 left.
+     * @param typeLeft Raw left trigger effect mode.
+     * @param typeRight Raw right trigger effect mode.
+     * @param left Ten raw left effect parameters.
+     * @param right Ten raw right effect parameters.
+     * @return true if the effect was actually written to the controller.
+     */
+    public boolean setAdaptiveTriggers(byte eventFlags, byte typeLeft, byte typeRight,
+                                       byte[] left, byte[] right) {
+        // Not supported by Android's public gamepad path.
+        return false;
+    }
+
     protected void notifyDeviceRemoved() {
         listener.deviceRemoved(this);
     }

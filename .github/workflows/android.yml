@@ -47,6 +47,11 @@ jobs:
       - name: Assemble debug APK
         run: ./gradlew :app:assembleNonRoot_gameDebug --no-daemon --stacktrace
 
+      # Validate the release/R8 path even though this CI job has no signing
+      # keystore. This catches R8, manifest and resource regressions before tag.
+      - name: Assemble unsigned release
+        run: ./gradlew :app:assembleNonRoot_gameRelease -PallowUnsignedRelease --no-daemon --stacktrace
+
       - name: Upload test and lint reports
         if: always()
         uses: actions/upload-artifact@v4

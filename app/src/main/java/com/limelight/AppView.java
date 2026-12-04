@@ -83,7 +83,7 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
     private boolean suspendGridUpdates;
     private boolean inForeground;
     private boolean showHiddenApps;
-    private boolean appListLoaded;
+    private volatile boolean appListLoaded;
     private AlertDialog appListTimeoutDialog;
     private final Handler appListTimeoutHandler = new Handler(Looper.getMainLooper());
     private HashSet<Integer> hiddenAppIds = new HashSet<>();
@@ -110,7 +110,7 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
     public final static String NEW_PAIR_EXTRA = "NewPair";
     public final static String SHOW_HIDDEN_APPS_EXTRA = "ShowHiddenApps";
 
-    private ComputerManagerService.ComputerManagerBinder managerBinder;
+    private volatile ComputerManagerService.ComputerManagerBinder managerBinder;
     private volatile boolean serviceBound;
     private boolean runningPolling;
     private final ServiceConnection serviceConnection = new ServiceConnection() {
@@ -305,11 +305,6 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
                     updateUiWithAppList(NvHTTP.getAppListByReader(new StringReader(details.rawAppList)));
                     updateUiWithServerinfo(details);
                     onAppListLoaded();
-
-                    if (blockingLoadSpinner != null) {
-                        blockingLoadSpinner.dismiss();
-                        blockingLoadSpinner = null;
-                    }
                 } catch (XmlPullParserException | IOException e) {
                     e.printStackTrace();
                 }
@@ -520,12 +515,18 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
 
     private void loadAppsBlocking() {
         appListLoaded = false;
-        if (appGridAdapter != null) {
-            appGridAdapter.setLoading(true);
-        }
-        blockingLoadSpinner = SpinnerDialog.displayDialog(this, getResources().getString(R.string.applist_refresh_title),
-                getResources().getString(R.string.applist_refresh_msg), true);
-        scheduleAppListTimeout();
+        runOnUiThread(() -> {
+            if (isFinishing() || isDestroyed()) {
+                return;
+            }
+            if (appGridAdapter != null) {
+                appGridAdapter.setLoading(true);
+            }
+            blockingLoadSpinner = SpinnerDialog.displayDialog(this,
+                    getResources().getString(R.string.applist_refresh_title),
+                    getResources().getString(R.string.applist_refresh_msg), true);
+            scheduleAppListTimeout();
+        });
     }
 
     private void scheduleAppListTimeout() {
@@ -608,11 +609,26 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
 
     private void onAppListLoaded() {
         appListLoaded = true;
-        appListTimeoutHandler.removeCallbacks(appListTimeoutRunnable);
-        if (appListTimeoutDialog != null && appListTimeoutDialog.isShowing()) {
-            appListTimeoutDialog.dismiss();
-            appListTimeoutDialog = null;
-        }
+        // This method is called from the app-list poller and from the binder
+        // callback thread. All Dialog/Spinner/View work must happen on the UI
+        // thread, or Android throws CalledFromWrongThreadException.
+        runOnUiThread(() -> {
+            if (isFinishing() || isDestroyed()) {
+                return;
+            }
+            appListTimeoutHandler.removeCallbacks(appListTimeoutRunnable);
+            if (appListTimeoutDialog != null && appListTimeoutDialog.isShowing()) {
+                appListTimeoutDialog.dismiss();
+                appListTimeoutDialog = null;
+            }
+            if (blockingLoadSpinner != null) {
+                blockingLoadSpinner.dismiss();
+                blockingLoadSpinner = null;
+            }
+            if (appGridAdapter != null) {
+                appGridAdapter.setLoading(false);
+            }
+        });
     }
 
     @Override

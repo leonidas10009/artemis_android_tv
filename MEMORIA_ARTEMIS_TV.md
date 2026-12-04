@@ -4,26 +4,30 @@
 > Última actualización: **2026-12-04**.
 > Proyecto: `E:\ProyectoProgramacion\apolo_V2026\artemis_android_tv`
 > Repositorio: <https://github.com/leonidas10009/artemis_android_tv>
-> Versión: **Artemis TV 1.0.5-TV (versionCode 6)**
+> Versión: **Artemis TV 1.0.6-TV (versionCode 7, release publicada)**
 > Base: **Artemis 1.0.3** + **Moonlight v12.2** (`b48494c`).
 
 ---
 
 ## 0. Resumen ejecutivo
 
-- **Estado (2026-12-04):** **1.0.5-TV publicada y marcada como latest**.
-  Incluye correcciones de foco y selección, área segura 4K, margen de overscan
-  del stream, reparación de codificación y traducción de la UI TV a 10 idiomas.
-  Gates: **63 tests, 0 fallos; lint 0 errores (387 warnings); debug y release
-  correctos**. Ver [`REVISION_2026-12-04.md`](REVISION_2026-12-04.md) y
-  [`TRANSLATIONS.md`](TRANSLATIONS.md).
-- **Release actual:** `v1.0.5-TV` (release ID `469211611`, versionCode 6,
-  **latest**), tag `v1.0.5-TV`.
+- **Estado (2026-12-04):** **1.0.6-TV publicada** (tag `v1.0.6-TV`), sobre
+  la release **1.0.5-TV**. Añade la recepción JNI de `0x5503`, la ruta
+  Bluetooth experimental de gatillos DualSense (`BluetoothHidHost.sendData` +
+  HiddenApiBypass), el permiso Nearby devices y la cancelación de rumble
+  residual. Gates: **69 tests, 0 fallos; lint 0 errores; debug y release
+  correctos**.
+- **Release publicada:** `v1.0.6-TV` (versionCode 7, **latest**), tag
+  `v1.0.6-TV`.
+- **Release anterior:** `v1.0.5-TV` (release ID `469211611`, versionCode 6).
+- **APK release:** `artemis-tv.apk` 1.0.6-TV (versionCode 7), SHA-256
+  `1BCE465780EB0DF9605FD238382BAEB2C719B81A417EAAA8DEC8C2BD464D195F`.
 - **Release anterior:** `v1.0.4-TV` (2026-12-02), con el acceso a Buy Me a
   Coffee. **1.0.3-TV se instaló y funcionó con normalidad en el Xiaomi TV Box
   S 2.ª gen (primera comprobación)**; la validación de vídeo HEVC previa
   corresponde a 1.0.2-TV. Quedan pendientes la confirmación específica de
-  HEVC, el touchpad, el mando PS5/DualSense y el resto de la checklist 5.2.
+  HEVC, el touchpad, la validación física de los gatillos DualSense y el resto
+  de la checklist 5.2.
 - **Release:** `Release\artemis-tv.apk` (arm64-v8a, firmado con la keystore
   de Artemis 2026).
 - **Debug:** `Release\artemis-tv-debug.apk` (arm64-v8a, clave debug).
@@ -549,6 +553,38 @@ Cambios publicados en 1.0.5-TV sobre 1.0.4-TV:
     SHA-256 `274B0A880FE7669CA1E86F46DB294654E2A1CD43FDACD361DD6893279953B017`.
 - **Pendiente:** validar 1.0.5-TV en la TV física y cerrar la checklist 5.2.
 
+### 4.7 Resultados 1.0.6-TV (2026-12-04)
+
+Publicada como `v1.0.6-TV` (**latest**):
+
+- **Gatillos adaptativos DualSense por Bluetooth (experimental):** el JNI
+  recibe `0x5503`; `DualSenseBluetoothTriggerSender` construye el reporte
+  `0x31` de 78 bytes y lo envía con `BluetoothHidHost.sendData` +
+  HiddenApiBypass. Solo modos documentados; los desconocidos se convierten en
+  `0x05`.
+- **Permiso Nearby devices:** `BLUETOOTH_CONNECT` en Android 12+.
+- **Rumble:** cancelación explícita de canales a amplitud cero; el host ya
+  reenvía los reportes de parada.
+- **Perfil PS5:** sin cambios en descriptor, VID/PID, input ni presentación del
+  mando virtual. La ruta Bluetooth es solo salida del cliente Android.
+- **Gates:** `testNonRoot_gameDebugUnitTest` = **69 tests, 0 fallos**;
+  `lintNonRoot_gameDebug` = **0 errores, 388 warnings**;
+  `assembleNonRoot_gameDebug` y `assembleNonRoot_gameRelease` = **BUILD
+  SUCCESSFUL**.
+- **Bluetooth:** `android.hardware.bluetooth` es `required=false`; las cuatro
+  variantes se regeneraron con `versionCode 7`.
+- **APKs 1.0.6-TV:**
+  - `artemis-tv.apk` (arm64): **40.474.678 bytes**,
+    SHA-256 `1BCE465780EB0DF9605FD238382BAEB2C719B81A417EAAA8DEC8C2BD464D195F`.
+  - `artemis-tv-universal.apk` (todas las ABIs): **104.287.853 bytes**,
+    SHA-256 `148274E4EED522658DC325A960708C07176D43B048073E2F6D07BD83F028E8FC`.
+  - `artemis-tv-armeabi-v7a.apk` (32 bits): **37.677.007 bytes**,
+    SHA-256 `9E45863F9D3FA93EE3D07FAC10EFEBE9B7A6426ED3BB9B29D0391EF74679A5AB`.
+  - `artemis-tv-debug.apk` (arm64): **53.511.753 bytes**,
+    SHA-256 `4DD0AA9A8ED36D01537B19C38678B5E313CC7C3FF76DC48E56BD7218793C80FA`.
+- **Pendiente:** probar en la TV física con el juego real, verificar el log
+  `DualSense: Bluetooth trigger path uses ...` y repetir touchpad/IMU/audio.
+
 ---
 
 ## 5. Checklist de pruebas
@@ -661,17 +697,20 @@ Cambios publicados en 1.0.5-TV sobre 1.0.4-TV:
     low-latency de MediaCodec en `c2.amlogic.hevc.decoder`; **validado con HEVC
     fluido en el Xiaomi TV Box S 2.ª gen**. Para otros boxes que sigan en
     negro, usar **Prefer H.264**.
-12. **Touchpad y mando PS5 pendientes.** En la prueba física el touchpad y el
-    mando PS5/DualSense presentaron problemas de uso. No se han diagnosticado
-    ni corregido; el estado y los próximos pasos están en la sección 3.10.
+12. **Touchpad y mando PS5.** El input, los ejes y los gatillos analógicos
+    funcionan. En 1.0.6-TV se añadió la ruta Bluetooth experimental de gatillos
+    adaptativos (requiere Android 9+, permiso Nearby devices en Android 12+ y
+    `BluetoothHidHost.sendData`); falta validarla en la TV física. El touchpad
+    sigue pendiente de repetir la prueba de uso.
 
-### 6.1 Integración pendiente en el servidor
+### 6.1 Integración en el servidor
 
 `ApolloInput Nova` (`apollo_input`) es una librería **del host**, no del
-cliente. Está vendorizada en `Apollo-git\libs\apollo-input`, pero el host sigue
-usando ViGEmBus/libvirtualhid directamente. El parche de integración
-`apollo-streaming-precision-0.2.0.patch` **no aplica** sobre la revisión actual
-de Apollo y debe portarse.
+cliente. Está vendorizada en `Apollo-git\libs\apollo-input` **0.3.1** y el host
+usa `gamepad_driver = apollohid` con `ApolloHidBackend`; el backend conserva
+los bloques crudos de gatillo y las paradas de rumble. El parche histórico
+`apollo-streaming-precision-0.2.0.patch` ya no es la ruta principal; queda la
+validación funcional en juegos/Steam y el despliegue del binario actualizado.
 
 Plan detallado, archivos, configuración, build, riesgos y criterios de
 aceptación: `Apollo-git\docs\PLAN_APOLLO_INPUT_SERVIDOR.md`
@@ -726,7 +765,7 @@ Después se crea la release en GitHub con los seis assets:
 | `v1.0.4-TV` | `466503072` | <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.4-TV> |
 | `v1.0.5-TV` | `469211611` | <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.5-TV> |
 
-`v1.0.5-TV` es la release marcada como **latest**. `v1.0.4-TV` queda como
+`v1.0.6-TV` es la release marcada como **latest**. `v1.0.5-TV` queda como
 release anterior, conservada para la validación física.
 
 ---

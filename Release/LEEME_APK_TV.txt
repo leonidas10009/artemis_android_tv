@@ -1,15 +1,15 @@
-ARTEMIS TV 1.0.5-TV
+ARTEMIS TV 1.0.6-TV
 ====================
 
 Paquete release : com.leonidas10009.artemis2026.tv
 Paquete debug   : com.leonidas10009.artemis2026.tv.debug
-versionCode     : 6
+versionCode     : 7
 Base            : Artemis 1.0.3 + Moonlight v12.2
 Firma release   : keystore de Artemis 2026 (CN=Artemis 2026)
 Firma debug     : Android Debug
 Fecha           : 2026-12-04
-Release         : https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.5-TV
-Estado          : latest (UI/foco, área segura TV y traducciones)
+Release         : https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.6-TV
+Estado          : latest (gatillos DualSense por Bluetooth, experimental)
 
 VARIANTES
 ---------
@@ -82,6 +82,13 @@ NOVEDADES PRINCIPALES
 
 VALIDACIÓN
 ----------
+- 2026-12-04: 1.0.6-TV compilada y firmada; 69 pruebas unitarias (incluye el
+  reporte DualSense BT y su CRC), 0 fallos y lint sin errores (388 warnings).
+  Las cuatro variantes se regeneraron y verificaron (versionCode 7).
+  Añade la ruta
+  experimental de gatillos adaptativos por Bluetooth (`BluetoothHidHost.sendData`
+  + HiddenApiBypass), el callback JNI de `0x5503` y la cancelación de rumble
+  residual. Pendiente de validar en la TV física.
 - 2026-12-04: 1.0.5-TV compilada y firmada; 63 pruebas unitarias, 0 fallos y
   lint con 0 errores (387 warnings). Probada en emulador Google TV API 36:
   foco, Ajustes, Perfiles y textos en español, alemán, francés, ruso, chino

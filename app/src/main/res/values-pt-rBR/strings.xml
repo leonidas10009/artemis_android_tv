@@ -331,4 +331,5 @@
     <string name="decoder_hdr10_unsupported">O decodificador não oferece suporte ao perfil HDR10</string>
     <string name="decoder_hevc_not_found">Nenhum decodificador HEVC encontrado</string>
     <string name="decoder_av1_not_found">Nenhum decodificador AV1 encontrado</string>
+    <string name="toast_adaptive_triggers_unsupported">Efeitos de gatilho adaptativo recebidos, mas a saída HID Bluetooth do Android não está disponível. Verifique se o DualSense está emparelhado por Bluetooth e permita Dispositivos próximos; caso contrário, use um driver USB direto ou o cliente Artemis PC.</string>
 </resources>

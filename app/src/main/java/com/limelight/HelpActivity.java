@@ -37,6 +37,16 @@ public class HelpActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        // HelpActivity is internal, but a malformed launch must not crash or
+        // navigate to file://, javascript: or other non-web schemes.
+        android.net.Uri helpUri = getIntent().getData();
+        String scheme = helpUri != null ? helpUri.getScheme() : null;
+        if (scheme == null ||
+                (!"https".equalsIgnoreCase(scheme) && !"http".equalsIgnoreCase(scheme))) {
+            finish();
+            return;
+        }
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             onBackInvokedCallback = new OnBackInvokedCallback() {
                 @Override
@@ -88,7 +98,7 @@ public class HelpActivity extends AppCompatActivity {
             }
         });
 
-        webView.loadUrl(getIntent().getData().toString());
+        webView.loadUrl(helpUri.toString());
     }
 
     private void refreshBackDispatchState() {

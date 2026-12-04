@@ -15,6 +15,9 @@ public interface NvConnectionListener {
     void rumble(short controllerNumber, short lowFreqMotor, short highFreqMotor);
     void rumbleTriggers(short controllerNumber, short leftTrigger, short rightTrigger);
 
+    void setAdaptiveTriggers(short controllerNumber, byte eventFlags, byte typeLeft, byte typeRight,
+                             byte[] left, byte[] right);
+
     void setHdrMode(boolean enabled, byte[] hdrMetadata);
 
     void setMotionEventState(short controllerNumber, byte motionType, short reportRateHz);

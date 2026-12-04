@@ -1838,6 +1838,15 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     }
 
     @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
+                                           @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (controllerHandler != null) {
+            controllerHandler.onRequestPermissionsResult(requestCode, grantResults);
+        }
+    }
+
+    @Override
     protected void onPause() {
         if (isFinishing()) {
             // Stop any further input device notifications before we lose focus (and pointer capture)
@@ -4013,6 +4022,15 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     @Override
     public void setControllerLED(short controllerNumber, byte r, byte g, byte b) {
         controllerHandler.handleSetControllerLED(controllerNumber, r, g, b);
+    }
+
+    @Override
+    public void setAdaptiveTriggers(short controllerNumber, byte eventFlags,
+                                    byte typeLeft, byte typeRight,
+                                    byte[] left, byte[] right) {
+        if (controllerHandler != null) {
+            controllerHandler.handleSetAdaptiveTriggers(controllerNumber, eventFlags, typeLeft, typeRight, left, right);
+        }
     }
 
     @Override

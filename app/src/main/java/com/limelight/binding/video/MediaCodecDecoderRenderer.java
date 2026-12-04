@@ -1209,6 +1209,7 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
 
                 BufferInfo info = new BufferInfo();
                 long lastOutputNs = System.nanoTime();
+                int watchdogRecoveries = 0;
                 while (!stopping) {
                     /* LATEST_ONLY_LOW_LATENCY */
                     if (!preferLowerDelays) {
@@ -1230,6 +1231,8 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
 
                             if (__last >= 0) {
                                 long __nowNs = System.nanoTime();
+                                lastOutputNs = __nowNs;
+                                watchdogRecoveries = 0;
                                 releaseWithPolicy(__last, System.nanoTime());
 
                                 // Update decode->present EWMA and decode stats if we have a valid PTS
@@ -1260,6 +1263,11 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                         }
 
                         if (outIndex >= 0) {
+                            // Any decoded frame proves the decoder is alive. Keep the
+                            // C2 watchdog anchored to real output, not to a stale start time.
+                            lastOutputNs = System.nanoTime();
+                            watchdogRecoveries = 0;
+
                             // --- flags per gestire le statistiche in modo robusto ---
                             boolean statsUpdated = false;
                             boolean frameDropped = false;
@@ -1478,16 +1486,26 @@ public class MediaCodecDecoderRenderer extends VideoDecoderRenderer implements C
                 /* WATCHDOG_C2_SLEEP */
                 try {
                     final long __nowNs = System.nanoTime();
-                    if (isC2Decoder && __nowNs - lastOutputNs > 1_200_000_000L) { // ~1.2s without output → likely C2 sleep
-                        LimeLog.warning("Decoder watchdog: no output >1.2s, flushing codec to recover...");
-                        try {
-                            videoDecoder.flush();
-                        } catch (Throwable ignored) {}
-                        try {
-                            android.os.Bundle __poke = new android.os.Bundle();
-                            __poke.putInt("priority", 0);
-                            videoDecoder.setParameters(__poke);
-                        } catch (Throwable ignored) {}
+                    if (isC2Decoder && !stopping && __nowNs - lastOutputNs > 1_200_000_000L) {
+                        // A C2 decoder can stop draining output after a host pause or
+                        // a codec hiccup. Never call flush()/setParameters() behind the
+                        // input thread's back: request the coordinated recovery path,
+                        // which quiesces every thread before touching MediaCodec.
+                        int requestedRecovery = watchdogRecoveries < 2
+                                ? CR_RECOVERY_TYPE_FLUSH
+                                : (watchdogRecoveries < 4
+                                        ? CR_RECOVERY_TYPE_RESTART
+                                        : CR_RECOVERY_TYPE_RESET);
+                        if (codecRecoveryType.compareAndSet(CR_RECOVERY_TYPE_NONE, requestedRecovery)) {
+                            LimeLog.warning("Decoder watchdog: no output >1.2s, requesting coordinated recovery "
+                                    + requestedRecovery);
+                            watchdogRecoveries++;
+                            try {
+                                doCodecRecoveryIfRequired(CR_FLAG_RENDER_THREAD);
+                            } catch (Throwable t) {
+                                LimeLog.warning("Decoder watchdog recovery failed: " + t);
+                            }
+                        }
                         lastOutputNs = __nowNs;
                     }
                 } catch (Throwable ignored) {}

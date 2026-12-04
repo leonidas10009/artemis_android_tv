@@ -8,7 +8,7 @@
 Edición **dedicada a Android TV** de **Artemis 2026**, el cliente de streaming
 para **Apollo/Sunshine** basado en **Moonlight**.
 
-> **Versión:** `1.0.5-TV` (versionCode `6`)
+> **Versión:** `1.0.6-TV` (versionCode `7`; release publicada)
 > **Paquete release:** `com.leonidas10009.artemis2026.tv`
 > **Paquete debug:** `com.leonidas10009.artemis2026.tv.debug`
 > **Base:** Artemis `1.0.3` + Moonlight `v12.2` (`b48494c`)
@@ -37,25 +37,35 @@ Si Artemis TV te resulta útil, puedes [invitarme a un café](https://buymeacoff
 
 ## Estado actual
 
+- **1.0.6-TV publicada (2026-12-04).** Añade la ruta experimental de **gatillos
+  adaptativos DualSense por Bluetooth** (`BluetoothHidHost.sendData` +
+  HiddenApiBypass), la recepción JNI de `0x5503`, la cancelación de rumble
+  residual y el permiso `BLUETOOTH_CONNECT` (con Bluetooth no obligatorio).
+  Gates: **69 tests,
+  0 fallos; lint 0 errores; debug y release correctos**. Las cuatro variantes
+  se regeneraron con `versionCode 7` y Bluetooth ya no es hardware obligatorio.
+  Pendiente la prueba física en la TV.
 - **1.0.5-TV publicada (2026-12-04).** Correcciones de foco/selección, área
   segura 4K, margen de overscan para el stream, reparación de codificación de
   idiomas y traducción de la UI TV a **10 idiomas**. Gates: **63 tests, 0
   fallos; lint 0 errores; debug y release correctos**. Detalle en
   [`REVISION_2026-12-04.md`](REVISION_2026-12-04.md) y
   [`TRANSLATIONS.md`](TRANSLATIONS.md).
-- **Última release:** [v1.0.5-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.5-TV)
-  (**latest**), tag `v1.0.5-TV`.
-- **Release anterior:** [v1.0.4-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.4-TV)
+- **Última release publicada:** [v1.0.6-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.6-TV)
+  (**latest**), tag `v1.0.6-TV`.
+- **Release anterior:** [v1.0.5-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.5-TV)
+  (2026-12-04), con foco/selección, área segura TV y traducciones.
+- **Release 1.0.4-TV:** [v1.0.4-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.4-TV)
   (2026-12-02), con el acceso a **Buy Me a Coffee**.
 - **Release 1.0.3-TV:** [v1.0.3-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.3-TV),
   instalada y funcionando con normalidad en el Xiaomi TV Box S 2.ª gen
   (primera comprobación, 2026-11-29).
 - **Validación de vídeo:** HEVC fluido en **1.0.2-TV** con
-  `artemis-tv-universal.apk`; 1.0.3-TV, 1.0.4-TV y 1.0.5-TV conservan el
-  pipeline Amlogic.
-- **Pendiente:** cerrar la checklist de 1.0.5-TV (hereda la de 1.0.4-TV:
-  confirmación de HEVC, touchpad, mando PS5/DualSense, 4K real y audio) y el
-  resto de la checklist de TV (`MEMORIA_ARTEMIS_TV.md`, sección 5.2).
+  `artemis-tv-universal.apk`; 1.0.3-TV, 1.0.4-TV, 1.0.5-TV y 1.0.6-TV
+  conservan el pipeline Amlogic.
+- **Pendiente:** cerrar la checklist de 1.0.6-TV (hereda la de 1.0.5-TV:
+  confirmación de HEVC, touchpad, mando PS5/DualSense, 4K real y audio) y
+  validar los gatillos adaptativos por Bluetooth en la TV física.
 - **Si otro box Amlogic sigue en negro:** en Ajustes → **Change codec
   settings**, selecciona **Prefer H.264**.
 
@@ -258,10 +268,13 @@ artemis_android_tv/
   en `c2.amlogic.hevc.decoder`; validado con HEVC fluido en el Mi Box S 2.ª gen.
   Si otro box se queda en negro, usa **Prefer H.264**; H.264 no pasa por ese
   decoder.
-- **Touchpad y mando PS5.** En la prueba física el touchpad y el mando
-  DualSense presentaron problemas de uso. El mapeo `SOURCE_TOUCHPAD` → ratón
-  está compilado, pero queda **pendiente de diagnóstico**: botones, ejes,
-  gatillos, touchpad y conexión Bluetooth/USB. No se ha corregido todavía.
+- **Touchpad y mando PS5.** El mapeo de input, los ejes y los gatillos
+  analógicos funcionan. La ruta de **gatillos adaptativos por Bluetooth** está
+  implementada en 1.0.6-TV de forma experimental (`BluetoothHidHost.sendData` +
+  HiddenApiBypass); requiere Android 9+, permiso Nearby devices en Android 12+
+  y un firmware que exponga la API oculta. Queda pendiente validarla en la TV
+  física y repetir la prueba de touchpad. Si falla, el log indica `UNSUPPORTED`
+  o `NO_PAD` y se mantiene la ruta normal de input/rumble.
 - **Lista de apps dependiente de Apollo.** El endpoint `/applist` del host
   ejecuta `proc::refresh()` de forma síncrona y puede tardar más que un
   timeout normal. Artemis TV espera hasta 20 s y, si no llega, muestra

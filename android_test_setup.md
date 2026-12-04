@@ -1,7 +1,7 @@
 Quick-start guide: writing JVM/Robolectric unit tests for this repo
 ===================================================================
 
-> Estado 2026-12-04: **63 tests, 0 fallos**. Este proyecto solo tiene el flavor
+> Estado 2026-12-04: **69 tests, 0 fallos**. Este proyecto solo tiene el flavor
 > `nonRoot_game`; no existe `testRootDebugUnitTest`.
 
 0.  Where tests live  

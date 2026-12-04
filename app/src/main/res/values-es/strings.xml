@@ -391,4 +391,5 @@
     <string name="applist_menu_quit_and_start_primarydisplay">Cerrar el juego actual e iniciar en pantalla principal</string>
     <string name="pcview_menu_pair_pc_otp">Emparejar con OTP</string>
     <string name="pcview_menu_open_management_page">Abrir configuración del servidor</string>
+    <string name="toast_adaptive_triggers_unsupported">Se recibieron efectos de gatillo adaptativo, pero la ruta de salida HID Bluetooth de Android no está disponible. Comprueba que el DualSense esté emparejado por Bluetooth y permite Dispositivos cercanos; si no, usa un driver USB directo o el cliente Artemis PC.</string>
 </resources>

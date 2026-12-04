@@ -532,8 +532,17 @@ public class MediaCodecHelper {
 
     private static boolean isAmlogicHevcDecoder(MediaFormat videoFormat, MediaCodecInfo decoderInfo) {
         String mimeType = videoFormat.getString(MediaFormat.KEY_MIME);
-        return "video/hevc".equalsIgnoreCase(mimeType) &&
-                isDecoderInList(amlogicDecoderPrefixes, decoderInfo.getName());
+        String decoderName = decoderInfo.getName();
+        if (!"video/hevc".equalsIgnoreCase(mimeType) || decoderName == null) {
+            return false;
+        }
+
+        // Only the modern C2 Amlogic decoder is affected by the black-screen /
+        // slideshow regression (Mi Box S 2nd gen, Xiaomi TV Stick, Onn 4K,
+        // Chromecast 4K). The legacy OMX Amlogic decoder is used by Fire TV 3,
+        // which *requires* vdec-lowlatency to produce any output frames at all.
+        // Skipping that option there would resurrect the black screen.
+        return decoderName.toLowerCase(java.util.Locale.ROOT).startsWith("c2.amlogic");
     }
 
     public static boolean setDecoderLowLatencyOptions(MediaFormat videoFormat, MediaCodecInfo decoderInfo, boolean ultraLowLatency, int tryNumber) {

@@ -25,7 +25,9 @@ import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -245,27 +247,41 @@ public class ProfilesManager {
             return combined;
         }
         @Override public String getString(String key, String defValue) {
-            if (patch.containsKey(key)) return (String) patch.get(key);
+            Object value = patch.get(key);
+            if (value instanceof String) return (String) value;
             return base.getString(key, defValue);
         }
         @Override public int getInt(String key, int defValue) {
-            if (patch.containsKey(key)) return ((Number) patch.get(key)).intValue();
+            Object value = patch.get(key);
+            if (value instanceof Number) return ((Number) value).intValue();
             return base.getInt(key, defValue);
         }
         @Override public long getLong(String key, long defValue) {
-            if (patch.containsKey(key)) return ((Number) patch.get(key)).longValue();
+            Object value = patch.get(key);
+            if (value instanceof Number) return ((Number) value).longValue();
             return base.getLong(key, defValue);
         }
         @Override public float getFloat(String key, float defValue) {
-            if (patch.containsKey(key)) return ((Number) patch.get(key)).floatValue();
+            Object value = patch.get(key);
+            if (value instanceof Number) return ((Number) value).floatValue();
             return base.getFloat(key, defValue);
         }
         @Override public boolean getBoolean(String key, boolean defValue) {
-            if (patch.containsKey(key)) return (Boolean) patch.get(key);
+            Object value = patch.get(key);
+            if (value instanceof Boolean) return (Boolean) value;
             return base.getBoolean(key, defValue);
         }
-        @Override public Set<String> getStringSet(String key, Set<String> defValues) {
-            if (patch.containsKey(key)) return (Set<String>) patch.get(key);
+        @Override @SuppressWarnings("unchecked")
+        public Set<String> getStringSet(String key, Set<String> defValues) {
+            Object value = patch.get(key);
+            if (value instanceof Set) return (Set<String>) value;
+            if (value instanceof Collection) {
+                Set<String> converted = new LinkedHashSet<>();
+                for (Object item : (Collection<?>) value) {
+                    if (item != null) converted.add(item.toString());
+                }
+                return converted;
+            }
             return base.getStringSet(key, defValues);
         }
         @Override public boolean contains(String key) {

@@ -342,6 +342,7 @@
 
     <!-- Toasts -->
     <string name="toast_controller_type_changed">Gamepad type may be changed due to motion sensor emulation</string>
+    <string name="toast_adaptive_triggers_unsupported">Adaptive trigger effects were received, but Android\'s Bluetooth HID output path is unavailable. Check that the DualSense is paired over Bluetooth and allow Nearby devices; otherwise use a direct USB driver or the Artemis PC client.</string>
 
     <!-- Permission justification -->
     <string name="local_network_rationale">Artemis requires local network permissions to communicate with nearby hosts</string>

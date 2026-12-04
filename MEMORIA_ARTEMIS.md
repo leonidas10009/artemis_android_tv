@@ -530,7 +530,10 @@ Parches Apollo conservados:
 - `LiSendEmptyPayload`.
 - Clipboard (`0x3001`).
 - File transfer nonce (`0x3002`).
-- DS adaptive triggers (`0x5503`, índice 15).
+- DS adaptive triggers (`0x5503`, índice 15). Desde 1.0.6-TV el JNI los
+  entrega a Java y `DualSenseBluetoothTriggerSender` los envía a la DualSense
+  por Bluetooth con `BluetoothHidHost.sendData` + HiddenApiBypass (experimental;
+  la identidad PS5 del host no cambia).
 - `IDX_EXEC_SERVER_CMD` y tabla de packet types de Apollo.
 
 ### 5.6 Ajustes propios de esta actualización

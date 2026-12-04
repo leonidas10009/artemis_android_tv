@@ -90,7 +90,7 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
     private View noPcFoundLayout;
     private PcGridAdapter pcGridAdapter;
     private ShortcutHelper shortcutHelper;
-    private ComputerManagerService.ComputerManagerBinder managerBinder;
+    private volatile ComputerManagerService.ComputerManagerBinder managerBinder;
     private volatile boolean serviceBound;
     private AbsListView pcGridListView;
     private boolean initialFocusDone;

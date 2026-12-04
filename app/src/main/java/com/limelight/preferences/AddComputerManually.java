@@ -10,6 +10,7 @@ import java.util.concurrent.LinkedBlockingQueue;
 
 import com.limelight.AppView;
 import com.limelight.Game;
+import com.limelight.LimeLog;
 import com.limelight.PcView;
 import com.limelight.ShortcutTrampoline;
 import com.limelight.computers.ComputerManagerService;
@@ -224,12 +225,19 @@ public class AddComputerManually extends AppCompatActivity {
     }
 
     private void startAddThread() {
+        if (addThread != null && addThread.isAlive()) {
+            return;
+        }
+
         addThread = new Thread() {
             @Override
             public void run() {
                 while (!isInterrupted()) {
                     try {
                         String computer = computersToAdd.take();
+                        if (isFinishing() || isDestroyed()) {
+                            return;
+                        }
                         doAddPc(computer);
                     } catch (InterruptedException e) {
                         return;
@@ -242,21 +250,21 @@ public class AddComputerManually extends AppCompatActivity {
     }
 
     private void joinAddThread() {
-        if (addThread != null) {
-            addThread.interrupt();
+        Thread thread = addThread;
+        addThread = null;
+        if (thread == null) {
+            return;
+        }
 
-            try {
-                addThread.join();
-            } catch (InterruptedException e) {
-                e.printStackTrace();
-
-                // InterruptedException clears the thread's interrupt status. Since we can't
-                // handle that here, we will re-interrupt the thread to set the interrupt
-                // status back to true.
-                Thread.currentThread().interrupt();
+        thread.interrupt();
+        try {
+            // Never block the main thread indefinitely on an HTTP timeout.
+            thread.join(1000);
+            if (thread.isAlive()) {
+                LimeLog.warning("AddComputerManually worker did not stop in time");
             }
-
-            addThread = null;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
         }
     }
 

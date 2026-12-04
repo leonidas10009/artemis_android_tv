@@ -76,9 +76,14 @@ public class TvChannelHelper {
 
             Long channelId = getChannelId(computer.uuid);
             if (channelId != null) {
-                context.getContentResolver().update(TvContract.buildChannelUri(channelId),
-                        builder.toContentValues(), null, null);
-                return true;
+                try {
+                    context.getContentResolver().update(TvContract.buildChannelUri(channelId),
+                            builder.toContentValues(), null, null);
+                    return true;
+                } catch (RuntimeException e) {
+                    LimeLog.warning("Unable to update the TV channel: " + e);
+                    return false;
+                }
             }
 
             Uri channelUri;
@@ -86,10 +91,10 @@ public class TvChannelHelper {
             try {
                 channelUri = context.getContentResolver().insert(
                         TvContract.Channels.CONTENT_URI, builder.toContentValues());
-            } catch (IllegalArgumentException e) {
+            } catch (RuntimeException e) {
                 // This can happen on HarmonyOS devices which report to
-                // support Leanback APIs, yet don't implement this URI
-                e.printStackTrace();
+                // support Leanback APIs, yet don't implement this URI.
+                LimeLog.warning("Unable to create the TV channel: " + e);
                 return false;
             }
 
@@ -110,9 +115,8 @@ public class TvChannelHelper {
             try (OutputStream outputStream = context.getContentResolver().openOutputStream(localUri)) {
                 logo.compress(Bitmap.CompressFormat.PNG, 100, outputStream);
                 outputStream.flush();
-            } catch (SQLiteException | IOException e) {
-                LimeLog.warning("Failed to store the logo to the system content provider.");
-                e.printStackTrace();
+            } catch (SQLiteException | IOException | SecurityException e) {
+                LimeLog.warning("Failed to store the logo to the system content provider: " + e);
             }
         } finally {
             logo.recycle();
@@ -155,22 +159,31 @@ public class TvChannelHelper {
 
             Long programId = getProgramId(channelId, ""+app.getAppId());
             if (programId != null) {
-                context.getContentResolver().update(TvContract.buildPreviewProgramUri(programId),
-                        builder.toContentValues(), null, null);
-                return true;
+                try {
+                    context.getContentResolver().update(TvContract.buildPreviewProgramUri(programId),
+                            builder.toContentValues(), null, null);
+                    return true;
+                } catch (RuntimeException e) {
+                    LimeLog.warning("Unable to update the TV preview program: " + e);
+                    return false;
+                }
             }
 
             try {
                 context.getContentResolver().insert(TvContract.PreviewPrograms.CONTENT_URI,
                         builder.toContentValues());
-            } catch (IllegalArgumentException e) {
+            } catch (RuntimeException e) {
                 // This can happen on HarmonyOS devices which report to
-                // support Leanback APIs, yet don't implement this URI
-                e.printStackTrace();
+                // support Leanback APIs, yet don't implement this URI.
+                LimeLog.warning("Unable to create the TV preview program: " + e);
                 return false;
             }
 
-            TvContract.requestChannelBrowsable(context, channelId);
+            try {
+                TvContract.requestChannelBrowsable(context, channelId);
+            } catch (RuntimeException e) {
+                LimeLog.warning("Unable to request the TV channel on the home screen: " + e);
+            }
             return true;
         }
         return false;
@@ -187,7 +200,11 @@ public class TvChannelHelper {
                 return;
             }
 
-            context.getContentResolver().delete(TvContract.buildChannelUri(channelId), null, null);
+            try {
+                context.getContentResolver().delete(TvContract.buildChannelUri(channelId), null, null);
+            } catch (RuntimeException e) {
+                LimeLog.warning("Unable to delete the TV channel: " + e);
+            }
         }
     }
 
@@ -208,7 +225,11 @@ public class TvChannelHelper {
                 return;
             }
 
-            context.getContentResolver().delete(TvContract.buildPreviewProgramUri(programId), null, null);
+            try {
+                context.getContentResolver().delete(TvContract.buildPreviewProgramUri(programId), null, null);
+            } catch (RuntimeException e) {
+                LimeLog.warning("Unable to delete the TV preview program: " + e);
+            }
         }
     }
 
@@ -230,6 +251,9 @@ public class TvChannelHelper {
                 }
             }
 
+            return null;
+        } catch (RuntimeException e) {
+            LimeLog.warning("Unable to query the TV channel: " + e);
             return null;
         }
     }
@@ -263,6 +287,9 @@ public class TvChannelHelper {
                 }
             }
 
+            return null;
+        } catch (RuntimeException e) {
+            LimeLog.warning("Unable to query the TV preview program: " + e);
             return null;
         }
     }

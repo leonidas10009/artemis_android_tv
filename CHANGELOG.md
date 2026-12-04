@@ -8,6 +8,53 @@
 > checklist de entrada (confirmación de HEVC, touchpad, mando PS5/DualSense,
 > 4K real y audio). Ver `MEMORIA_ARTEMIS_TV.md`.
 
+## 1.0.6-TV (versionCode 7) — 2026-12-04
+
+### Añadido
+
+- **Recepción de `0x5503`:** el JNI de `moonlight-core` ahora registra
+  `setAdaptiveTriggers` y lo entrega a Java. Antes `FakeCallbacks.c` lo
+  sustituía por una función vacía, por lo que el paquete del host se perdía sin
+  traza.
+- **Salida Bluetooth experimental:** `DualSenseBluetoothTriggerSender` envía el
+  reporte `0x31` de 78 bytes (secuencia, tag `0x10`, bloques de gatillo y CRC-32
+  con semilla `0xA2`) mediante `BluetoothHidHost.sendData` y `HiddenApiBypass`.
+  Solo se usan los modos documentados del firmware; los modos desconocidos o de
+  depuración se convierten en "off" para no dejar un gatillo bloqueado.
+- **Permiso Nearby devices:** se solicita `BLUETOOTH_CONNECT` en Android 12+ la
+  primera vez que llega un efecto adaptativo. Sin permiso o sin HID disponible,
+  se vuelve a la ruta normal y se avisa una sola vez.
+- **Aviso único:** al recibir un efecto adaptativo sin una ruta de salida
+  disponible, la app explica que hay que emparejar por Bluetooth, conceder el
+  permiso o usar USB/Artemis PC.
+
+### Corregido
+
+- **Rumble residual:** al recibir amplitud cero, los canales de
+  `VibratorManager` se cancelan explícitamente. Antes se omitían del nuevo
+  `ParallelCombination`, pero el `oneShot` de 60 s anterior seguía activo.
+  Esto complementa la corrección del host que ya reenvía los reportes de parada
+  de rumble.
+
+### Limitación conocida
+
+- **Gatillos resistivos en Android TV:** la ruta Bluetooth usa una API oculta de
+  Android. Es experimental, requiere Android 12+, el permiso Nearby devices y
+  puede cambiar con una actualización del sistema o del firmware. La ruta
+  estable sigue siendo USB directo (driver HID propio, pendiente) o Artemis PC.
+  La identidad del mando virtual y el perfil PS5 del host no cambian.
+
+### Gates
+
+- `testNonRoot_gameDebugUnitTest`: **69 tests, 0 fallos**, incluidos 6 tests del
+  reporte BT DualSense (layout, CRC, secuencia y flags).
+- `lintNonRoot_gameDebug`: **0 errores**, 388 warnings.
+- `assembleNonRoot_gameDebug` y `assembleNonRoot_gameRelease`: **BUILD
+  SUCCESSFUL**, R8 y `lintVital` correctos.
+- Las cuatro variantes se regeneraron y verificaron con `versionCode 7`;
+  `artemis-tv.apk` (arm64): SHA-256
+  `1BCE465780EB0DF9605FD238382BAEB2C719B81A417EAAA8DEC8C2BD464D195F`.
+
 ## 1.0.5-TV (versionCode 6) — 2026-12-04
 
 > Release de UI/foco, área segura del stream y traducciones. Ver

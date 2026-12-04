@@ -841,4 +841,5 @@
     <string name="decoder_hdr10_unsupported">解碼器不支援 HDR10 設定檔</string>
     <string name="decoder_hevc_not_found">找不到 HEVC 解碼器</string>
     <string name="decoder_av1_not_found">找不到 AV1 解碼器</string>
+    <string name="toast_adaptive_triggers_unsupported">已收到自適應扳機效果，但 Android 的藍牙 HID 輸出路径無法使用。請確認 DualSense 已透過藍牙配對並允許「附近的裝置」；否則請使用直接 USB 驅動程式或 Artemis PC 用戶端。</string>
 </resources>

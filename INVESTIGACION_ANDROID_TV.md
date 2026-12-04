@@ -8,11 +8,13 @@
 > Autor: análisis técnico de la base Artemis 2026 / Moonlight v12.2.
 
 > **Nota de estado (2026-12-04):** este documento recoge la **investigación
-> inicial**. La release publicada es **1.0.5-TV** (versionCode 6), que conserva
+> inicial**. La release publicada es **1.0.6-TV** (versionCode 7), que conserva
 > el workaround de HEVC validado en 1.0.2-TV y el hardening estructural de
 > 1.0.3-TV, y añade foco/selección corregidos, área segura 4K, margen de
-> overscan del stream y traducciones a 10 idiomas. Quedan pendientes el
-> touchpad, el mando PS5 y la checklist 5.2. El estado actual está en
+> overscan del stream, traducciones a 10 idiomas y los gatillos adaptativos
+> DualSense por Bluetooth (experimental). Quedan pendientes el touchpad, la
+> validación física del mando PS5 y la checklist 5.2.
+> El estado actual está en
 > [`MEMORIA_ARTEMIS_TV.md`](MEMORIA_ARTEMIS_TV.md),
 > [`REVISION_2026-12-04.md`](REVISION_2026-12-04.md) y
 > [`TRANSLATIONS.md`](TRANSLATIONS.md).
@@ -319,7 +321,7 @@ con la app móvil. Es esperado en dos paquetes distintos.
 | applicationId | `com.leonidas10009.artemis2026.tv` |
 | Debug | `com.leonidas10009.artemis2026.tv.debug` |
 | Label | **Artemis TV** |
-| Versión actual | **1.0.5-TV** (`versionCode 6`) |
+| Versión actual | **1.0.6-TV** (`versionCode 7`, publicada) |
 | Firma | misma keystore de Artemis 2026 (misma clave, paquete distinto) |
 | Salida | `Release\artemis-tv.apk`, `Release\artemis-tv-debug.apk` |
 
@@ -403,7 +405,7 @@ decidir comportamiento. Esto permite:
 
 | Archivo | Cambio |
 |---|---|
-| `app/build.gradle` | applicationId `.tv`, versión 1.0.5-TV, label Artemis TV, salida `artemis-tv.apk`, un solo flavor `nonRoot_game` |
+| `app/build.gradle` | applicationId `.tv`, versión 1.0.6-TV, label Artemis TV, salida `artemis-tv.apk`, un solo flavor `nonRoot_game` |
 | `keystore.properties` | Ruta a la keystore de Artemis 2026 |
 | `local.properties` | SDK local |
 | `AndroidManifest.xml` | `leanback required=true`, landscape, `CAPTURE_KEYBOARD` y `POST_NOTIFICATIONS` protegidos, banner TV |

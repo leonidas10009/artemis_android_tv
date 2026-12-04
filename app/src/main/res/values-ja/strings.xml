@@ -264,4 +264,5 @@
     <string name="decoder_hdr10_unsupported">デコーダーは HDR10 プロファイルに対応していません</string>
     <string name="decoder_hevc_not_found">HEVC デコーダーが見つかりません</string>
     <string name="decoder_av1_not_found">AV1 デコーダーが見つかりません</string>
+    <string name="toast_adaptive_triggers_unsupported">アダプティブトリガーの効果を受信しましたが、Android の Bluetooth HID 出力を利用できません。DualSense が Bluetooth でペアリングされていることと、［近くのデバイス］が許可されていることを確認してください。それでも解決しない場合は、直接 USB ドライバーまたは Artemis PC クライアントを使用してください。</string>
 </resources>
