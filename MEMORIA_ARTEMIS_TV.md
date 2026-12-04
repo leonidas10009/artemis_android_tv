@@ -17,8 +17,8 @@
   Gates: **63 tests, 0 fallos; lint 0 errores (387 warnings); debug y release
   correctos**. Ver [`REVISION_2026-12-04.md`](REVISION_2026-12-04.md) y
   [`TRANSLATIONS.md`](TRANSLATIONS.md).
-- **Release actual:** `v1.0.5-TV` (versionCode 6, **latest**), tag
-  `v1.0.5-TV`.
+- **Release actual:** `v1.0.5-TV` (release ID `469211611`, versionCode 6,
+  **latest**), tag `v1.0.5-TV`.
 - **Release anterior:** `v1.0.4-TV` (2026-12-02), con el acceso a Buy Me a
   Coffee. **1.0.3-TV se instaló y funcionó con normalidad en el Xiaomi TV Box
   S 2.ª gen (primera comprobación)**; la validación de vídeo HEVC previa
@@ -724,7 +724,7 @@ Después se crea la release en GitHub con los seis assets:
 | `v1.0.2-TV` | `461936798` | <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.2-TV> |
 | `v1.0.3-TV` | `462296203` | <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.3-TV> |
 | `v1.0.4-TV` | `466503072` | <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.4-TV> |
-| `v1.0.5-TV` | pendiente/ID al publicar | <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.5-TV> |
+| `v1.0.5-TV` | `469211611` | <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.5-TV> |
 
 `v1.0.5-TV` es la release marcada como **latest**. `v1.0.4-TV` queda como
 release anterior, conservada para la validación física.
@@ -781,7 +781,7 @@ el workaround de HEVC Amlogic y el hardening estructural de la auditoría 2026.
 del stream y traducciones de la UI TV a 10 idiomas.
 
 - **Release latest:** [v1.0.5-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.5-TV)
-  (tag `v1.0.5-TV`, versionCode 6).
+  (release ID `469211611`, tag `v1.0.5-TV`, versionCode 6).
 - **Release anterior:** [v1.0.4-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.4-TV)
   (release ID `466503072`), con el acceso a Buy Me a Coffee.
 - **Release 1.0.3-TV:** [v1.0.3-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.3-TV)
