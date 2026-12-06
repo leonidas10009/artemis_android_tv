@@ -724,7 +724,7 @@
     <string name="action_help">帮助</string>
     <string name="action_exit">退出</string>
     <string name="action_profiles">配置文件</string>
-    <string name="tv_hint_pc_view">OK：打开  ·  长按 OK：选项  ·  返回：退出</string>
+    <string name="tv_hint_pc_view">OK：打开  ·  长按 OK：电脑菜单  ·  返回：退出</string>
     <string name="tv_hint_app_view">OK：启动  ·  长按 OK：选项  ·  返回：返回</string>
     <string name="tv_hint_profiles">OK：激活  ·  上/下：移动  ·  返回：返回</string>
     <string name="tv_add_to_home">添加到 Android TV 主屏幕</string>
@@ -765,4 +765,33 @@
     <string name="decoder_hevc_not_found">未找到 HEVC 解码器</string>
     <string name="decoder_av1_not_found">未找到 AV1 解码器</string>
     <string name="toast_adaptive_triggers_unsupported">已收到自适应扳机效果，但 Android 的蓝牙 HID 输出路径不可用。请确认 DualSense 已通过蓝牙配对并允许“附近的设备”；否则请使用直接 USB 驱动或 Artemis PC 客户端。</string>
+
+    <!-- PC 操作面板和主机电源命令 -->
+    <string name="tv_empty_help">打开设置指南</string>
+    <string name="pc_status_not_paired">未配对</string>
+    <string name="pc_status_in_session">会话中</string>
+    <string name="pc_actions_section_start">唤醒</string>
+    <string name="pc_actions_section_pair">配对</string>
+    <string name="pc_actions_section_session">会话</string>
+    <string name="pc_actions_section_pc">电脑</string>
+    <string name="pc_actions_section_power">电源</string>
+    <string name="pc_actions_section_manage">管理</string>
+    <string name="pc_actions_power_submenu">关机、重启等</string>
+    <string name="pc_actions_power_summary">主机命令 (%1$d)</string>
+    <string name="power_dialog_title">电源 · %1$s</string>
+    <string name="power_dialog_subtitle">主机电脑上配置的命令</string>
+    <string name="power_confirm_title">运行“%1$s”？</string>
+    <string name="power_help_shutdown">关闭主机电脑</string>
+    <string name="power_help_restart">重启主机电脑</string>
+    <string name="power_help_sleep">使主机电脑进入睡眠</string>
+    <string name="power_help_logoff">注销 Windows</string>
+    <string name="power_help_lock">锁定 Windows 会话</string>
+    <string name="power_help_cancel">取消待执行的关机或重启</string>
+    <string name="power_help_other">主机自定义命令</string>
+    <string name="power_sleep_confirm_message">使主机电脑进入睡眠？流式传输会话将结束。</string>
+    <string name="power_logoff_confirm_message">注销 Windows？已打开的应用将被关闭。</string>
+    <string name="power_lock_confirm_message">锁定 Windows 会话？流式传输可能会中断。</string>
+    <string name="power_generic_confirm_message">此命令将发送到主机电脑。</string>
+    <string name="power_no_commands">主机未配置电源命令。</string>
+    <string name="power_command_sent_named">已将“%1$s”发送到电脑</string>
 </resources>

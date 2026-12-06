@@ -2,6 +2,11 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
+    <!--
+        Keep only actions that are not already present in the on-screen action
+        row. Settings, profiles, help, add PC and exit live in the row because
+        toolbar items are not reliably D-pad reachable on every Android TV.
+    -->
     <item
         android:id="@+id/action_search"
         android:icon="@drawable/ic_search"
@@ -9,33 +14,4 @@
         app:actionViewClass="androidx.appcompat.widget.SearchView"
         app:showAsAction="ifRoom|collapseActionView" />
 
-    <item
-        android:id="@+id/action_add_pc"
-        android:icon="@drawable/ic_add"
-        android:title="@string/action_add_pc"
-        app:showAsAction="ifRoom" />
-
-    <item
-        android:id="@+id/action_profiles"
-        android:icon="@drawable/ic_profiles"
-        android:title="@string/action_profiles"
-        app:showAsAction="ifRoom" />
-
-    <item
-        android:id="@+id/action_settings"
-        android:icon="@drawable/ic_settings"
-        android:title="@string/action_settings"
-        app:showAsAction="ifRoom" />
-
-    <item
-        android:id="@+id/action_help"
-        android:icon="@drawable/ic_help"
-        android:title="@string/action_help"
-        app:showAsAction="never" />
-
-    <item
-        android:id="@+id/action_support"
-        android:icon="@drawable/ic_coffee"
-        android:title="@string/action_support"
-        app:showAsAction="never" />
 </menu>

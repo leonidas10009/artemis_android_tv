@@ -1,15 +1,15 @@
-ARTEMIS TV 1.0.6-TV
+ARTEMIS TV 1.0.7-TV
 ====================
 
 Paquete release : com.leonidas10009.artemis2026.tv
 Paquete debug   : com.leonidas10009.artemis2026.tv.debug
-versionCode     : 7
+versionCode     : 8
 Base            : Artemis 1.0.3 + Moonlight v12.2
 Firma release   : keystore de Artemis 2026 (CN=Artemis 2026)
 Firma debug     : Android Debug
-Fecha           : 2026-12-04
-Release         : https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.6-TV
-Estado          : latest (gatillos DualSense por Bluetooth, experimental)
+Fecha           : 2026-12-06
+Release         : https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.7-TV
+Estado          : publicada (release ID 471201259); rediseño de la interfaz de PC y menú de energía
 
 VARIANTES
 ---------
@@ -50,6 +50,27 @@ Valores típicos: arm64-v8a (64 bits) o armeabi-v7a (32 bits).
 
 NOVEDADES PRINCIPALES
 ---------------------
+- **1.0.7-TV (rediseño de interfaz):**
+  - Una sola fila de acciones por pantalla: **Añadir PC, Ajustes, Perfiles,
+    Salir**. Se eliminan los duplicados del menú de la barra superior; la
+    ayuda queda en la pantalla vacía y en Ajustes.
+  - Panel del PC con secciones e iconos: Encender, Emparejar, Sesión, Equipo,
+    Energía y Gestión. Textos de estado como "En línea · Sin emparejar".
+  - **Energía** pasa a un submenú propio con todos los comandos configurados
+    en Apollo, iconos por tipo, explicación y confirmación. Solo aparece en
+    PCs en línea y emparejados. Se corrige la detección de "Cancelar apagado"
+    y de comandos como "Apagar pantalla"; se añade **Desemparejar**.
+  - Confirmaciones TV con botones grandes, foco visible y selección inicial en
+    **Cancelar** para evitar apagados accidentales.
+  - Diálogos TV con altura máxima dentro del área segura y cabeceras de
+    sección visibles al abrir.
+  - Arranque con indicador de carga y fallback de OpenGL a los 2,5 s para
+    evitar una pantalla negra si el dispositivo no entrega el contexto.
+  - Cadenas nuevas traducidas a 10 idiomas: español, alemán, francés, italiano,
+    portugués (Brasil), ruso, japonés, coreano, chino simplificado y chino
+    tradicional.
+- **1.0.6-TV:** gatillos adaptativos DualSense por Bluetooth (experimental),
+  callback JNI `0x5503` y cancelación de rumble residual.
 - **1.0.5-TV:** selector de foco corregido (sin doble selección); área segura
   TV del 5 % del panel (mínimo 24 dp); **Área segura de TV (0–5 %)** para el
   stream; codificación UTF-8 reparada en 27 idiomas; UI TV traducida a 10
@@ -58,7 +79,6 @@ NOVEDADES PRINCIPALES
   (Buy Me a Coffee: https://buymeacoffee.com/leonidas10009).
 - Edición dedicada Android TV (Leanback launcher, banner, landscape).
 - Navegación D-pad: foco visible, ARRIBA -> Add PC, ABAJO -> parrilla.
-- Fila de acciones: Añadir PC, Ajustes, Perfiles, Ayuda.
 - Diálogos de acciones TV; long-press OK / Menú / Y.
 - Gamepad A = activar, B = volver.
 - Perfiles TV-first y alta manual de PC.
@@ -82,13 +102,19 @@ NOVEDADES PRINCIPALES
 
 VALIDACIÓN
 ----------
+- 2026-12-06: 1.0.7-TV compilada y firmada; **76 pruebas unitarias, 0 fallos**
+  y lint con **0 errores** (396 warnings). Las cuatro variantes se
+  regeneraron con versionCode 8 y firma v1/v2 verificada.
+  Probada en emulador **Google TV API 36 x86_64**: pantalla principal con la
+  nueva fila única, panel del PC con secciones, menú de energía con iconos y
+  confirmación con foco en Cancelar. El APK universal de release arrancó y
+  mostró la interfaz correctamente. Pendiente de validar en la TV física.
 - 2026-12-04: 1.0.6-TV compilada y firmada; 69 pruebas unitarias (incluye el
   reporte DualSense BT y su CRC), 0 fallos y lint sin errores (388 warnings).
   Las cuatro variantes se regeneraron y verificaron (versionCode 7).
-  Añade la ruta
-  experimental de gatillos adaptativos por Bluetooth (`BluetoothHidHost.sendData`
-  + HiddenApiBypass), el callback JNI de `0x5503` y la cancelación de rumble
-  residual. Pendiente de validar en la TV física.
+  Añade la ruta experimental de gatillos adaptativos por Bluetooth
+  (`BluetoothHidHost.sendData` + HiddenApiBypass), el callback JNI de `0x5503`
+  y la cancelación de rumble residual. Pendiente de validar en la TV física.
 - 2026-12-04: 1.0.5-TV compilada y firmada; 63 pruebas unitarias, 0 fallos y
   lint con 0 errores (387 warnings). Probada en emulador Google TV API 36:
   foco, Ajustes, Perfiles y textos en español, alemán, francés, ruso, chino

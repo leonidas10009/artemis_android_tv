@@ -737,9 +737,10 @@
     <!-- Android TV edition -->
     <string name="action_profiles">Profiles</string>
     <string name="profile_manager_title">Profiles</string>
-    <string name="tv_hint_pc_view">OK: open  ·  Hold OK: options  ·  Back: exit</string>
+    <string name="tv_hint_pc_view">OK: open  ·  Hold OK: PC menu  ·  Back: exit</string>
     <string name="tv_hint_app_view">OK: start  ·  Hold OK: options  ·  Back: return</string>
     <string name="tv_hint_profiles">OK: activate  ·  Up/Down: move  ·  Back: return</string>
+    <string name="tv_empty_help">Open setup guide</string>
     <string name="tv_options">Options</string>
     <string name="tv_add_to_home">Add to Android TV home</string>
     <string name="tv_add_to_home_success">Added to the Android TV home channel</string>
@@ -791,6 +792,8 @@
     <string name="pc_card_online">Online</string>
     <string name="pc_card_offline">Offline</string>
     <string name="pc_card_unknown">Refreshing</string>
+    <string name="pc_status_not_paired">Not paired</string>
+    <string name="pc_status_in_session">In session</string>
     <string name="pc_card_actions">PC actions</string>
     <string name="pc_card_action_wake">Wake</string>
     <string name="pc_card_action_pair">Pair</string>
@@ -815,4 +818,32 @@
     <string name="power_command_sent">Power command sent</string>
     <string name="power_command_failed">Could not send the power command: %1$s</string>
     <string name="power_permission_denied">The host denied the server command permission.</string>
+
+    <!-- PC action panel -->
+    <string name="pc_actions_section_start">Wake</string>
+    <string name="pc_actions_section_pair">Pair</string>
+    <string name="pc_actions_section_session">Session</string>
+    <string name="pc_actions_section_pc">PC</string>
+    <string name="pc_actions_section_power">Power</string>
+    <string name="pc_actions_section_manage">Manage</string>
+    <string name="pc_actions_power_submenu">Shut down, restart and more</string>
+    <string name="pc_actions_power_summary">Host commands (%1$d)</string>
+
+    <!-- Host power commands -->
+    <string name="power_dialog_title">Power · %1$s</string>
+    <string name="power_dialog_subtitle">Commands configured on the host PC</string>
+    <string name="power_confirm_title">Run “%1$s”?</string>
+    <string name="power_help_shutdown">Shuts down the host PC</string>
+    <string name="power_help_restart">Restarts the host PC</string>
+    <string name="power_help_sleep">Puts the host PC to sleep</string>
+    <string name="power_help_logoff">Signs out of Windows</string>
+    <string name="power_help_lock">Locks the Windows session</string>
+    <string name="power_help_cancel">Cancels a pending shutdown or restart</string>
+    <string name="power_help_other">Custom command configured on the host</string>
+    <string name="power_sleep_confirm_message">Put the host PC to sleep? The streaming session will end.</string>
+    <string name="power_logoff_confirm_message">Sign out of Windows? Open applications will be closed.</string>
+    <string name="power_lock_confirm_message">Lock the Windows session? The streaming session may be interrupted.</string>
+    <string name="power_generic_confirm_message">This command will be sent to the host PC.</string>
+    <string name="power_no_commands">The host has no power commands configured.</string>
+    <string name="power_command_sent_named">“%1$s” sent to the PC</string>
 </resources>

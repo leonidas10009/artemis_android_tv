@@ -262,7 +262,7 @@
     <string name="action_exit">Sair</string>
     <string name="action_profiles">Perfis</string>
     <string name="action_support">Apoiar</string>
-    <string name="tv_hint_pc_view">OK: abrir  ·  Segure OK: opções  ·  Voltar: sair</string>
+    <string name="tv_hint_pc_view">OK: abrir  ·  Segure OK: menu do PC  ·  Voltar: sair</string>
     <string name="tv_hint_app_view">OK: iniciar  ·  Segure OK: opções  ·  Voltar: retornar</string>
     <string name="tv_hint_profiles">OK: ativar  ·  Cima/Baixo: mover  ·  Voltar: retornar</string>
     <string name="tv_add_to_home">Adicionar à tela inicial do Android TV</string>
@@ -332,4 +332,33 @@
     <string name="decoder_hevc_not_found">Nenhum decodificador HEVC encontrado</string>
     <string name="decoder_av1_not_found">Nenhum decodificador AV1 encontrado</string>
     <string name="toast_adaptive_triggers_unsupported">Efeitos de gatilho adaptativo recebidos, mas a saída HID Bluetooth do Android não está disponível. Verifique se o DualSense está emparelhado por Bluetooth e permita Dispositivos próximos; caso contrário, use um driver USB direto ou o cliente Artemis PC.</string>
+
+    <!-- Painel de ações do PC e comandos de energia -->
+    <string name="tv_empty_help">Abrir guia de configuração</string>
+    <string name="pc_status_not_paired">Não emparelhado</string>
+    <string name="pc_status_in_session">Em sessão</string>
+    <string name="pc_actions_section_start">Ligar</string>
+    <string name="pc_actions_section_pair">Emparelhar</string>
+    <string name="pc_actions_section_session">Sessão</string>
+    <string name="pc_actions_section_pc">PC</string>
+    <string name="pc_actions_section_power">Energia</string>
+    <string name="pc_actions_section_manage">Gerenciar</string>
+    <string name="pc_actions_power_submenu">Desligar, reiniciar e mais</string>
+    <string name="pc_actions_power_summary">Comandos do host (%1$d)</string>
+    <string name="power_dialog_title">Energia · %1$s</string>
+    <string name="power_dialog_subtitle">Comandos configurados no PC host</string>
+    <string name="power_confirm_title">Executar “%1$s”?</string>
+    <string name="power_help_shutdown">Desliga o PC host</string>
+    <string name="power_help_restart">Reinicia o PC host</string>
+    <string name="power_help_sleep">Coloca o PC host em suspensão</string>
+    <string name="power_help_logoff">Encerra a sessão do Windows</string>
+    <string name="power_help_lock">Bloqueia a sessão do Windows</string>
+    <string name="power_help_cancel">Cancela um desligamento ou reinício pendente</string>
+    <string name="power_help_other">Comando personalizado do host</string>
+    <string name="power_sleep_confirm_message">Colocar o PC host em suspensão? A sessão de streaming será encerrada.</string>
+    <string name="power_logoff_confirm_message">Encerrar a sessão do Windows? Os aplicativos abertos serão fechados.</string>
+    <string name="power_lock_confirm_message">Bloquear a sessão do Windows? A sessão de streaming pode ser interrompida.</string>
+    <string name="power_generic_confirm_message">Este comando será enviado ao PC host.</string>
+    <string name="power_no_commands">O host não tem comandos de energia configurados.</string>
+    <string name="power_command_sent_named">“%1$s” enviado ao PC</string>
 </resources>

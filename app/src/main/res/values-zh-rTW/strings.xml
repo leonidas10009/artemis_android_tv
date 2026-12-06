@@ -801,7 +801,7 @@
     <string name="action_help">說明</string>
     <string name="action_exit">結束</string>
     <string name="action_profiles">設定檔</string>
-    <string name="tv_hint_pc_view">OK：開啟  ·  長按 OK：選項  ·  返回：結束</string>
+    <string name="tv_hint_pc_view">OK：開啟  ·  長按 OK：電腦選單  ·  返回：結束</string>
     <string name="tv_hint_app_view">OK：開始  ·  長按 OK：選項  ·  返回：返回</string>
     <string name="tv_hint_profiles">OK：啟用  ·  上/下：移動  ·  返回：返回</string>
     <string name="tv_add_to_home">新增至 Android TV 主畫面</string>
@@ -842,4 +842,33 @@
     <string name="decoder_hevc_not_found">找不到 HEVC 解碼器</string>
     <string name="decoder_av1_not_found">找不到 AV1 解碼器</string>
     <string name="toast_adaptive_triggers_unsupported">已收到自適應扳機效果，但 Android 的藍牙 HID 輸出路径無法使用。請確認 DualSense 已透過藍牙配對並允許「附近的裝置」；否則請使用直接 USB 驅動程式或 Artemis PC 用戶端。</string>
+
+    <!-- PC 操作面板和主機電源命令 -->
+    <string name="tv_empty_help">開啟設定指南</string>
+    <string name="pc_status_not_paired">未配對</string>
+    <string name="pc_status_in_session">工作階段中</string>
+    <string name="pc_actions_section_start">喚醒</string>
+    <string name="pc_actions_section_pair">配對</string>
+    <string name="pc_actions_section_session">工作階段</string>
+    <string name="pc_actions_section_pc">電腦</string>
+    <string name="pc_actions_section_power">電源</string>
+    <string name="pc_actions_section_manage">管理</string>
+    <string name="pc_actions_power_submenu">關機、重新啟動等</string>
+    <string name="pc_actions_power_summary">主機命令 (%1$d)</string>
+    <string name="power_dialog_title">電源 · %1$s</string>
+    <string name="power_dialog_subtitle">在主機電腦上設定的命令</string>
+    <string name="power_confirm_title">執行「%1$s」？</string>
+    <string name="power_help_shutdown">關閉主機電腦</string>
+    <string name="power_help_restart">重新啟動主機電腦</string>
+    <string name="power_help_sleep">讓主機電腦進入睡眠</string>
+    <string name="power_help_logoff">登出 Windows</string>
+    <string name="power_help_lock">鎖定 Windows 工作階段</string>
+    <string name="power_help_cancel">取消待執行的關機或重新啟動</string>
+    <string name="power_help_other">主機自訂命令</string>
+    <string name="power_sleep_confirm_message">讓主機電腦進入睡眠？串流工作階段將結束。</string>
+    <string name="power_logoff_confirm_message">登出 Windows？已開啟的應用程式將會關閉。</string>
+    <string name="power_lock_confirm_message">鎖定 Windows 工作階段？串流可能會中斷。</string>
+    <string name="power_generic_confirm_message">此命令將傳送到主機電腦。</string>
+    <string name="power_no_commands">主機未設定電源命令。</string>
+    <string name="power_command_sent_named">已將「%1$s」傳送到電腦</string>
 </resources>

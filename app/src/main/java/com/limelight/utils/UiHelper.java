@@ -21,6 +21,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.WindowManager;
+import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
@@ -34,6 +35,8 @@ import com.limelight.LimeLog;
 import com.limelight.R;
 import com.limelight.nvstream.http.ComputerDetails;
 import com.limelight.preferences.PreferenceConfiguration;
+
+import androidx.core.content.ContextCompat;
 
 import java.util.Locale;
 
@@ -421,7 +424,37 @@ public class UiHelper {
         AlertDialog dialog = builder.create();
         dialog.show();
         TvUiHelper.installDialogKeyHandling(dialog);
+        if (TvUiHelper.isTv(parent)) {
+            Button positive = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+            Button negative = dialog.getButton(AlertDialog.BUTTON_NEGATIVE);
+            styleTvConfirmationButton(parent, positive);
+            styleTvConfirmationButton(parent, negative);
+
+            // D-pad safety: a destructive confirmation starts on "Cancel".
+            Button initialFocus = negative != null ? negative : positive;
+            if (initialFocus != null) {
+                initialFocus.requestFocus();
+                initialFocus.post(initialFocus::requestFocus);
+            }
+        }
         ((TextView)dialog.findViewById(android.R.id.message)).setMovementMethod(LinkMovementMethod.getInstance());
+    }
+
+    private static void styleTvConfirmationButton(Activity parent, Button button) {
+        if (button == null) {
+            return;
+        }
+        button.setAllCaps(false);
+        button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        button.setTextColor(ContextCompat.getColorStateList(parent, R.color.tv_button_text));
+        button.setBackgroundResource(R.drawable.tv_dialog_button_bg);
+        int horizontal = (int) dpToPx(parent, 24);
+        int vertical = (int) dpToPx(parent, 10);
+        button.setPadding(horizontal, vertical, horizontal, vertical);
+        button.setMinWidth((int) dpToPx(parent, 120));
+        button.setMinHeight((int) dpToPx(parent, 48));
+        button.setFocusable(true);
+        button.setFocusableInTouchMode(true);
     }
 
     public static void displayVdisplayConfirmationDialog(Activity parent, ComputerDetails computer, final Runnable onYes, final Runnable onNo) {

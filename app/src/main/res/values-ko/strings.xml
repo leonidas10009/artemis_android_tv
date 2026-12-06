@@ -298,7 +298,7 @@
     <string name="action_exit">종료</string>
     <string name="action_profiles">프로필</string>
     <string name="action_support">후원</string>
-    <string name="tv_hint_pc_view">OK: 열기  ·  OK 길게 누르기: 옵션  ·  뒤로: 종료</string>
+    <string name="tv_hint_pc_view">OK: 열기  ·  OK 길게 누르기: PC 메뉴  ·  뒤로: 종료</string>
     <string name="tv_hint_app_view">OK: 시작  ·  OK 길게 누르기: 옵션  ·  뒤로: 돌아가기</string>
     <string name="tv_hint_profiles">OK: 활성화  ·  위/아래: 이동  ·  뒤로: 돌아가기</string>
     <string name="tv_add_to_home">Android TV 홈에 추가</string>
@@ -368,4 +368,33 @@
     <string name="decoder_hevc_not_found">HEVC 디코더를 찾을 수 없습니다</string>
     <string name="decoder_av1_not_found">AV1 디코더를 찾을 수 없습니다</string>
     <string name="toast_adaptive_triggers_unsupported">적응형 트리거 효과를 받았지만 Android의 Bluetooth HID 출력 경로를 사용할 수 없습니다. DualSense가 Bluetooth로 페어링되어 있고 \'근처 기기\'가 허용되어 있는지 확인하세요. 그렇지 않으면 직접 USB 드라이버 또는 Artemis PC 클라이언트를 사용하세요.</string>
+
+    <!-- PC 작업 패널 및 호스트 전원 명령 -->
+    <string name="tv_empty_help">설정 가이드 열기</string>
+    <string name="pc_status_not_paired">페어링 안 됨</string>
+    <string name="pc_status_in_session">세션 중</string>
+    <string name="pc_actions_section_start">켜기</string>
+    <string name="pc_actions_section_pair">페어링</string>
+    <string name="pc_actions_section_session">세션</string>
+    <string name="pc_actions_section_pc">PC</string>
+    <string name="pc_actions_section_power">전원</string>
+    <string name="pc_actions_section_manage">관리</string>
+    <string name="pc_actions_power_submenu">종료, 다시 시작 등</string>
+    <string name="pc_actions_power_summary">호스트 명령 (%1$d)</string>
+    <string name="power_dialog_title">전원 · %1$s</string>
+    <string name="power_dialog_subtitle">호스트 PC에 구성된 명령</string>
+    <string name="power_confirm_title">“%1$s”을(를) 실행할까요?</string>
+    <string name="power_help_shutdown">호스트 PC를 종료합니다</string>
+    <string name="power_help_restart">호스트 PC를 다시 시작합니다</string>
+    <string name="power_help_sleep">호스트 PC를 절전 모드로 전환합니다</string>
+    <string name="power_help_logoff">Windows에서 로그아웃합니다</string>
+    <string name="power_help_lock">Windows 세션을 잠급니다</string>
+    <string name="power_help_cancel">대기 중인 종료 또는 다시 시작을 취소합니다</string>
+    <string name="power_help_other">호스트의 사용자 지정 명령</string>
+    <string name="power_sleep_confirm_message">호스트 PC를 절전 모드로 전환할까요? 스트리밍 세션이 종료됩니다.</string>
+    <string name="power_logoff_confirm_message">Windows에서 로그아웃할까요? 열린 앱이 닫힙니다.</string>
+    <string name="power_lock_confirm_message">Windows 세션을 잠글까요? 스트리밍 세션이 중단될 수 있습니다.</string>
+    <string name="power_generic_confirm_message">이 명령이 호스트 PC로 전송됩니다.</string>
+    <string name="power_no_commands">호스트에 전원 명령이 구성되어 있지 않습니다.</string>
+    <string name="power_command_sent_named">“%1$s”을(를) PC로 보냈습니다</string>
 </resources>

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/tv_dialog_action_root"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?android:attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:minHeight="@dimen/artemis_tv_dialog_item_height"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/artemis_tv_dialog_padding"
+    android:paddingTop="10dp"
+    android:paddingEnd="@dimen/artemis_tv_dialog_padding"
+    android:paddingBottom="10dp">
+
+    <ImageView
+        android:id="@+id/tv_dialog_action_icon"
+        android:layout_width="@dimen/artemis_tv_dialog_icon_size"
+        android:layout_height="@dimen/artemis_tv_dialog_icon_size"
+        android:layout_marginEnd="18dp"
+        android:contentDescription="@null"
+        android:scaleType="fitCenter" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tv_dialog_action_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/artemis_text"
+            android:textSize="@dimen/artemis_tv_dialog_text_size" />
+
+        <TextView
+            android:id="@+id/tv_dialog_action_subtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/artemis_text_muted"
+            android:textSize="@dimen/artemis_tv_dialog_subtitle_size"
+            android:visibility="gone" />
+
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/tv_dialog_action_chevron"
+        android:layout_width="@dimen/artemis_tv_dialog_chevron_size"
+        android:layout_height="@dimen/artemis_tv_dialog_chevron_size"
+        android:layout_marginStart="12dp"
+        android:contentDescription="@null"
+        android:src="@drawable/ic_chevron_right"
+        android:visibility="gone" />
+
+</LinearLayout>

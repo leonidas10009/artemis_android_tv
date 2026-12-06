@@ -1,10 +1,11 @@
 # MEMORIA ARTEMIS TV 2026
 
 > Documento de trabajo de la **edición Android TV** de Artemis 2026.
-> Última actualización: **2026-12-04**.
+> Última actualización: **2026-12-06**.
 > Proyecto: `E:\ProyectoProgramacion\apolo_V2026\artemis_android_tv`
 > Repositorio: <https://github.com/leonidas10009/artemis_android_tv>
-> Versión: **Artemis TV 1.0.6-TV (versionCode 7, release publicada)**
+> Versión en árbol: **Artemis TV 1.0.7-TV (versionCode 8, release publicada
+> el 2026-12-06; ID `471201259`)**
 > Base: **Artemis 1.0.3** + **Moonlight v12.2** (`b48494c`).
 
 ---
@@ -63,9 +64,11 @@
 | `v1.0.3-TV` | 2026-11-29 | Hardening estructural: gates, ciclo de vida, concurrencia, perfiles, TV, CI y release. |
 | `v1.0.4-TV` | 2026-12-02 | Acceso **Apoyar** (Buy Me a Coffee) en menú y Ajustes; variantes regeneradas. |
 | `v1.0.5-TV` | 2026-12-04 | Foco/selección, área segura 4K, margen de overscan del stream, codificación UTF-8 y traducciones TV a 10 idiomas. |
+| `v1.0.6-TV` | 2026-12-04 | Gatillos adaptativos DualSense por Bluetooth (experimental) y hardening. |
+| `v1.0.7-TV` | 2026-12-06 | Rediseño de la UI de PC: fila única, panel por secciones y menú de energía. |
 
-**Última release:** <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.5-TV>
-**Release anterior:** <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.4-TV>
+**Última release:** <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.7-TV>
+**Release anterior:** <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.6-TV>
 
 > **Validación física (2026-11-29):** Xiaomi TV Box S 2.ª gen (MDZ-28-AA,
 > S905X4) con **1.0.2-TV** y `artemis-tv-universal.apk`: vídeo **HEVC fluido**.
@@ -402,6 +405,69 @@ Próximos pasos para cuando se retome:
 
 **Estado:** pendiente de diagnóstico y corrección; no bloquea el vídeo.
 
+### 3.11 Rediseño de la interfaz de PC (1.0.7-TV, 2026-12-06)
+
+Objetivo: quitar botones duplicados y convertir el menú del PC en un panel
+legible con D-pad, sin tocar el motor de streaming ni el menú en juego (que
+se mantienen como estaban y funcionan correctamente).
+
+**Fila de acciones única**
+- `PcView`: **Añadir PC** (primario), Ajustes, Perfiles y Salir. Se elimina
+  el botón Ayuda de la fila y las entradas duplicadas del menú de la barra
+  superior (`pc_view_menu.xml` deja solo Buscar).
+- La ayuda contextual sigue disponible en la pantalla vacía
+  (`tvEmptyHelpButton`) y en Ajustes -> Ayuda.
+- `AppView`: Perfiles y Ajustes en la fila; el menú de barra queda solo con
+  Buscar y la flecha Atrás.
+- `tvAddPcButton` usa el nuevo estilo relleno `Widget.Artemis.TvButton.Primary`
+  para marcar la acción principal.
+
+**Panel del PC por secciones**
+- `TvActionDialog` admite filas con icono, subtítulo, estilo normal/primario/
+  peligro y cabeceras de sección no seleccionables.
+- `showPcActions()` ordena las acciones:
+  - Sin conexión: **Encender** (Wake-on-LAN) + Gestión.
+  - Sin emparejar: **Emparejar (OTP/legacy)** + configuración del servidor +
+    Gestión; nunca muestra energía.
+  - Emparejado: Sesión (Reanudar/Cerrar), Equipo (todos los juegos/config),
+    Energía (solo si el host ofrece comandos) y Gestión.
+  - Gestión incluye Probar red, Detalles, **Desemparejar** (antes no se
+    ofrecía) y Eliminar PC en rojo.
+- El subtítulo muestra `En línea · Sin emparejar` / `En línea · En sesión`
+  para explicar por qué falta el bloque de energía.
+
+**Energía y comandos del host**
+- `utils/HostCommand.java` clasifica los comandos `ServerCommand` de Apollo
+  sin búsquedas por palabra clave que pudieran reutilizar índices:
+  - Cancelar apagado se detecta antes que apagar/reiniciar.
+  - Se conserva el índice original de cada comando.
+  - Se reconoce apagar, reiniciar, suspender, cerrar sesión, bloquear y
+    "apagar pantalla" como comando personalizado (no como apagado del PC).
+- `showPowerActions()` abre un submenú **Energía · [PC]** con todos los
+  comandos configurados en el host, icono por tipo, explicación y etiqueta
+  original del host.
+- Cada comando pide confirmación; apagar y reiniciar usan estilo de peligro.
+- Solo se muestra en PCs en línea, emparejados, con dirección activa y lista
+  de comandos. Si el host deniega `server_cmd`, se muestra el error existente.
+
+**Diálogos y foco TV**
+- Lista con altura máxima del 84 % de la pantalla para respetar el área
+  segura; la cabecera y las secciones permanecen visibles y la lista desplaza.
+- La selección inicial deja visible la cabecera de la sección.
+- Confirmaciones con botones de 48 dp, texto 16 sp, fondo con borde de foco
+  ámbar y foco inicial en **Cancelar** para evitar apagados accidentales.
+- Se añaden iconos vectoriales: power, restart, sleep, logout, wake, apps,
+  info, network, terminal y chevron.
+
+**Arranque**
+- La consulta de OpenGL ya no deja un `GLSurfaceView` negro: se muestra un
+  spinner sobre el fondo de la app y se entra a la UI a los 2,5 s si el
+  dispositivo no entrega `onSurfaceCreated`.
+
+**Traducciones**
+- Cadenas nuevas en inglés y español, y bloque completo en los 10 idiomas TV:
+  de, fr, it, pt-BR, ru, ja, ko, zh-CN, zh-TW (además de es).
+
 ---
 
 ## 4. Compilación
@@ -585,6 +651,40 @@ Publicada como `v1.0.6-TV` (**latest**):
 - **Pendiente:** probar en la TV física con el juego real, verificar el log
   `DualSense: Bluetooth trigger path uses ...` y repetir touchpad/IMU/audio.
 
+### 4.8 Resultados 1.0.7-TV (2026-12-06, release publicada)
+
+- **Gates:** `testNonRoot_gameDebugUnitTest` = **76 tests, 0 fallos**
+  (7 nuevos de `HostCommandTest`); `lintNonRoot_gameDebug` = **0 errores,
+  396 warnings**; `assembleNonRoot_gameDebug` y
+  `assembleNonRoot_gameRelease` = **BUILD SUCCESSFUL**; `lintVital` y R8
+  correctos.
+- **Firma:** `apksigner verify` correcto con esquemas v1 y v2; certificado
+  `CN=Artemis 2026` (SHA-256
+  `b7b07afec618eabc7ca1985ac19026ebcfe7a7b380f3bc963d2d066931a9819c`).
+- **Emulador Google TV API 36 x86_64 (`tv_1080p`):**
+  - Pantalla principal con fila única (Añadir PC/Ajustes/Perfiles/Salir) y
+    barra superior solo con Buscar.
+  - Panel del PC con cabeceras (`Emparejar`, `Gestión`), iconos, subtítulos y
+    estado `En línea · Sin emparejar`.
+  - Confirmación de apagado con botones grandes y foco inicial en Cancelar.
+  - Menú de energía con filas de icono + explicación, desplazamiento con
+    D-pad y altura limitada al área segura.
+  - APK universal de release instalado y arrancado correctamente; sin
+    `FATAL EXCEPTION` en logcat.
+- **APKs 1.0.7-TV:**
+  - `artemis-tv.apk` (arm64, Leanback obligatorio): **40.514.530 bytes**,
+    SHA-256 `33A7523735D1F00BDCEE784A3EC1368CF5179F123686FDC93B29B3B71D3D2ED8`.
+  - `artemis-tv-universal.apk` (todas las ABIs, Leanback opcional):
+    **104.327.695 bytes**,
+    SHA-256 `4F9E574AD91D3EB35A4C4E26844BB009D7486F0B4A03790F82F2E71F4E7680C8`.
+  - `artemis-tv-armeabi-v7a.apk` (32 bits, Leanback opcional):
+    **37.716.861 bytes**,
+    SHA-256 `70E7C40263E3AA2178703077E952C90CDA84506357C38FE8A283B2BE4E050774`.
+  - `artemis-tv-debug.apk` (arm64): **53.586.873 bytes**,
+    SHA-256 `81EE80709E88626F398899CD4C37EEFF4F87E6686DA15C37B3440DFE1AD97E25`.
+- **Pendiente:** validar en la TV física el foco real del mando, el panel y el
+  submenú de energía con un host Apollo emparejado.
+
 ---
 
 ## 5. Checklist de pruebas
@@ -765,9 +865,10 @@ Después se crea la release en GitHub con los seis assets:
 | `v1.0.4-TV` | `466503072` | <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.4-TV> |
 | `v1.0.5-TV` | `469211611` | <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.5-TV> |
 | `v1.0.6-TV` | `469478019` | <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.6-TV> |
+| `v1.0.7-TV` | `471201259` | <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.7-TV> |
 
-`v1.0.6-TV` es la release marcada como **latest**. `v1.0.5-TV` queda como
-release anterior, conservada para la validación física.
+`v1.0.7-TV` es la release marcada como **latest**. `v1.0.6-TV` queda como
+release anterior y `v1.0.5-TV` se conserva para la validación física.
 
 ---
 
@@ -795,9 +896,10 @@ release anterior, conservada para la validación física.
 | `app/build.gradle` | Identidad, versión, flavors, firma, exportación |
 | `app/src/main/AndroidManifest.xml` | TV-only, actividades, banner |
 | `utils/TvUiHelper.java` | Detección TV, long-press, Menú/Y |
-| `utils/TvActionDialog.java` | Diálogos de acciones TV |
+| `utils/TvActionDialog.java` | Diálogo TV con iconos, subtítulos, secciones y altura segura |
+| `utils/HostCommand.java` | Clasificación de los comandos `ServerCommand` de Apollo |
 | `ui/TvGridView.java` | ARRIBA desde la primera fila enfoca Add PC |
-| `PcView.java` | Inicio, foco, action row, acciones de PC |
+| `PcView.java` | Inicio, foco, fila única, panel del PC y submenú de energía |
 | `AppView.java` | Apps, foco, acciones, canal TV |
 | `GameMenu.java` | Menú en juego TV-first |
 | `Game.java` | CEC OK→Enter, PiP, stream |
@@ -811,25 +913,33 @@ release anterior, conservada para la validación física.
 
 ---
 
-## 10. Estado final (2026-12-04)
+## 10. Estado final (2026-12-06)
 
-La edición TV está **compilada, firmada y publicada** como **1.0.5-TV**. El
-motor de streaming se conserva sin cambios y la experiencia de 10 pies está
-cubierta: foco, acciones, perfiles, ajustes, alta manual, menú en juego, CEC,
-el workaround de HEVC Amlogic y el hardening estructural de la auditoría 2026.
-1.0.5-TV añade foco/selección corregidos, área segura 4K, margen de overscan
-del stream y traducciones de la UI TV a 10 idiomas.
+La edición TV está **compilada, firmada y publicada** como **1.0.7-TV**
+(`versionCode 8`, release ID `471201259`). El motor de streaming se conserva
+sin cambios y el menú en juego sigue siendo el mismo que funcionaba
+correctamente. La pantalla de PCs se rediseñó con una fila única de acciones,
+un panel por secciones y un submenú de energía que lista los comandos reales
+del host con confirmación y foco TV.
 
-- **Release latest:** [v1.0.5-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.5-TV)
-  (release ID `469211611`, tag `v1.0.5-TV`, versionCode 6).
-- **Release anterior:** [v1.0.4-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.4-TV)
-  (release ID `466503072`), con el acceso a Buy Me a Coffee.
-- **Release 1.0.3-TV:** [v1.0.3-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.3-TV)
-  (release ID `462296203`), conservada como referencia de la validación física.
-- **APK recomendado:** `artemis-tv-universal.apk`.
-- **Validado (2026-11-29):** **1.0.3-TV instalada y funcionando con
-  normalidad** en el **Xiaomi TV Box S 2.ª gen** físico (primera comprobación).
-  El vídeo **HEVC fluido** se validó previamente con 1.0.2-TV.
+- **Release publicada:** [v1.0.7-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.7-TV)
+  (release ID `471201259`, tag `v1.0.7-TV`, versionCode 8).
+- **APK recomendado:** `artemis-tv.apk` (arm64); si la TV no lo acepta,
+  `artemis-tv-universal.apk`; para boxes de 32 bits,
+  `artemis-tv-armeabi-v7a.apk`.
+- **Validado (2026-12-06):** emulador Google TV API 36 x86_64 (`tv_1080p`):
+  pantalla principal, fila única, panel del PC con secciones, confirmación con
+  foco en Cancelar y APK universal de release arrancado sin errores. 76 tests,
+  0 fallos; lint 0 errores.
+- **Pendiente:** validar 1.0.7-TV en la TV física con mando real y un host
+  Apollo emparejado (panel y submenú de energía), además de la checklist 5.2.
+- **Release anterior:** [v1.0.6-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.6-TV)
+  (release ID `469478019`, versionCode 7); antes,
+  [v1.0.5-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.5-TV)
+  (release ID `469211611`), conservada como referencia de validación física.
+- **APK recomendado histórico:** `artemis-tv-universal.apk`.
+- **Validado (2026-11-29):** 1.0.3-TV funcionó con normalidad en el
+  **Xiaomi TV Box S 2.ª gen**; el vídeo **HEVC fluido** se validó con 1.0.2-TV.
 - **Validado (2026-12-04):** **1.0.5-TV en emulador Google TV API 36 x86_64**:
   foco, ida/vuelta a Ajustes, perfiles y textos en 10 idiomas. 63 tests y lint
   0 errores. Pendiente la validación en la TV física.

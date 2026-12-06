@@ -42,7 +42,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/tvAddPcButton"
-                    style="@style/Widget.Artemis.TvButton"
+                    style="@style/Widget.Artemis.TvButton.Primary"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="@dimen/artemis_tv_action_spacing"
@@ -66,15 +66,6 @@
                     android:layout_marginEnd="@dimen/artemis_tv_action_spacing"
                     android:text="@string/action_profiles"
                     app:icon="@drawable/ic_profiles" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/tvHelpButton"
-                    style="@style/Widget.Artemis.TvButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="@dimen/artemis_tv_action_spacing"
-                    android:text="@string/action_help"
-                    app:icon="@drawable/ic_help" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/tvExitButton"
@@ -137,6 +128,15 @@
             android:text="@string/searching_pc"
             android:textAppearance="@style/TextAppearance.Artemis.Subtitle"
             android:textSize="18sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/tvEmptyHelpButton"
+            style="@style/Widget.Artemis.TvButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/artemis_spacing_lg"
+            android:text="@string/tv_empty_help"
+            app:icon="@drawable/ic_help" />
 
     </LinearLayout>
 

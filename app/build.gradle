@@ -56,8 +56,8 @@ android {
         minSdk 21
         targetSdk 36
 
-        versionName "1.0.6-TV"
-        versionCode = 7
+        versionName "1.0.7-TV"
+        versionCode = 8
 
         // TV-only builds require Leanback. Sideload/compat builds relax the
         // feature so 32-bit boxes or launchers that don't declare Leanback can

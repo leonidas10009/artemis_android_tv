@@ -319,7 +319,7 @@
     <string name="action_exit">Beenden</string>
     <string name="action_profiles">Profile</string>
     <string name="action_support">Unterstützen</string>
-    <string name="tv_hint_pc_view">OK: öffnen  ·  OK halten: Optionen  ·  Zurück: beenden</string>
+    <string name="tv_hint_pc_view">OK: öffnen  ·  OK halten: PC-Menü  ·  Zurück: beenden</string>
     <string name="tv_hint_app_view">OK: starten  ·  OK halten: Optionen  ·  Zurück: zurück</string>
     <string name="tv_hint_profiles">OK: aktivieren  ·  Hoch/Runter: bewegen  ·  Zurück: zurück</string>
     <string name="tv_add_to_home">Zum Android-TV-Startbildschirm hinzufügen</string>
@@ -388,4 +388,33 @@
     <string name="decoder_hevc_not_found">Kein HEVC-Decoder gefunden</string>
     <string name="decoder_av1_not_found">Kein AV1-Decoder gefunden</string>
     <string name="toast_adaptive_triggers_unsupported">Adaptive-Trigger-Effekte empfangen, aber der Bluetooth-HID-Ausgang von Android ist nicht verfügbar. Prüfen Sie, ob der DualSense per Bluetooth gekoppelt ist, und erlauben Sie Geräte in der Nähe; andernfalls verwenden Sie einen direkten USB-Treiber oder den Artemis-PC-Client.</string>
+
+    <!-- PC-Aktionspanel und Host-Energiebefehle -->
+    <string name="tv_empty_help">Einrichtungsanleitung öffnen</string>
+    <string name="pc_status_not_paired">Nicht gekoppelt</string>
+    <string name="pc_status_in_session">Sitzung aktiv</string>
+    <string name="pc_actions_section_start">Einschalten</string>
+    <string name="pc_actions_section_pair">Koppeln</string>
+    <string name="pc_actions_section_session">Sitzung</string>
+    <string name="pc_actions_section_pc">PC</string>
+    <string name="pc_actions_section_power">Energie</string>
+    <string name="pc_actions_section_manage">Verwalten</string>
+    <string name="pc_actions_power_submenu">Herunterfahren, neu starten und mehr</string>
+    <string name="pc_actions_power_summary">Host-Befehle (%1$d)</string>
+    <string name="power_dialog_title">Energie · %1$s</string>
+    <string name="power_dialog_subtitle">Auf dem Host-PC konfigurierte Befehle</string>
+    <string name="power_confirm_title">„%1$s“ ausführen?</string>
+    <string name="power_help_shutdown">Fährt den Host-PC herunter</string>
+    <string name="power_help_restart">Startet den Host-PC neu</string>
+    <string name="power_help_sleep">Versetzt den Host-PC in den Standby</string>
+    <string name="power_help_logoff">Meldet sich von Windows ab</string>
+    <string name="power_help_lock">Sperrt die Windows-Sitzung</string>
+    <string name="power_help_cancel">Bricht ein ausstehendes Herunterfahren oder Neustarten ab</string>
+    <string name="power_help_other">Benutzerdefinierter Befehl des Hosts</string>
+    <string name="power_sleep_confirm_message">Host-PC in den Standby versetzen? Die Streaming-Sitzung wird beendet.</string>
+    <string name="power_logoff_confirm_message">Von Windows abmelden? Geöffnete Anwendungen werden geschlossen.</string>
+    <string name="power_lock_confirm_message">Windows-Sitzung sperren? Die Streaming-Sitzung kann unterbrochen werden.</string>
+    <string name="power_generic_confirm_message">Dieser Befehl wird an den Host-PC gesendet.</string>
+    <string name="power_no_commands">Auf dem Host sind keine Energiebefehle konfiguriert.</string>
+    <string name="power_command_sent_named">„%1$s“ an den PC gesendet</string>
 </resources>

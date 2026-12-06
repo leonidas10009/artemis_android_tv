@@ -5,7 +5,6 @@ import java.io.IOException;
 import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 import com.google.android.material.appbar.MaterialToolbar;
 import com.limelight.binding.PlatformBinding;
@@ -31,6 +30,7 @@ import com.limelight.ui.AdapterFragmentCallbacks;
 import com.limelight.ui.TvGridView;
 import com.limelight.utils.Dialog;
 import com.limelight.utils.HelpLauncher;
+import com.limelight.utils.HostCommand;
 import com.limelight.utils.ServerHelper;
 import com.limelight.utils.ShortcutHelper;
 import com.limelight.utils.TvActionDialog;
@@ -44,6 +44,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
+import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.net.Uri;
 import android.opengl.GLSurfaceView;
@@ -67,6 +68,7 @@ import android.widget.AbsListView;
 import android.widget.AdapterView;
 import android.widget.AdapterView.OnItemClickListener;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
@@ -212,9 +214,9 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         if (actionProfilesButton != null) {
             actionProfilesButton.setOnClickListener(v -> openProfiles());
         }
-        View helpButton = findViewById(R.id.tvHelpButton);
-        if (helpButton != null) {
-            helpButton.setOnClickListener(v -> openHelp());
+        View emptyHelpButton = findViewById(R.id.tvEmptyHelpButton);
+        if (emptyHelpButton != null) {
+            emptyHelpButton.setOnClickListener(v -> openHelp());
         }
         View exitButton = findViewById(R.id.tvExitButton);
         if (exitButton != null) {
@@ -256,11 +258,18 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
 
         TextView emptyText = findViewById(R.id.no_pc_found_text);
         ProgressBar emptySpinner = findViewById(R.id.pcs_loading);
+        View emptyHelpButton = findViewById(R.id.tvEmptyHelpButton);
         if (emptyText != null) {
             emptyText.setText(pcGridAdapter.hasFilter() ? R.string.no_pcs_found : R.string.searching_pc);
         }
         if (emptySpinner != null) {
             emptySpinner.setVisibility(pcGridAdapter.hasFilter() ? View.GONE : View.VISIBLE);
+        }
+        if (emptyHelpButton != null) {
+            // The setup guide is only useful when discovery found nothing,
+            // not when the user's own search filter has no matches.
+            emptyHelpButton.setVisibility(
+                    !hideHelpForFireTv && !pcGridAdapter.hasFilter() ? View.VISIBLE : View.GONE);
         }
 
         updateInitialFocus();
@@ -297,42 +306,6 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
     }
 
     @Override
-    public boolean onPrepareOptionsMenu(Menu menu) {
-        MenuItem helpItem = menu.findItem(R.id.action_help);
-        if (helpItem != null) {
-            helpItem.setVisible(!hideHelpForFireTv);
-        }
-        return super.onPrepareOptionsMenu(menu);
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        int itemId = item.getItemId();
-        if (itemId == R.id.action_settings) {
-            openSettings();
-            return true;
-        }
-        else if (itemId == R.id.action_add_pc) {
-            openAddComputer();
-            return true;
-        }
-        else if (itemId == R.id.action_profiles) {
-            openProfiles();
-            return true;
-        }
-        else if (itemId == R.id.action_help) {
-            openHelp();
-            return true;
-        }
-        else if (itemId == R.id.action_support) {
-            HelpLauncher.launchSupport(this);
-            return true;
-        }
-
-        return super.onOptionsItemSelected(item);
-    }
-
-    @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
         if (TvUiHelper.handleUiBackKey(this, event)) {
             return true;
@@ -353,6 +326,9 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
         // a cached result already.
         final GlPreferences glPrefs = GlPreferences.readPreferences(this);
         if (!glPrefs.savedFingerprint.equals(Build.FINGERPRINT) || glPrefs.glRenderer.isEmpty()) {
+            FrameLayout loadingRoot = new FrameLayout(this);
+            loadingRoot.setBackgroundColor(ContextCompat.getColor(this, R.color.artemis_bg));
+
             GLSurfaceView surfaceView = new GLSurfaceView(this);
             surfaceView.setRenderer(new GLSurfaceView.Renderer() {
                 @Override
@@ -380,7 +356,26 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
                 public void onDrawFrame(GL10 gl10) {
                 }
             });
-            setContentView(surfaceView);
+            loadingRoot.addView(surfaceView, new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    FrameLayout.LayoutParams.MATCH_PARENT));
+
+            // Visible feedback while the renderer is being queried. Without
+            // this the TV showed a plain black GLSurfaceView on first start.
+            ProgressBar glSpinner = new ProgressBar(this);
+            glSpinner.setIndeterminate(true);
+            glSpinner.setIndeterminateTintList(ColorStateList.valueOf(
+                    ContextCompat.getColor(this, R.color.artemis_primary)));
+            int spinnerSize = (int) (56 * getResources().getDisplayMetrics().density);
+            loadingRoot.addView(glSpinner, new FrameLayout.LayoutParams(
+                    spinnerSize, spinnerSize, Gravity.CENTER));
+
+            setContentView(loadingRoot);
+
+            // Fetching the renderer name is only an optimization. A device
+            // that never delivers onSurfaceCreated must not stay on a black
+            // screen, so open the real UI after a short timeout.
+            new Handler(Looper.getMainLooper()).postDelayed(this::completeOnCreate, 2500);
         }
         else {
             LimeLog.info("Cached GL Renderer: " + glPrefs.glRenderer);
@@ -907,126 +902,232 @@ public class PcView extends AppCompatActivity implements AdapterFragmentCallback
     private void showPcActions(final ComputerObject computer) {
         stopComputerUpdates(false);
 
+        final ComputerDetails details = computer.details;
+        final boolean online = details.state == ComputerDetails.State.ONLINE;
+        final boolean paired = details.pairState == PairState.PAIRED;
         List<TvActionDialog.Item> actions = new ArrayList<>();
 
-        if (computer.details.state == ComputerDetails.State.OFFLINE ||
-                computer.details.state == ComputerDetails.State.UNKNOWN) {
-            addPcAction(actions, computer, WOL_ID, R.string.pcview_menu_send_wol);
-            addPcAction(actions, computer, GAMESTREAM_EOL_ID, R.string.pcview_menu_eol);
-        }
-        else if (computer.details.pairState != PairState.PAIRED) {
-            addPcAction(actions, computer, PAIR_ID_OTP, R.string.pcview_menu_pair_pc_otp);
-            addPcAction(actions, computer, PAIR_ID, R.string.pcview_menu_pair_pc);
+        if (!online) {
+            actions.add(TvActionDialog.Item.section(getString(R.string.pc_actions_section_start)));
+            addPcAction(actions, computer, WOL_ID, R.string.pcview_menu_send_wol,
+                    R.drawable.ic_wake, TvActionDialog.STYLE_PRIMARY);
+        } else if (!paired) {
+            actions.add(TvActionDialog.Item.section(getString(R.string.pc_actions_section_pair)));
+            addPcAction(actions, computer, PAIR_ID_OTP, R.string.pcview_menu_pair_pc_otp,
+                    R.drawable.ic_lock, TvActionDialog.STYLE_PRIMARY);
+            addPcAction(actions, computer, PAIR_ID, R.string.pcview_menu_pair_pc,
+                    R.drawable.ic_lock, TvActionDialog.STYLE_NORMAL);
             addPcAction(actions, computer,
-                    computer.details.nvidiaServer ? GAMESTREAM_EOL_ID : OPEN_MANAGEMENT_PAGE_ID,
-                    computer.details.nvidiaServer ? R.string.pcview_menu_eol : R.string.pcview_menu_open_management_page);
-        }
-        else {
-            if (computer.details.runningGameId != 0) {
-                addPcAction(actions, computer, RESUME_ID, R.string.applist_menu_resume);
-                addPcAction(actions, computer, QUIT_ID, R.string.applist_menu_quit);
+                    details.nvidiaServer ? GAMESTREAM_EOL_ID : OPEN_MANAGEMENT_PAGE_ID,
+                    details.nvidiaServer ? R.string.pcview_menu_eol : R.string.pcview_menu_open_management_page,
+                    R.drawable.ic_settings, TvActionDialog.STYLE_NORMAL);
+        } else {
+            if (details.runningGameId != 0) {
+                actions.add(TvActionDialog.Item.section(getString(R.string.pc_actions_section_session)));
+                addPcAction(actions, computer, RESUME_ID, R.string.applist_menu_resume,
+                        R.drawable.ic_play, TvActionDialog.STYLE_PRIMARY);
+                addPcAction(actions, computer, QUIT_ID, R.string.applist_menu_quit,
+                        R.drawable.ic_close, TvActionDialog.STYLE_DANGER);
             }
 
+            actions.add(TvActionDialog.Item.section(getString(R.string.pc_actions_section_pc)));
+            addPcAction(actions, computer, FULL_APP_LIST_ID, R.string.pcview_menu_app_list,
+                    R.drawable.ic_apps, TvActionDialog.STYLE_NORMAL);
             addPcAction(actions, computer,
-                    computer.details.nvidiaServer ? GAMESTREAM_EOL_ID : OPEN_MANAGEMENT_PAGE_ID,
-                    computer.details.nvidiaServer ? R.string.pcview_menu_eol : R.string.pcview_menu_open_management_page);
-            addPcAction(actions, computer, FULL_APP_LIST_ID, R.string.pcview_menu_app_list);
+                    details.nvidiaServer ? GAMESTREAM_EOL_ID : OPEN_MANAGEMENT_PAGE_ID,
+                    details.nvidiaServer ? R.string.pcview_menu_eol : R.string.pcview_menu_open_management_page,
+                    R.drawable.ic_settings, TvActionDialog.STYLE_NORMAL);
+
+            if (hasPowerCommands(details)) {
+                actions.add(TvActionDialog.Item.section(getString(R.string.pc_actions_section_power)));
+                actions.add(new TvActionDialog.Item(
+                        getString(R.string.pc_actions_power_submenu),
+                        getString(R.string.pc_actions_power_summary, details.serverCommands.size()),
+                        R.drawable.ic_power,
+                        TvActionDialog.STYLE_PRIMARY,
+                        true,
+                        () -> showPowerActions(computer)));
+            }
         }
 
-        addPowerActions(actions, computer);
+        actions.add(TvActionDialog.Item.section(getString(R.string.pc_actions_section_manage)));
+        addPcAction(actions, computer, TEST_NETWORK_ID, R.string.pcview_menu_test_network,
+                R.drawable.ic_network, TvActionDialog.STYLE_NORMAL);
+        addPcAction(actions, computer, VIEW_DETAILS_ID, R.string.pcview_menu_details,
+                R.drawable.ic_info, TvActionDialog.STYLE_NORMAL);
+        if (online && paired) {
+            addPcAction(actions, computer, UNPAIR_ID, R.string.pcview_menu_unpair_pc,
+                    R.drawable.ic_lock, TvActionDialog.STYLE_NORMAL);
+        }
+        addPcAction(actions, computer, DELETE_ID, R.string.pcview_menu_delete_pc,
+                R.drawable.ic_delete, TvActionDialog.STYLE_DANGER);
 
-        addPcAction(actions, computer, TEST_NETWORK_ID, R.string.pcview_menu_test_network);
-        addPcAction(actions, computer, VIEW_DETAILS_ID, R.string.pcview_menu_details);
-        addPcAction(actions, computer, DELETE_ID, R.string.pcview_menu_delete_pc);
-
-        TvActionDialog.show(this, computer.details.name,
-                getString(getPcStatusString(computer.details.state)),
+        TvActionDialog.show(this, details.name,
+                getPcDialogSubtitle(details),
                 actions, () -> startComputerUpdates());
+    }
+
+    private String getPcDialogSubtitle(ComputerDetails details) {
+        String status = getString(getPcStatusString(details.state));
+        if (details.state == ComputerDetails.State.ONLINE) {
+            if (details.pairState != PairState.PAIRED) {
+                status += " · " + getString(R.string.pc_status_not_paired);
+            } else if (details.runningGameId != 0) {
+                status += " · " + getString(R.string.pc_status_in_session);
+            }
+        }
+        return status;
     }
 
     private void addPcAction(List<TvActionDialog.Item> actions,
                              final ComputerObject computer, final int actionId, int labelRes) {
-        actions.add(new TvActionDialog.Item(getString(labelRes),
+        addPcAction(actions, computer, actionId, labelRes, 0, TvActionDialog.STYLE_NORMAL);
+    }
+
+    private void addPcAction(List<TvActionDialog.Item> actions,
+                             final ComputerObject computer, final int actionId, int labelRes,
+                             int iconRes, int style) {
+        actions.add(new TvActionDialog.Item(getString(labelRes), iconRes, style,
                 () -> handlePcAction(actionId, computer)));
     }
 
-    private void addPowerActions(List<TvActionDialog.Item> actions, final ComputerObject computer) {
-        List<String> commands = computer.details.serverCommands;
-        if (commands == null || commands.isEmpty()) {
+    private boolean hasPowerCommands(ComputerDetails details) {
+        return details.state == ComputerDetails.State.ONLINE
+                && details.pairState == PairState.PAIRED
+                && details.activeAddress != null
+                && details.serverCommands != null
+                && !details.serverCommands.isEmpty();
+    }
+
+    /**
+     * Second-level TV dialog with the commands configured on the host.
+     * The host label is the primary text so the user always recognises the
+     * exact command, while the icon and helper line explain what it does.
+     */
+    private void showPowerActions(final ComputerObject computer) {
+        stopComputerUpdates(false);
+
+        List<HostCommand> commands = HostCommand.classifyAll(computer.details.serverCommands);
+        if (commands.isEmpty()) {
+            Toast.makeText(this, R.string.power_no_commands, Toast.LENGTH_LONG).show();
+            startComputerUpdates();
             return;
         }
 
-        int shutdownIndex = findServerCommand(commands,
-                "apagar", "shutdown", "shut down", "poweroff", "power off", "power-off");
-        int rebootIndex = findServerCommand(commands,
-                "reiniciar", "restart", "reboot");
-        int cancelIndex = findServerCommand(commands,
-                "cancelar apagado", "cancel shutdown", "shutdown /a", "cancelar");
-
-        if (shutdownIndex < 0 && rebootIndex < 0 && cancelIndex < 0) {
-            return;
+        List<TvActionDialog.Item> actions = new ArrayList<>();
+        for (final HostCommand command : commands) {
+            int style = command.kind == HostCommand.Kind.SHUTDOWN
+                    || command.kind == HostCommand.Kind.RESTART
+                    ? TvActionDialog.STYLE_DANGER
+                    : TvActionDialog.STYLE_NORMAL;
+            actions.add(new TvActionDialog.Item(
+                    command.label,
+                    powerHelpText(command.kind),
+                    powerIcon(command.kind),
+                    style,
+                    () -> confirmPowerCommand(computer, command)));
         }
 
-        if (shutdownIndex >= 0) {
-            addPowerAction(actions, computer, shutdownIndex,
-                    R.string.power_off,
-                    R.string.power_off_confirm_title,
-                    R.string.power_off_confirm_message);
-        }
-        if (rebootIndex >= 0) {
-            addPowerAction(actions, computer, rebootIndex,
-                    R.string.power_reboot,
-                    R.string.power_reboot_confirm_title,
-                    R.string.power_reboot_confirm_message);
-        }
-        if (cancelIndex >= 0) {
-            addPowerAction(actions, computer, cancelIndex,
-                    R.string.power_cancel_shutdown,
-                    R.string.power_cancel_shutdown,
-                    R.string.power_cancel_shutdown_message);
+        TvActionDialog.show(this,
+                getString(R.string.power_dialog_title, computer.details.name),
+                getString(R.string.power_dialog_subtitle),
+                actions, () -> startComputerUpdates());
+    }
+
+    private int powerIcon(HostCommand.Kind kind) {
+        switch (kind) {
+            case RESTART:
+                return R.drawable.ic_restart;
+            case SLEEP:
+                return R.drawable.ic_sleep;
+            case LOGOFF:
+                return R.drawable.ic_logout;
+            case LOCK:
+                return R.drawable.ic_lock;
+            case OTHER:
+                return R.drawable.ic_terminal;
+            case CANCEL_SHUTDOWN:
+            case SHUTDOWN:
+            default:
+                return R.drawable.ic_power;
         }
     }
 
-    private void addPowerAction(List<TvActionDialog.Item> actions,
-                                final ComputerObject computer, final int commandIndex,
-                                int labelRes, int titleRes, int messageRes) {
-        actions.add(new TvActionDialog.Item(getString(labelRes),
-                () -> UiHelper.displayConfirmationDialog(
-                        PcView.this,
-                        getString(titleRes),
-                        getString(messageRes),
-                        getString(R.string.proceed),
-                        getString(R.string.cancel),
-                        () -> sendServerCommand(computer, commandIndex),
-                        null)));
-    }
-
-    private int findServerCommand(List<String> commands, String... keywords) {
-        for (int i = 0; i < commands.size(); i++) {
-            String name = commands.get(i).toLowerCase(Locale.ROOT);
-            for (String keyword : keywords) {
-                if (name.contains(keyword)) {
-                    return i;
-                }
-            }
+    private String powerHelpText(HostCommand.Kind kind) {
+        switch (kind) {
+            case SHUTDOWN:
+                return getString(R.string.power_help_shutdown);
+            case RESTART:
+                return getString(R.string.power_help_restart);
+            case SLEEP:
+                return getString(R.string.power_help_sleep);
+            case LOGOFF:
+                return getString(R.string.power_help_logoff);
+            case LOCK:
+                return getString(R.string.power_help_lock);
+            case CANCEL_SHUTDOWN:
+                return getString(R.string.power_help_cancel);
+            case OTHER:
+            default:
+                return getString(R.string.power_help_other);
         }
-        return -1;
     }
 
-    private void sendServerCommand(final ComputerObject computer, final int commandIndex) {
+    private void confirmPowerCommand(final ComputerObject computer, final HostCommand command) {
+        int messageRes;
+        switch (command.kind) {
+            case SHUTDOWN:
+                messageRes = R.string.power_off_confirm_message;
+                break;
+            case RESTART:
+                messageRes = R.string.power_reboot_confirm_message;
+                break;
+            case CANCEL_SHUTDOWN:
+                messageRes = R.string.power_cancel_shutdown_message;
+                break;
+            case SLEEP:
+                messageRes = R.string.power_sleep_confirm_message;
+                break;
+            case LOGOFF:
+                messageRes = R.string.power_logoff_confirm_message;
+                break;
+            case LOCK:
+                messageRes = R.string.power_lock_confirm_message;
+                break;
+            case OTHER:
+            default:
+                messageRes = R.string.power_generic_confirm_message;
+                break;
+        }
+
+        UiHelper.displayConfirmationDialog(
+                PcView.this,
+                getString(R.string.power_confirm_title, command.label),
+                getString(messageRes),
+                getString(R.string.proceed),
+                getString(R.string.cancel),
+                () -> sendServerCommand(computer, command),
+                null);
+    }
+
+    private void sendServerCommand(final ComputerObject computer, final HostCommand command) {
         if (managerBinder == null) {
             Toast.makeText(PcView.this, R.string.error_manager_not_running, Toast.LENGTH_LONG).show();
             return;
         }
 
+        final ComputerDetails details = computer.details;
+        final int commandIndex = command.index;
+        final String commandLabel = command.label;
         new Thread(() -> {
             try {
-                NvHTTP httpConn = new NvHTTP(ServerHelper.getCurrentAddressFromComputer(computer.details),
-                        computer.details.httpsPort, managerBinder.getUniqueId(),
-                        computer.details.serverCert, PlatformBinding.getCryptoProvider(PcView.this));
+                NvHTTP httpConn = new NvHTTP(ServerHelper.getCurrentAddressFromComputer(details),
+                        details.httpsPort, managerBinder.getUniqueId(),
+                        details.serverCert, PlatformBinding.getCryptoProvider(PcView.this));
                 httpConn.sendServerCommand(commandIndex);
                 runOnUiThread(() -> Toast.makeText(PcView.this,
-                        R.string.power_command_sent, Toast.LENGTH_SHORT).show());
+                        getString(R.string.power_command_sent_named, commandLabel),
+                        Toast.LENGTH_SHORT).show());
             } catch (HostHttpResponseException e) {
                 runOnUiThread(() -> Toast.makeText(PcView.this,
                         R.string.power_permission_denied, Toast.LENGTH_LONG).show());

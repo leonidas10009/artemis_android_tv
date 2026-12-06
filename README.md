@@ -8,7 +8,7 @@
 Edición **dedicada a Android TV** de **Artemis 2026**, el cliente de streaming
 para **Apollo/Sunshine** basado en **Moonlight**.
 
-> **Versión:** `1.0.6-TV` (versionCode `7`; release publicada)
+> **Versión:** `1.0.7-TV` (versionCode `8`; release publicada)
 > **Paquete release:** `com.leonidas10009.artemis2026.tv`
 > **Paquete debug:** `com.leonidas10009.artemis2026.tv.debug`
 > **Base:** Artemis `1.0.3` + Moonlight `v12.2` (`b48494c`)
@@ -37,23 +37,29 @@ Si Artemis TV te resulta útil, puedes [invitarme a un café](https://buymeacoff
 
 ## Estado actual
 
+- **1.0.7-TV publicada (2026-12-06).** Rediseño de la interfaz de PC: **una
+  sola fila de acciones**, panel del PC por secciones y **submenú de energía**
+  con todos los comandos configurados en Apollo. Elimina los botones duplicados
+  de la barra superior, corrige la clasificación de «cancelar apagado» y añade
+  confirmaciones TV con foco en **Cancelar**. Gates: **76 tests, 0 fallos; lint
+  0 errores; debug y release correctos**. Las cuatro variantes se regeneraron
+  con `versionCode 8`. Pendiente la validación en la TV física.
 - **1.0.6-TV publicada (2026-12-04).** Añade la ruta experimental de **gatillos
   adaptativos DualSense por Bluetooth** (`BluetoothHidHost.sendData` +
   HiddenApiBypass), la recepción JNI de `0x5503`, la cancelación de rumble
   residual y el permiso `BLUETOOTH_CONNECT` (con Bluetooth no obligatorio).
-  Gates: **69 tests,
-  0 fallos; lint 0 errores; debug y release correctos**. Las cuatro variantes
-  se regeneraron con `versionCode 7` y Bluetooth ya no es hardware obligatorio.
-  Pendiente la prueba física en la TV.
+  Gates: **69 tests, 0 fallos; lint 0 errores; debug y release correctos**.
 - **1.0.5-TV publicada (2026-12-04).** Correcciones de foco/selección, área
   segura 4K, margen de overscan para el stream, reparación de codificación de
   idiomas y traducción de la UI TV a **10 idiomas**. Gates: **63 tests, 0
   fallos; lint 0 errores; debug y release correctos**. Detalle en
   [`REVISION_2026-12-04.md`](REVISION_2026-12-04.md) y
   [`TRANSLATIONS.md`](TRANSLATIONS.md).
-- **Última release publicada:** [v1.0.6-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.6-TV)
-  (**latest**), tag `v1.0.6-TV`.
-- **Release anterior:** [v1.0.5-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.5-TV)
+- **Última release publicada:** [v1.0.7-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.7-TV)
+  (**latest**, ID `471201259`), tag `v1.0.7-TV`.
+- **Release anterior:** [v1.0.6-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.6-TV)
+  (2026-12-04), con los gatillos DualSense por Bluetooth experimentales.
+- **Release 1.0.5-TV:** [v1.0.5-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.5-TV)
   (2026-12-04), con foco/selección, área segura TV y traducciones.
 - **Release 1.0.4-TV:** [v1.0.4-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.4-TV)
   (2026-12-02), con el acceso a **Buy Me a Coffee**.
@@ -61,11 +67,11 @@ Si Artemis TV te resulta útil, puedes [invitarme a un café](https://buymeacoff
   instalada y funcionando con normalidad en el Xiaomi TV Box S 2.ª gen
   (primera comprobación, 2026-11-29).
 - **Validación de vídeo:** HEVC fluido en **1.0.2-TV** con
-  `artemis-tv-universal.apk`; 1.0.3-TV, 1.0.4-TV, 1.0.5-TV y 1.0.6-TV
-  conservan el pipeline Amlogic.
-- **Pendiente:** cerrar la checklist de 1.0.6-TV (hereda la de 1.0.5-TV:
-  confirmación de HEVC, touchpad, mando PS5/DualSense, 4K real y audio) y
-  validar los gatillos adaptativos por Bluetooth en la TV física.
+  `artemis-tv-universal.apk`; 1.0.3-TV a 1.0.7-TV conservan el pipeline
+  Amlogic.
+- **Pendiente:** validar 1.0.7-TV en la TV física (foco del mando, panel del PC
+  y submenú de energía con un host Apollo emparejado) y cerrar la checklist
+  5.2: confirmación de HEVC, touchpad, mando PS5/DualSense, 4K real y audio.
 - **Si otro box Amlogic sigue en negro:** en Ajustes → **Change codec
   settings**, selecciona **Prefer H.264**.
 
@@ -83,7 +89,13 @@ interacción diseñada para un televisor y un mando a distancia:
 - **Acciones de PC y app en diálogos nativos** enfocables (no bottom sheets
   táctiles).
 - **Mantener OK** (o Menú/Y) abre las opciones del elemento enfocado.
-- Fila de acciones siempre visible: **Añadir PC, Ajustes, Perfiles, Ayuda**.
+- Fila de acciones única: **Añadir PC, Ajustes, Perfiles, Salir**. La barra
+  superior solo conserva Buscar; no hay botones duplicados.
+- **Panel del PC por secciones** (Encender, Emparejar, Sesión, Equipo, Energía
+  y Gestión) con iconos, subtítulos y estado `En línea · Sin emparejar`.
+- **Submenú de energía** con todos los comandos configurados en Apollo,
+  iconos, confirmación y foco TV; solo se muestra en PCs en línea y emparejados.
+- Confirmaciones TV con botones grandes y **foco inicial en Cancelar**.
 - Pantalla de perfiles TV-first con botón **Nuevo perfil**.
 - Menú en juego sin opciones táctiles inútiles.
 - Corrección del botón **OK/Select por HDMI-CEC** en la actividad de juego.
@@ -96,6 +108,27 @@ interacción diseñada para un televisor y un mando a distancia:
   overscan HDMI.
 - **UI TV traducida** a español, francés, alemán, italiano, portugués de Brasil,
   ruso, chino simplificado, japonés, coreano y chino tradicional.
+
+### Rediseño de la interfaz de PC (1.0.7-TV)
+
+La pantalla de PCs y su menú contextual se reorganizaron para un uso cómodo con
+mando:
+
+- **Una sola fila de acciones**: Añadir PC (principal), Ajustes, Perfiles y
+  Salir. Se eliminaron las entradas duplicadas del menú de la barra superior.
+- **Panel del PC** con secciones e iconos. La sección de Energía solo aparece
+  cuando el equipo está en línea y emparejado.
+- **Energía** abre un submenú con los comandos reales de Apollo (apagar,
+  reiniciar, suspender, cerrar sesión, bloquear, cancelar apagado y comandos
+  personalizados). Cada uno conserva su índice, muestra una explicación y pide
+  confirmación.
+- **Correcciones**: «Cancelar apagado» ya no puede confundirse con «Apagar»;
+  «Apagar pantalla» se trata como comando personalizado; se añadió
+  **Desemparejar** al panel.
+- **Diálogos TV**: altura limitada al área segura, cabeceras de sección
+  visibles, botones de confirmación grandes y foco inicial en Cancelar.
+- La **Ayuda** pasa a la pantalla vacía y a **Ajustes → Ayuda** para no
+  duplicar botones.
 
 **Lo que no cambia:** el pipeline de vídeo, audio, red, mandos, portapapeles,
 Virtual Display, SBS 3D y el protocolo Apollo son los mismos que en Artemis

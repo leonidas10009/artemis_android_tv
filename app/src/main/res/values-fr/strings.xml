@@ -599,7 +599,7 @@
     <string name="action_exit">Quitter</string>
     <string name="action_profiles">Profils</string>
     <string name="action_support">Soutenir</string>
-    <string name="tv_hint_pc_view">OK : ouvrir  ·  Maintenir OK : options  ·  Retour : quitter</string>
+    <string name="tv_hint_pc_view">OK : ouvrir  ·  Maintenir OK : menu du PC  ·  Retour : quitter</string>
     <string name="tv_hint_app_view">OK : démarrer  ·  Maintenir OK : options  ·  Retour : revenir</string>
     <string name="tv_hint_profiles">OK : activer  ·  Haut/Bas : naviguer  ·  Retour : revenir</string>
     <string name="tv_add_to_home">Ajouter à l\'accueil Android TV</string>
@@ -655,4 +655,33 @@
     <string name="decoder_hevc_not_found">Aucun décodeur HEVC trouvé</string>
     <string name="decoder_av1_not_found">Aucun décodeur AV1 trouvé</string>
     <string name="toast_adaptive_triggers_unsupported">Des effets de gâchette adaptative ont été reçus, mais la sortie HID Bluetooth d\'Android est indisponible. Vérifiez que la DualSense est appairée en Bluetooth et autorisez les appareils à proximité ; sinon, utilisez un pilote USB direct ou le client Artemis PC.</string>
+
+    <!-- Panneau d’actions du PC et commandes d’alimentation -->
+    <string name="tv_empty_help">Ouvrir le guide d’installation</string>
+    <string name="pc_status_not_paired">Non associé</string>
+    <string name="pc_status_in_session">En session</string>
+    <string name="pc_actions_section_start">Allumer</string>
+    <string name="pc_actions_section_pair">Associer</string>
+    <string name="pc_actions_section_session">Session</string>
+    <string name="pc_actions_section_pc">PC</string>
+    <string name="pc_actions_section_power">Alimentation</string>
+    <string name="pc_actions_section_manage">Gérer</string>
+    <string name="pc_actions_power_submenu">Éteindre, redémarrer et plus</string>
+    <string name="pc_actions_power_summary">Commandes de l’hôte (%1$d)</string>
+    <string name="power_dialog_title">Alimentation · %1$s</string>
+    <string name="power_dialog_subtitle">Commandes configurées sur le PC hôte</string>
+    <string name="power_confirm_title">Exécuter « %1$s » ?</string>
+    <string name="power_help_shutdown">Éteint le PC hôte</string>
+    <string name="power_help_restart">Redémarre le PC hôte</string>
+    <string name="power_help_sleep">Met le PC hôte en veille</string>
+    <string name="power_help_logoff">Ferme la session Windows</string>
+    <string name="power_help_lock">Verrouille la session Windows</string>
+    <string name="power_help_cancel">Annule un arrêt ou un redémarrage en attente</string>
+    <string name="power_help_other">Commande personnalisée de l’hôte</string>
+    <string name="power_sleep_confirm_message">Mettre le PC hôte en veille ? La session de streaming se terminera.</string>
+    <string name="power_logoff_confirm_message">Fermer la session Windows ? Les applications ouvertes seront fermées.</string>
+    <string name="power_lock_confirm_message">Verrouiller la session Windows ? La session de streaming peut être interrompue.</string>
+    <string name="power_generic_confirm_message">Cette commande sera envoyée au PC hôte.</string>
+    <string name="power_no_commands">L’hôte n’a aucune commande d’alimentation configurée.</string>
+    <string name="power_command_sent_named">« %1$s » envoyé au PC</string>
 </resources>

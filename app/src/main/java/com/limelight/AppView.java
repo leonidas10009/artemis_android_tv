@@ -21,7 +21,6 @@ import com.limelight.ui.AdapterFragmentCallbacks;
 import com.limelight.ui.TvGridView;
 import com.limelight.utils.CacheHelper;
 import com.limelight.utils.Dialog;
-import com.limelight.utils.HelpLauncher;
 import com.limelight.utils.ServerHelper;
 import com.limelight.utils.ShortcutHelper;
 import com.limelight.utils.SpinnerDialog;
@@ -365,10 +364,6 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
         if (appSettingsButton != null) {
             appSettingsButton.setOnClickListener(v -> openSettings());
         }
-        View appHelpButton = findViewById(R.id.tvHelpButton);
-        if (appHelpButton != null) {
-            appHelpButton.setOnClickListener(v -> HelpLauncher.launchSetupGuide(this));
-        }
 
         // Allow floating expanded PiP overlays while browsing apps
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -465,14 +460,6 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
         int itemId = item.getItemId();
         if (itemId == android.R.id.home) {
             finish();
-            return true;
-        }
-        else if (itemId == R.id.action_profiles) {
-            startActivity(new Intent(this, ProfilesActivity.class));
-            return true;
-        }
-        else if (itemId == R.id.action_settings) {
-            startActivity(new Intent(this, com.limelight.preferences.StreamSettings.class));
             return true;
         }
 

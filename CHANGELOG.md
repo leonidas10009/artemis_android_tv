@@ -1,12 +1,78 @@
 # Changelog — Artemis TV
 
-> **Última release:** [v1.0.6-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.6-TV)
-> (2026-12-04, ID `469478019`), publicada y marcada como **latest**.
-> **Release anterior:** v1.0.5-TV (2026-12-04, ID `469211611`), con
-> foco/selección, área segura TV y traducciones.
+> **Última release:** [v1.0.7-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.7-TV)
+> (2026-12-06, ID `471201259`), publicada y marcada como **latest**.
+> **Release anterior:** v1.0.6-TV (2026-12-04, ID `469478019`), con los
+> gatillos DualSense por Bluetooth experimentales.
 > La validación de vídeo HEVC previa corresponde a 1.0.2-TV y queda cerrar la
 > checklist de entrada (confirmación de HEVC, touchpad, mando PS5/DualSense,
 > 4K real y audio). Ver `MEMORIA_ARTEMIS_TV.md`.
+
+## 1.0.7-TV (versionCode 8) — 2026-12-06
+
+> Release de rediseño de la interfaz de PC. No cambia el motor de streaming ni
+> el menú en juego. Ver `MEMORIA_ARTEMIS_TV.md`, sección 3.11.
+
+### Cambiado
+
+- **Fila de acciones única** en `PcView`: Añadir PC (principal), Ajustes,
+  Perfiles y Salir. El menú de la barra superior queda solo con Buscar; se
+  eliminan Añadir PC, Ajustes, Perfiles y Ayuda duplicados.
+- **Ayuda** se mueve a la pantalla vacía («Ver guía de configuración») y a
+  **Ajustes → Ayuda**.
+- **Panel del PC por secciones**: Encender, Emparejar, Sesión, Equipo, Energía
+  y Gestión, con iconos, subtítulos y estado `En línea · Sin emparejar` /
+  `En línea · En sesión`.
+- **Energía** pasa a un submenú con **todos los comandos `ServerCommand` de
+  Apollo**, no solo tres palabras clave. Solo aparece en PCs en línea,
+  emparejados y con dirección activa.
+- `TvActionDialog` admite iconos, subtítulos, estilos normal/primario/peligro y
+  cabeceras de sección no seleccionables.
+- `AppView` mantiene Perfiles y Ajustes en la fila; el menú de barra queda solo
+  con Buscar y Atrás.
+- Cadenas nuevas en los **10 idiomas TV** (27 claves) y en inglés/español.
+
+### Corregido
+
+- **Cancelar apagado** ya no se confunde con **Apagar**: `HostCommand`
+  clasifica cada comando y conserva el índice original de Apollo.
+- **Apagar pantalla** y comandos similares se tratan como comandos
+  personalizados, no como apagado del PC.
+- Se añade **Desemparejar** al panel del PC (antes no se ofrecía).
+- Confirmaciones TV con botones de 48 dp, foco visible y **foco inicial en
+  Cancelar**.
+- Los diálogos TV limitan su altura al 84 % de la pantalla para respetar el
+  área segura; la cabecera de la primera sección queda visible.
+- El arranque muestra un indicador mientras consulta OpenGL y entra a la UI a
+  los 2,5 s si el dispositivo no entrega `onSurfaceCreated`, evitando una
+  pantalla negra.
+
+### Gates
+
+- `testNonRoot_gameDebugUnitTest`: **76 tests, 0 fallos** (7 nuevos de
+  `HostCommandTest`).
+- `lintNonRoot_gameDebug`: **0 errores**, 396 warnings.
+- `assembleNonRoot_gameDebug` y `assembleNonRoot_gameRelease`: **BUILD
+  SUCCESSFUL**, R8 y `lintVital` correctos.
+- Las cuatro variantes se regeneraron con `versionCode 8`; firmas v1/v2
+  verificadas con el certificado de Artemis 2026.
+
+### APK
+
+| Archivo | Uso | Tamaño | SHA-256 |
+|---|---|---:|---|
+| `artemis-tv.apk` | ARM64, Leanback obligatorio | 40.514.530 B | `33A7523735D1F00BDCEE784A3EC1368CF5179F123686FDC93B29B3B71D3D2ED8` |
+| `artemis-tv-universal.apk` | Todas las ABIs, Leanback opcional | 104.327.695 B | `4F9E574AD91D3EB35A4C4E26844BB009D7486F0B4A03790F82F2E71F4E7680C8` |
+| `artemis-tv-armeabi-v7a.apk` | ARMv7, Leanback opcional | 37.716.861 B | `70E7C40263E3AA2178703077E952C90CDA84506357C38FE8A283B2BE4E050774` |
+| `artemis-tv-debug.apk` | Debug ARM64, solo pruebas | 53.586.873 B | `81EE80709E88626F398899CD4C37EEFF4F87E6686DA15C37B3440DFE1AD97E25` |
+
+### Validación
+
+- Emulador **Google TV API 36 x86_64 (`tv_1080p`)**: fila única, panel del PC
+  con secciones, menú de energía con iconos y desplazamiento, confirmación con
+  foco en Cancelar y APK universal de release arrancado sin errores.
+- Pendiente: validar en la TV física con mando real y un host Apollo
+  emparejado, además del resto de la checklist 5.2.
 
 ## 1.0.6-TV (versionCode 7) — 2026-12-04
 

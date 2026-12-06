@@ -685,7 +685,7 @@
     <string name="action_help">Справка</string>
     <string name="action_exit">Выход</string>
     <string name="action_profiles">Профили</string>
-    <string name="tv_hint_pc_view">OK: открыть  ·  Удерживайте OK: параметры  ·  Назад: выход</string>
+    <string name="tv_hint_pc_view">OK: открыть  ·  Удерживайте OK: меню ПК  ·  Назад: выход</string>
     <string name="tv_hint_app_view">OK: запустить  ·  Удерживайте OK: параметры  ·  Назад: вернуться</string>
     <string name="tv_hint_profiles">OK: активировать  ·  Вверх/Вниз: перемещение  ·  Назад: вернуться</string>
     <string name="tv_add_to_home">Добавить на главный экран Android TV</string>
@@ -726,4 +726,33 @@
     <string name="decoder_hevc_not_found">Декодер HEVC не найден</string>
     <string name="decoder_av1_not_found">Декодер AV1 не найден</string>
     <string name="toast_adaptive_triggers_unsupported">Получены эффекты адаптивных триггеров, но выход HID Bluetooth в Android недоступен. Проверьте, что DualSense подключён по Bluetooth, и разрешите «Устройства поблизости»; иначе используйте прямой USB-драйвер или клиент Artemis PC.</string>
+
+    <!-- Панель действий ПК и команды питания -->
+    <string name="tv_empty_help">Открыть руководство по настройке</string>
+    <string name="pc_status_not_paired">Не сопряжён</string>
+    <string name="pc_status_in_session">Идёт сеанс</string>
+    <string name="pc_actions_section_start">Включить</string>
+    <string name="pc_actions_section_pair">Сопряжение</string>
+    <string name="pc_actions_section_session">Сеанс</string>
+    <string name="pc_actions_section_pc">ПК</string>
+    <string name="pc_actions_section_power">Питание</string>
+    <string name="pc_actions_section_manage">Управление</string>
+    <string name="pc_actions_power_submenu">Выключение, перезагрузка и другое</string>
+    <string name="pc_actions_power_summary">Команды хоста (%1$d)</string>
+    <string name="power_dialog_title">Питание · %1$s</string>
+    <string name="power_dialog_subtitle">Команды, настроенные на хост-ПК</string>
+    <string name="power_confirm_title">Выполнить «%1$s»?</string>
+    <string name="power_help_shutdown">Выключает хост-ПК</string>
+    <string name="power_help_restart">Перезагружает хост-ПК</string>
+    <string name="power_help_sleep">Переводит хост-ПК в спящий режим</string>
+    <string name="power_help_logoff">Завершает сеанс Windows</string>
+    <string name="power_help_lock">Блокирует сеанс Windows</string>
+    <string name="power_help_cancel">Отменяет ожидающее выключение или перезагрузку</string>
+    <string name="power_help_other">Пользовательская команда хоста</string>
+    <string name="power_sleep_confirm_message">Перевести хост-ПК в спящий режим? Сеанс потоковой передачи завершится.</string>
+    <string name="power_logoff_confirm_message">Завершить сеанс Windows? Открытые приложения будут закрыты.</string>
+    <string name="power_lock_confirm_message">Заблокировать сеанс Windows? Потоковая передача может прерваться.</string>
+    <string name="power_generic_confirm_message">Эта команда будет отправлена на хост-ПК.</string>
+    <string name="power_no_commands">На хосте не настроены команды питания.</string>
+    <string name="power_command_sent_named">«%1$s» отправлено на ПК</string>
 </resources>

@@ -310,6 +310,8 @@
     <string name="pc_card_online">En línea</string>
     <string name="pc_card_offline">Desconectado</string>
     <string name="pc_card_unknown">Actualizando</string>
+    <string name="pc_status_not_paired">Sin emparejar</string>
+    <string name="pc_status_in_session">En sesión</string>
     <string name="pc_card_actions">Acciones del PC</string>
 
     <!-- Energía remota -->
@@ -325,6 +327,34 @@
     <string name="power_command_sent">Comando de energía enviado</string>
     <string name="power_command_failed">No se pudo enviar el comando de energía: %1$s</string>
     <string name="power_permission_denied">El host denegó el permiso de comandos de servidor.</string>
+
+    <!-- Panel de acciones del PC -->
+    <string name="pc_actions_section_start">Encender</string>
+    <string name="pc_actions_section_pair">Emparejar</string>
+    <string name="pc_actions_section_session">Sesión</string>
+    <string name="pc_actions_section_pc">Equipo</string>
+    <string name="pc_actions_section_power">Energía</string>
+    <string name="pc_actions_section_manage">Gestión</string>
+    <string name="pc_actions_power_submenu">Apagar, reiniciar y más</string>
+    <string name="pc_actions_power_summary">Comandos del host (%1$d)</string>
+
+    <!-- Comandos de energía del host -->
+    <string name="power_dialog_title">Energía · %1$s</string>
+    <string name="power_dialog_subtitle">Comandos configurados en el PC anfitrión</string>
+    <string name="power_confirm_title">¿Ejecutar «%1$s»?</string>
+    <string name="power_help_shutdown">Apaga el PC anfitrión</string>
+    <string name="power_help_restart">Reinicia el PC anfitrión</string>
+    <string name="power_help_sleep">Suspende el PC anfitrión</string>
+    <string name="power_help_logoff">Cierra la sesión de Windows</string>
+    <string name="power_help_lock">Bloquea la sesión de Windows</string>
+    <string name="power_help_cancel">Cancela un apagado o reinicio pendiente</string>
+    <string name="power_help_other">Comando personalizado del host</string>
+    <string name="power_sleep_confirm_message">¿Suspender el PC anfitrión? La sesión de streaming finalizará.</string>
+    <string name="power_logoff_confirm_message">¿Cerrar la sesión de Windows? Se cerrarán las aplicaciones abiertas.</string>
+    <string name="power_lock_confirm_message">¿Bloquear la sesión de Windows? La sesión de streaming puede interrumpirse.</string>
+    <string name="power_generic_confirm_message">Este comando se enviará al PC anfitrión.</string>
+    <string name="power_no_commands">El host no tiene comandos de energía configurados.</string>
+    <string name="power_command_sent_named">«%1$s» enviado al PC</string>
     <string name="title_software_update">Actualización de software</string>
     <string name="summary_software_update">Artemis 2026: visita GitHub Releases para la última versión firmada</string>
     <string name="title_follow_update">Ver releases</string>
@@ -339,9 +369,10 @@
     <string name="action_profiles">Perfiles</string>
     <string name="profile_manager_title">Perfiles</string>
     <string name="profile_manager_tap_create_profile">Pulsa «Nuevo perfil» para crear el primero</string>
-    <string name="tv_hint_pc_view">OK: abrir  ·  Mantén OK: opciones  ·  Atrás: salir</string>
+    <string name="tv_hint_pc_view">OK: abrir  ·  Mantén OK: menú del PC  ·  Atrás: salir</string>
     <string name="tv_hint_app_view">OK: iniciar  ·  Mantén OK: opciones  ·  Atrás: volver</string>
     <string name="tv_hint_profiles">OK: activar  ·  Arriba/Abajo: mover  ·  Atrás: volver</string>
+    <string name="tv_empty_help">Ver guía de configuración</string>
     <string name="tv_options">Opciones</string>
     <string name="tv_add_to_home">Añadir al inicio de Android TV</string>
     <string name="tv_add_to_home_success">Añadido al canal de inicio de Android TV</string>

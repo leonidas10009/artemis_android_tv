@@ -44,13 +44,18 @@
 
     <!-- TV-specific -->
     <dimen name="artemis_tv_action_height">56dp</dimen>
-    <dimen name="artemis_tv_action_text_size">17sp</dimen>
+    <dimen name="artemis_tv_action_text_size">18sp</dimen>
     <dimen name="artemis_tv_action_icon_size">24dp</dimen>
     <dimen name="artemis_tv_action_spacing">12dp</dimen>
     <dimen name="artemis_tv_hint_text_size">15sp</dimen>
     <dimen name="artemis_tv_hint_padding">8dp</dimen>
     <dimen name="artemis_tv_dialog_item_height">64dp</dimen>
     <dimen name="artemis_tv_dialog_text_size">20sp</dimen>
+    <dimen name="artemis_tv_dialog_subtitle_size">16sp</dimen>
+    <dimen name="artemis_tv_dialog_section_height">48dp</dimen>
+    <dimen name="artemis_tv_dialog_section_text_size">14sp</dimen>
+    <dimen name="artemis_tv_dialog_icon_size">32dp</dimen>
+    <dimen name="artemis_tv_dialog_chevron_size">28dp</dimen>
     <dimen name="artemis_tv_dialog_padding">24dp</dimen>
     <dimen name="artemis_tv_profile_row_height">76dp</dimen>
     <dimen name="artemis_tv_overscan">24dp</dimen>
