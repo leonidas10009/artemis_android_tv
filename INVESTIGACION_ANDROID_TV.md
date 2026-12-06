@@ -383,7 +383,7 @@ Patrón adoptado:
 | Mantener OK 550 ms | Abrir acciones del elemento |
 | Menú / Y | Abrir acciones del elemento (alternativa) |
 | Atrás | Subir de pantalla / abrir menú en juego |
-| Botones de acción | Añadir PC, Ajustes, Perfiles, Ayuda siempre visibles |
+| Botones de acción | Añadir PC, Ajustes, Perfiles y Salir siempre visibles; la Ayuda está en Ajustes y en la pantalla vacía |
 
 Se implementa long-press por software sobre `DPAD_CENTER`/`ENTER`/`BUTTON_A`,
 porque `OnItemLongClickListener` solo recibe long-press táctil.

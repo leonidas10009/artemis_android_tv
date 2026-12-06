@@ -170,12 +170,13 @@ El motor de streaming es el mismo: no se tocaron
 ### 3.3 Pantallas
 
 - `PcView`:
-  - Fila de acciones: Añadir PC, Ajustes, Perfiles, Ayuda.
-  - Hint inferior: "OK abrir · Mantén OK opciones · Atrás salir".
+  - Fila de acciones única: Añadir PC, Ajustes, Perfiles, Salir. La Ayuda está
+    en la pantalla vacía y en Ajustes.
+  - Hint inferior: "OK abrir · Mantén OK menú del PC · Atrás salir".
   - Foco inicial en la primera tarjeta; si no hay PCs, en Añadir PC.
-  - Acciones de PC en diálogo TV (despertar, emparejar, apps, energía,
-    detalles, eliminar).
-  - Perfiles accesibles desde toolbar y fila de acciones.
+  - Panel del PC por secciones (despertar, emparejar, sesión, equipo, energía
+    y gestión); la energía es un submenú con los comandos del host.
+  - Perfiles accesibles desde la fila de acciones.
 - `AppView`:
   - Hint inferior.
   - Foco en la parrilla.
@@ -704,7 +705,7 @@ Publicada como `v1.0.6-TV` (**latest**):
   `android.hardware.type.television` y launcher Google TV.
 - [x] Instalación y arranque de `PcView` en Google TV.
 - [x] Foco inicial en la primera tarjeta y foco visible ámbar.
-- [x] Fila de acciones (Añadir PC, Ajustes, Perfiles, Ayuda) y hint bar.
+- [x] Fila de acciones única (Añadir PC, Ajustes, Perfiles, Salir) y hint bar.
 - [x] Navegación D-pad por tarjetas y action row. ARRIBA desde la primera fila
   enfoca Add PC; ABAJO vuelve a la parrilla (validado en AVD Google TV).
 - [x] OK corto, long-press OK y acciones de PC en diálogo TV.
