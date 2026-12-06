@@ -280,6 +280,8 @@ artemis_android_tv/
   artefactos, checklist de regresión y mantenimiento.
 - [`CHANGELOG.md`](CHANGELOG.md): historial de cambios de la edición TV.
 - [`TRANSLATIONS.md`](TRANSLATIONS.md): cobertura de idiomas del bloque TV.
+- [`DIAGNOSTICO_DUALSENSE_2026-12-04.md`](DIAGNOSTICO_DUALSENSE_2026-12-04.md):
+  diagnóstico histórico de gatillos adaptativos y Bluetooth con 1.0.6-TV.
 - **Plan de integración ApolloInput (servidor):**
   [`PLAN_APOLLO_INPUT_SERVIDOR.md`](https://github.com/leonidas10009/Apollo_2026/blob/main/docs/PLAN_APOLLO_INPUT_SERVIDOR.md).
   Es documentación del host, no del cliente TV.

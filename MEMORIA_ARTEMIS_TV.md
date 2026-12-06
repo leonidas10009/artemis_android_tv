@@ -407,6 +407,8 @@ Próximos pasos para cuando se retome:
    aislar el problema al mando PS5.
 
 **Estado:** pendiente de diagnóstico y corrección; no bloquea el vídeo.
+Diagnóstico detallado de la sesión del 2026-12-04:
+[`DIAGNOSTICO_DUALSENSE_2026-12-04.md`](DIAGNOSTICO_DUALSENSE_2026-12-04.md).
 
 ### 3.11 Rediseño de la interfaz de PC (1.0.7-TV, 2026-12-06)
 
