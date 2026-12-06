@@ -1,23 +1,23 @@
 # Investigación previa — Artemis TV (Android TV)
 
 > Documento de ingeniería para la edición dedicada de **Artemis** para Android TV.
-> Fecha de investigación: **2026-11-28**; actualizado: **2026-12-02**.
+> Fecha de investigación: **2026-11-28**; actualizado: **2026-12-06**.
 > Base analizada: `E:\ProyectoProgramacion\apolo_V2026\artemis_V2026\Artemis\moonlight-android-moonlight-noir`
 > Destino: `E:\ProyectoProgramacion\apolo_V2026\artemis_android_tv`
 > Repositorio: <https://github.com/leonidas10009/artemis_android_tv>
 > Autor: análisis técnico de la base Artemis 2026 / Moonlight v12.2.
 
-> **Nota de estado (2026-12-04):** este documento recoge la **investigación
-> inicial**. La release publicada es **1.0.6-TV** (versionCode 7), que conserva
-> el workaround de HEVC validado en 1.0.2-TV y el hardening estructural de
-> 1.0.3-TV, y añade foco/selección corregidos, área segura 4K, margen de
-> overscan del stream, traducciones a 10 idiomas y los gatillos adaptativos
-> DualSense por Bluetooth (experimental). Quedan pendientes el touchpad, la
-> validación física del mando PS5 y la checklist 5.2.
-> El estado actual está en
-> [`MEMORIA_ARTEMIS_TV.md`](MEMORIA_ARTEMIS_TV.md),
-> [`REVISION_2026-12-04.md`](REVISION_2026-12-04.md) y
-> [`TRANSLATIONS.md`](TRANSLATIONS.md).
+> **Nota de estado (2026-12-06):** este documento recoge la **investigación
+> inicial**. La release publicada es **1.0.7-TV** (versionCode 8, release ID
+> `471201259`). Conserva el workaround de HEVC validado en 1.0.2-TV y el
+> hardening de 1.0.3-TV, e incorpora el área segura TV, las traducciones a 10
+> idiomas, los gatillos DualSense por Bluetooth experimentales y, en 1.0.7, el
+> rediseño de la interfaz de PC: fila única, panel por secciones y submenú de
+> energía. Quedan pendientes el touchpad, la validación física del mando PS5 y
+> la checklist 5.2.
+> El estado actual está en [`README.md`](README.md) y
+> [`MEMORIA_ARTEMIS_TV.md`](MEMORIA_ARTEMIS_TV.md); las cifras de gates y los
+> APK actuales, en [`CHANGELOG.md`](CHANGELOG.md).
 
 ---
 
@@ -321,7 +321,7 @@ con la app móvil. Es esperado en dos paquetes distintos.
 | applicationId | `com.leonidas10009.artemis2026.tv` |
 | Debug | `com.leonidas10009.artemis2026.tv.debug` |
 | Label | **Artemis TV** |
-| Versión actual | **1.0.6-TV** (`versionCode 7`, publicada) |
+| Versión actual | **1.0.7-TV** (`versionCode 8`, publicada) |
 | Firma | misma keystore de Artemis 2026 (misma clave, paquete distinto) |
 | Salida | `Release\artemis-tv.apk`, `Release\artemis-tv-debug.apk` |
 
@@ -405,7 +405,7 @@ decidir comportamiento. Esto permite:
 
 | Archivo | Cambio |
 |---|---|
-| `app/build.gradle` | applicationId `.tv`, versión 1.0.6-TV, label Artemis TV, salida `artemis-tv.apk`, un solo flavor `nonRoot_game` |
+| `app/build.gradle` | applicationId `.tv`, versión 1.0.7-TV, label Artemis TV, salida `artemis-tv.apk`, un solo flavor `nonRoot_game` |
 | `keystore.properties` | Ruta a la keystore de Artemis 2026 |
 | `local.properties` | SDK local |
 | `AndroidManifest.xml` | `leanback required=true`, landscape, `CAPTURE_KEYBOARD` y `POST_NOTIFICATIONS` protegidos, banner TV |
@@ -423,7 +423,7 @@ decidir comportamiento. Esto permite:
 | `drawable/tv_toolbar_item_bg.xml` | Foco de iconos de toolbar |
 | `color/tv_button_*.xml` | Estados de botones TV |
 | `layout/tv_dialog_item.xml` | Fila de diálogo TV (20 sp, 64 dp) |
-| `layout/activity_pc_view.xml` | Action row, hint bar, sin FAB |
+| `layout/activity_pc_view.xml` | Fila de acciones única, barra solo con Buscar, hint bar, sin FAB |
 | `layout/activity_app_view.xml` | Hint bar, sin FAB |
 | `layout/activity_profiles.xml` | Cabecera + "Nuevo perfil", sin FAB |
 | `layout/activity_add_computer_manually.xml` | Alta manual TV-first |
@@ -438,7 +438,7 @@ decidir comportamiento. Esto permite:
 |---|---|
 | `utils/TvUiHelper.java` (nuevo) | `isTv`, long-press, foco inicial |
 | `utils/TvActionDialog.java` (nuevo) | Diálogo de acciones TV enfocable |
-| `PcView.java` | Action row, foco, long-press, acciones en diálogo, perfiles en toolbar |
+| `PcView.java` | Fila de acciones, foco, long-press, panel del PC por secciones y submenú de energía |
 | `AppView.java` | Foco, long-press, acciones en diálogo, perfiles, canal TV |
 | `Game.java` | CEC OK→Enter, PiP desactivado en TV |
 | `GameMenu.java` | Ocultar opciones táctiles, filas TV |
@@ -466,10 +466,10 @@ Esto reduce el riesgo de regresión a la capa de presentación y entrada de UI.
 
 ```
 ┌──────────────────────────────────────────────────────────┐
-│  Artemis TV                         Apollo 2026 · v1.0  │  toolbar 72 dp
-│  [Buscar] [⋯]                                            │
+│  Artemis TV                         Apollo 2026 · v1.0.7 │  toolbar 72 dp
+│  [Buscar]                                                │
 ├──────────────────────────────────────────────────────────┤
-│  [ + Añadir PC ] [ Ajustes ] [ Perfiles ] [ Ayuda ]      │  action row 56 dp
+│  [ + Añadir PC ] [ Ajustes ] [ Perfiles ] [ Salir ]      │  action row 56 dp
 ├──────────────────────────────────────────────────────────┤
 │                                                          │
 │   ┌────────┐   ┌────────┐   ┌────────┐                   │
@@ -478,21 +478,26 @@ Esto reduce el riesgo de regresión a la capa de presentación y entrada de UI.
 │   └────────┘   └────────┘   └────────┘                   │
 │                                                          │
 ├──────────────────────────────────────────────────────────┤
-│  OK: abrir · Mantén OK: opciones · Atrás: salir          │  hint 40 dp
+│  OK: abrir · Mantén OK: menú del PC · Atrás: salir       │  hint 40 dp
 └──────────────────────────────────────────────────────────┘
 ```
 
 - Foco inicial: primera tarjeta si hay PCs; si no, "Añadir PC".
 - Foco de tarjeta: borde ámbar de 3 dp + tinte suave.
 - OK: abre apps / empareja / acciones si offline.
-- Long-press OK o Menú/Y: acciones del PC.
-- Sin FAB de perfiles: va a la action row y a la toolbar.
+- Long-press OK o Menú/Y: abre el panel del PC.
+- Sin FAB de perfiles: va a la fila de acciones (la barra superior no duplica
+  acciones; solo conserva Buscar).
+- El panel del PC agrupa Encender, Emparejar, Sesión, Equipo, Energía y
+  Gestión. Energía es un submenú con los comandos del host.
 
 ### 7.2 Lista de apps
 
 ```
 ┌──────────────────────────────────────────────────────────┐
-│  ←  Living Room PC        [Buscar] [Perfiles] [Ajustes]  │
+│  ←  Living Room PC                         [Buscar]      │
+├──────────────────────────────────────────────────────────┤
+│  [ Perfiles ] [ Ajustes ]                                │  action row
 ├──────────────────────────────────────────────────────────┤
 │   ┌────────┐  ┌────────┐  ┌────────┐  ┌────────┐         │
 │   │ Steam  │  │ Kodi   │  │ Game   │  │ Desktop│         │
@@ -502,9 +507,12 @@ Esto reduce el riesgo de regresión a la capa de presentación y entrada de UI.
 └──────────────────────────────────────────────────────────┘
 ```
 
+- La barra superior solo conserva Buscar y Atrás; Perfiles y Ajustes están en
+  la fila de acciones, sin duplicados.
 - Acciones: iniciar/reanudar, cerrar, ocultar, detalles, añadir al inicio de
   Android TV.
 - Se ocultan en TV las acciones de atajo fijado y exportación `.art`.
+- La Ayuda está en Ajustes.
 
 ### 7.3 Menú en juego
 
@@ -557,7 +565,7 @@ Esto reduce el riesgo de regresión a la capa de presentación y entrada de UI.
 2. Selectores de foco en grids y toolbar.
 3. Foco inicial en `PcView`/`AppView`/`ProfilesActivity`.
 4. Long-press OK + Menú/Y.
-5. Action row de `PcView`.
+5. Fila de acciones única de `PcView`.
 
 ### Fase 3 — Acciones y pantallas TV
 
@@ -589,7 +597,7 @@ Esto reduce el riesgo de regresión a la capa de presentación y entrada de UI.
 - [ ] La app aparece en el launcher de Android TV con banner propio.
 - [ ] Se instala en un dispositivo sin pantalla táctil.
 - [ ] `PcView` recibe foco al arrancar; se ve claramente la tarjeta enfocada.
-- [ ] Se puede navegar por todas las tarjetas, action row y toolbar solo con D-pad.
+- [ ] Se puede navegar por todas las tarjetas, la fila de acciones y la búsqueda solo con D-pad.
 - [ ] OK abre un PC/app; long-press OK (o Menú/Y) abre acciones.
 - [ ] Todas las acciones de PC y app se pueden ejecutar con D-pad.
 - [ ] Perfiles: crear, activar, editar y borrar con D-pad.

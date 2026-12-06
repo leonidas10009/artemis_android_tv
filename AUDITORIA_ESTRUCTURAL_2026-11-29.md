@@ -5,8 +5,11 @@
 **Alcance:** estructura, build, calidad, ciclo de vida, seguridad, rendimiento, UX de TV, pruebas y release.  
 **Método:** lectura del árbol completo, build real, ejecución de tests, lint, inspección del APK y del historial Git.  
 **Cambios realizados:** ninguno en código durante la auditoría inicial; solo este informe.  
-**Actualización posterior (2026-11-29):** se aplicó una primera fase de correcciones (P0/P1 y varios P2). El estado actual está resumido en la sección 0.
-**Nota (2026-12-02):** documento histórico de la auditoría de **1.0.3-TV**. La release actual es **v1.0.4-TV** (versionCode 5), que añade Buy Me a Coffee sin cambios en el motor; ver [`MEMORIA_ARTEMIS_TV.md`](MEMORIA_ARTEMIS_TV.md).
+**Actualización posterior (2026-11-29):** se aplicó una primera fase de correcciones (P0/P1 y varios P2). El estado de esa auditoría está resumido en la sección 0.
+**Nota (2026-12-06):** documento histórico de la auditoría de **1.0.3-TV**. La
+release actual es **v1.0.7-TV** (versionCode 8), con el rediseño de la interfaz
+de PC. Ver [`README.md`](README.md) y
+[`MEMORIA_ARTEMIS_TV.md`](MEMORIA_ARTEMIS_TV.md) para el estado vigente.
 
 ---
 

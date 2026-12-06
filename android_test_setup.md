@@ -1,8 +1,9 @@
 Quick-start guide: writing JVM/Robolectric unit tests for this repo
 ===================================================================
 
-> Estado 2026-12-04: **69 tests, 0 fallos**. Este proyecto solo tiene el flavor
-> `nonRoot_game`; no existe `testRootDebugUnitTest`.
+> Estado 2026-12-06: **76 tests, 0 fallos**. Este proyecto solo tiene el flavor
+> `nonRoot_game`; no existe `testRootDebugUnitTest`. Incluye los 7 tests de
+> `HostCommandTest` que cubren la clasificación de comandos de energía del host.
 
 0.  Where tests live  
     • Path: `app/src/test/java/com/limelight/...` (plain JVM tests, *not* instrumented).  

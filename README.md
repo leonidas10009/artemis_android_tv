@@ -278,6 +278,8 @@ artemis_android_tv/
   matriz de cambios, riesgos y plan de pruebas.
 - [`MEMORIA_ARTEMIS_TV.md`](MEMORIA_ARTEMIS_TV.md): estado actual, comandos,
   artefactos, checklist de regresión y mantenimiento.
+- [`CHANGELOG.md`](CHANGELOG.md): historial de cambios de la edición TV.
+- [`TRANSLATIONS.md`](TRANSLATIONS.md): cobertura de idiomas del bloque TV.
 - **Plan de integración ApolloInput (servidor):**
   [`PLAN_APOLLO_INPUT_SERVIDOR.md`](https://github.com/leonidas10009/Apollo_2026/blob/main/docs/PLAN_APOLLO_INPUT_SERVIDOR.md).
   Es documentación del host, no del cliente TV.

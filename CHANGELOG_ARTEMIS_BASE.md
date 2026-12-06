@@ -1,5 +1,8 @@
 # Changelog
 
+> **Nota:** este es el changelog de la **base móvil Artemis 2026**. El historial
+> de la edición Android TV está en [`CHANGELOG.md`](CHANGELOG.md).
+
 ## Artemis 2026 1.0.3 - 2026-11-21
 
 UI update for application cards and Apollo branding.

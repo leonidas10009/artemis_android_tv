@@ -1,5 +1,13 @@
 # Revisión técnica completa — Artemis TV 1.0.6-TV
 
+> **Documento histórico de 1.0.6-TV.** La release actual es **v1.0.7-TV**
+> (`versionCode 8`, release ID `471201259`). El rediseño de la interfaz de PC y
+> el submenú de energía llegaron en 1.0.7. Los hallazgos de esta revisión sobre
+> las variantes universal/armeabi obsoletas quedaron resueltos: las cuatro
+> variantes de 1.0.7 están en `versionCode 8`. Estado vigente en
+> [`README.md`](README.md), [`MEMORIA_ARTEMIS_TV.md`](MEMORIA_ARTEMIS_TV.md) y
+> [`CHANGELOG.md`](CHANGELOG.md).
+
 **Proyecto:** `E:\ProyectoProgramacion\apolo_V2026\artemis_android_tv`  
 **Árbol revisado:** `main`, HEAD `9a71324` (`Docs: record 1.0.5-TV release`) + cambios locales sin commit de **1.0.6-TV**  
 **Fecha:** 2026-12-04  

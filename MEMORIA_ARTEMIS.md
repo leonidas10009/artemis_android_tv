@@ -1,6 +1,9 @@
 # MEMORIA ARTEMIS 2026
 
 > Documento permanente de trabajo para el cliente **Artemis** de Apollo 2026.
+> **Nota:** esta memoria corresponde a la **base móvil Artemis 2026**. La edición
+> Android TV tiene su propio estado, releases y checklist en
+> [`MEMORIA_ARTEMIS_TV.md`](MEMORIA_ARTEMIS_TV.md).
 > Última actualización: **2026-11-21**.
 > Ruta del cliente: `E:\ProyectoProgramacion\apolo_V2026\artemis_V2026\Artemis\moonlight-android-moonlight-noir`
 > Versión desplegada: **Artemis 2026 1.0.3 (versionCode 4)**, base **Artemis 20.2.7 / Moonlight v12.2**.

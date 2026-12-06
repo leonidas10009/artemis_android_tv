@@ -12,47 +12,49 @@
 
 ## 0. Resumen ejecutivo
 
-- **Estado (2026-12-04):** **1.0.6-TV publicada** (tag `v1.0.6-TV`), sobre
-  la release **1.0.5-TV**. Añade la recepción JNI de `0x5503`, la ruta
-  Bluetooth experimental de gatillos DualSense (`BluetoothHidHost.sendData` +
-  HiddenApiBypass), el permiso Nearby devices y la cancelación de rumble
-  residual. Gates: **69 tests, 0 fallos; lint 0 errores; debug y release
-  correctos**.
-- **Release publicada:** `v1.0.6-TV` (release ID `469478019`, versionCode 7,
-  **latest**), tag `v1.0.6-TV`.
-- **Release anterior:** `v1.0.5-TV` (release ID `469211611`, versionCode 6).
-- **APK release:** `artemis-tv.apk` 1.0.6-TV (versionCode 7), SHA-256
-  `1BCE465780EB0DF9605FD238382BAEB2C719B81A417EAAA8DEC8C2BD464D195F`.
-- **Release anterior:** `v1.0.4-TV` (2026-12-02), con el acceso a Buy Me a
-  Coffee. **1.0.3-TV se instaló y funcionó con normalidad en el Xiaomi TV Box
-  S 2.ª gen (primera comprobación)**; la validación de vídeo HEVC previa
-  corresponde a 1.0.2-TV. Quedan pendientes la confirmación específica de
-  HEVC, el touchpad, la validación física de los gatillos DualSense y el resto
-  de la checklist 5.2.
+- **Estado (2026-12-06):** **1.0.7-TV publicada** (tag `v1.0.7-TV`,
+  release ID `471201259`, **latest**), sobre la release **1.0.6-TV**.
+  Rediseña la interfaz de PC: fila de acciones única, panel por secciones,
+  submenú de energía con los comandos reales de Apollo y confirmaciones TV con
+  foco en Cancelar. Gates: **76 tests, 0 fallos; lint 0 errores (396 warnings);
+  debug y release correctos**.
+- **Release publicada:** `v1.0.7-TV` (release ID `471201259`, versionCode 8),
+  tag `v1.0.7-TV`.
+- **Release anterior:** `v1.0.6-TV` (release ID `469478019`, versionCode 7),
+  con los gatillos DualSense por Bluetooth experimentales.
+- **APK release:** `artemis-tv.apk` 1.0.7-TV (versionCode 8), 40.514.530 bytes,
+  SHA-256
+  `33A7523735D1F00BDCEE784A3EC1368CF5179F123686FDC93B29B3B71D3D2ED8`.
+  Los hashes de las cuatro variantes están en `Release\SHA256SUMS.txt` y en la
+  sección 4.8.
 - **Release:** `Release\artemis-tv.apk` (arm64-v8a, firmado con la keystore
   de Artemis 2026).
 - **Debug:** `Release\artemis-tv-debug.apk` (arm64-v8a, clave debug).
 - **APK recomendado para el Mi Box:** `artemis-tv-universal.apk`; alternativa
-  de 32 bits: `artemis-tv-armeabi-v7a.apk`.
+  de 32 bits: `artemis-tv-armeabi-v7a.apk`. Las cuatro variantes están
+  regeneradas con `versionCode 8`.
 - **Paquete:** `com.leonidas10009.artemis2026.tv` (`...tv.debug` en debug).
 - **Manifiesto:** TV-only (`android.software.leanback required=true`),
   landscape, banner propio, `CAPTURE_KEYBOARD` y `POST_NOTIFICATIONS`
   declarados y protegidos por comprobaciones de permiso.
-- **UI:** foco D-pad, fila de acciones, diálogos de acciones, long-press OK,
-  perfiles TV-first, menú en juego sin opciones táctiles.
+- **UI:** foco D-pad, fila de acciones única (Añadir PC, Ajustes, Perfiles,
+  Salir), panel del PC por secciones, submenú de energía, diálogos TV con
+  iconos y confirmaciones, long-press OK, perfiles TV-first y menú en juego sin
+  opciones táctiles. La Ayuda está en la pantalla vacía y en Ajustes.
 - **Entrada:** OK/Select por HDMI-CEC remapeado a Enter; PiP desactivado en TV.
 - **Defaults:** 1080p60 en instalaciones nuevas.
 - **Vídeo:** workaround Amlogic HEVC low-latency introducido en 1.0.2-TV y
-  validado con HEVC fluido en el Mi Box S 2.ª gen; 1.0.3-TV, 1.0.4-TV y
-  1.0.5-TV conservan el pipeline. Para otros boxes Amlogic que sigan en negro:
+  validado con HEVC fluido en el Mi Box S 2.ª gen; 1.0.3-TV a 1.0.7-TV
+  conservan el pipeline. Para otros boxes Amlogic que sigan en negro:
   **Ajustes → Change codec settings → Prefer H.264**.
 - **Validación:** build release/debug correctos, R8/lintVital correctos,
-  firma verificada y prueba funcional en **Google TV API 36 x86_64**
-  (`tv_1080p`): arranque de 1.0.5-TV, foco, Ajustes, Perfiles y textos en
-  10 idiomas. **Prueba física:** vídeo HEVC fluido en el Mi Box S 2.ª gen con
-  1.0.2-TV y primera comprobación correcta de 1.0.3-TV.
-  **Pendiente:** validar 1.0.5-TV en la TV física, touchpad, mando PS5 y
-  checklist 5.2.
+  firma v1/v2 verificada y prueba funcional en **Google TV API 36 x86_64**
+  (`tv_1080p`): pantalla principal de 1.0.7-TV, fila única, panel del PC con
+  secciones, menú de energía y confirmación con foco en Cancelar; el APK
+  universal de release arrancó sin errores. **Prueba física:** vídeo HEVC
+  fluido en el Mi Box S 2.ª gen con 1.0.2-TV y primera comprobación correcta de
+  1.0.3-TV. **Pendiente:** validar 1.0.7-TV en la TV física (foco del mando,
+  panel y energía), touchpad, mando PS5/DualSense, 4K y audio (checklist 5.2).
 
 ### 0.1 Historial de releases
 
@@ -83,9 +85,9 @@
 | Elemento | Valor |
 |---|---|
 | Producto | Artemis TV |
-| Versión | **1.0.5-TV** |
-| versionCode | **6** |
-| Estado | **Publicada (2026-12-04)** |
+| Versión | **1.0.7-TV** |
+| versionCode | **8** |
+| Estado | **Publicada (2026-12-06, latest)** |
 | Paquete release | `com.leonidas10009.artemis2026.tv` |
 | Paquete debug | `com.leonidas10009.artemis2026.tv.debug` |
 | Label | **Artemis TV** |
@@ -139,7 +141,7 @@ El motor de streaming es el mismo: no se tocaron
 ### 3.1 Proyecto y manifiesto
 
 - Nuevo proyecto Gradle autónomo en `artemis_android_tv`.
-- `applicationId` `.tv`, label **Artemis TV**, versión `1.0.5-TV`.
+- `applicationId` `.tv`, label **Artemis TV**, versión `1.0.7-TV`.
 - Un solo flavor `nonRoot_game`; se eliminó el flavor `root`.
 - Exportación automática a `Release\artemis-tv.apk` y
   `Release\artemis-tv-debug.apk`.
@@ -622,7 +624,7 @@ Cambios publicados en 1.0.5-TV sobre 1.0.4-TV:
 
 ### 4.7 Resultados 1.0.6-TV (2026-12-04)
 
-Publicada como `v1.0.6-TV` (**latest**):
+Publicada como `v1.0.6-TV` (latest en su momento):
 
 - **Gatillos adaptativos DualSense por Bluetooth (experimental):** el JNI
   recibe `0x5503`; `DualSenseBluetoothTriggerSender` construye el reporte
@@ -742,8 +744,12 @@ Publicada como `v1.0.6-TV` (**latest**):
 
 ### 5.2 Pendiente en TV física, launcher y mandos
 
-- [ ] Instalar **1.0.5-TV** en el Mi Box S 2.ª gen y validar foco, área segura
-  del stream, idiomas y acceso **Support** en la TV física.
+- [ ] Instalar **1.0.7-TV** en el Mi Box S 2.ª gen y validar foco, fila única,
+  panel del PC, submenú de energía, área segura del stream, idiomas y acceso
+  **Support** en la TV física.
+- [ ] Validar con un host Apollo emparejado el submenú **Energía** (apagar,
+  reiniciar, suspender, cerrar sesión, bloquear, cancelar apagado y comandos
+  personalizados) y el foco inicial en **Cancelar**.
 - [ ] Tile/banner en el launcher de un Google TV ya configurado (el AVD estaba
   en el asistente inicial de Google TV; la app se lanzó por ADB).
 - [ ] Perfiles: crear, activar, editar y borrar en TV.
@@ -932,8 +938,6 @@ del host con confirmación y foco TV.
   pantalla principal, fila única, panel del PC con secciones, confirmación con
   foco en Cancelar y APK universal de release arrancado sin errores. 76 tests,
   0 fallos; lint 0 errores.
-- **Pendiente:** validar 1.0.7-TV en la TV física con mando real y un host
-  Apollo emparejado (panel y submenú de energía), además de la checklist 5.2.
 - **Release anterior:** [v1.0.6-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.6-TV)
   (release ID `469478019`, versionCode 7); antes,
   [v1.0.5-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.5-TV)
@@ -944,8 +948,8 @@ del host con confirmación y foco TV.
 - **Validado (2026-12-04):** **1.0.5-TV en emulador Google TV API 36 x86_64**:
   foco, ida/vuelta a Ajustes, perfiles y textos en 10 idiomas. 63 tests y lint
   0 errores. Pendiente la validación en la TV física.
-- **Pendiente:** validar 1.0.5-TV en la TV física, touchpad y mando
-  PS5/DualSense (problemas de uso), 4K real, audio y checklist 5.2 completa.
-  Ver sección 3.10.
+- **Pendiente:** validar 1.0.7-TV en la TV física (foco del mando, panel del PC
+  y submenú de energía), touchpad, mando PS5/DualSense (problemas de uso), 4K
+  real, audio y checklist 5.2 completa. Ver sección 3.10.
 - La release se considera **de prueba** hasta completar la validación de
   entrada; no se etiquetará como estable antes.
