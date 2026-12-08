@@ -1,12 +1,20 @@
 # Changelog — Artemis TV
 
-> **Última release:** [v1.0.7-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.7-TV)
-> (2026-12-06, ID `471201259`), publicada y marcada como **latest**.
-> **Release anterior:** v1.0.6-TV (2026-12-04, ID `469478019`), con los
-> gatillos DualSense por Bluetooth experimentales.
+> **Última release:** [v1.0.8-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.8-TV)
+> (2026-12-08, versionCode 9), publicada y marcada como **latest**.
+> **Release anterior:** v1.0.7-TV (2026-12-06, ID `471201259`).
 > La validación de vídeo HEVC previa corresponde a 1.0.2-TV y queda cerrar la
 > checklist de entrada (confirmación de HEVC, touchpad, mando PS5/DualSense,
 > 4K real y audio). Ver `MEMORIA_ARTEMIS_TV.md`.
+
+## 1.0.8-TV (versionCode 9) — 2026-12-08
+
+- **Anuncio del mando al conectar el stream:** el cliente envía la llegada de
+  todos los mandos conectados en `connectionStarted()` y al reconectar, en
+  lugar de esperar al primer botón/joystick. RetroBat / EmulationStation y
+  otros frontends detectan el mando virtual desde el arranque.
+- Los mandos del driver USB se anuncian en `deviceAdded()`.
+- APKs regeneradas y firmadas con la misma clave.
 
 ## 1.0.7-TV (versionCode 8) — 2026-12-06
 

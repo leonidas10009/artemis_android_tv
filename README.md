@@ -8,7 +8,7 @@
 Edición **dedicada a Android TV** de **Artemis 2026**, el cliente de streaming
 para **Apollo/Sunshine** basado en **Moonlight**.
 
-> **Versión:** `1.0.7-TV` (versionCode `8`; release publicada)
+> **Versión:** `1.0.8-TV` (versionCode `9`; release publicada)
 > **Paquete release:** `com.leonidas10009.artemis2026.tv`
 > **Paquete debug:** `com.leonidas10009.artemis2026.tv.debug`
 > **Base:** Artemis `1.0.3` + Moonlight `v12.2` (`b48494c`)
@@ -55,10 +55,10 @@ Si Artemis TV te resulta útil, puedes [invitarme a un café](https://buymeacoff
   fallos; lint 0 errores; debug y release correctos**. Detalle en
   [`REVISION_2026-12-04.md`](REVISION_2026-12-04.md) y
   [`TRANSLATIONS.md`](TRANSLATIONS.md).
-- **Última release publicada:** [v1.0.7-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.7-TV)
-  (**latest**, ID `471201259`), tag `v1.0.7-TV`.
-- **Release anterior:** [v1.0.6-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.6-TV)
-  (2026-12-04), con los gatillos DualSense por Bluetooth experimentales.
+- **Última release publicada:** [v1.0.8-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.8-TV)
+  (**latest**), tag `v1.0.8-TV`.
+- **Release anterior:** [v1.0.7-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.7-TV)
+  (2026-12-06), rediseño de la interfaz de PC.
 - **Release 1.0.5-TV:** [v1.0.5-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.5-TV)
   (2026-12-04), con foco/selección, área segura TV y traducciones.
 - **Release 1.0.4-TV:** [v1.0.4-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.4-TV)
