@@ -37,6 +37,12 @@ Si Artemis TV te resulta útil, puedes [invitarme a un café](https://buymeacoff
 
 ## Estado actual
 
+- **1.0.8-TV publicada (2026-12-08).** Corrige el **anuncio automático de
+  mandos al host**: el cliente envía la llegada de todos los mandos conectados
+  en `connectionStarted()` y al reconectar, y anuncia los mandos del driver USB
+  en `deviceAdded()`, sin esperar al primer botón/joystick. Así RetroBat /
+  EmulationStation y otros frontends detectan el mando virtual desde el
+  arranque. APKs completas regeneradas y firmadas con `versionCode 9`.
 - **1.0.7-TV publicada (2026-12-06).** Rediseño de la interfaz de PC: **una
   sola fila de acciones**, panel del PC por secciones y **submenú de energía**
   con todos los comandos configurados en Apollo. Elimina los botones duplicados
@@ -67,9 +73,9 @@ Si Artemis TV te resulta útil, puedes [invitarme a un café](https://buymeacoff
   instalada y funcionando con normalidad en el Xiaomi TV Box S 2.ª gen
   (primera comprobación, 2026-11-29).
 - **Validación de vídeo:** HEVC fluido en **1.0.2-TV** con
-  `artemis-tv-universal.apk`; 1.0.3-TV a 1.0.7-TV conservan el pipeline
+  `artemis-tv-universal.apk`; 1.0.3-TV a 1.0.8-TV conservan el pipeline
   Amlogic.
-- **Pendiente:** validar 1.0.7-TV en la TV física (foco del mando, panel del PC
+- **Pendiente:** validar 1.0.8-TV en la TV física (foco del mando, panel del PC
   y submenú de energía con un host Apollo emparejado) y cerrar la checklist
   5.2: confirmación de HEVC, touchpad, mando PS5/DualSense, 4K real y audio.
 - **Si otro box Amlogic sigue en negro:** en Ajustes → **Change codec
