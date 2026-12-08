@@ -1,0 +1,40 @@
+ARTEMIS TV — 1.0.8-TV (versionCode 9) — 2026-12-08
+=================================================
+
+Cambio principal
+----------------
+El cliente ahora anuncia todos los mandos conectados al host en cuanto se
+establece el stream, y también al reconectar. Antes el paquete de "llegada del
+mando" solo se enviaba al primer botón/joystick, por lo que Apollo no creaba el
+mando virtual hasta que el usuario pulsaba algo. Eso hacía que RetroBat /
+EmulationStation y otros frontends no detectaran el mando al arrancar.
+
+También se anuncia inmediatamente un mando USB detectado por el driver USB,
+sin esperar a su primer input.
+
+Archivos
+--------
+artemis-tv.apk               arm64-v8a (TV boxes ARM de 64 bits)
+artemis-tv-armeabi-v7a.apk   armeabi-v7a (TV boxes ARM de 32 bits)
+artemis-tv-universal.apk     arm64-v8a + armeabi-v7a + x86 + x86_64
+
+SHA-256
+-------
+artemis-tv.apk:
+A283344B35CCDF081C5D6E6A44902642EBC161BFA877F4A90BAECAC3FE4A9492
+
+artemis-tv-armeabi-v7a.apk:
+F89C3EA1F33A0FF966A0B6981D6F6A12410DAE0A43E2E4385A90C0CE4A0AD4FB
+
+artemis-tv-universal.apk:
+767CFFB0227D4B81E40BB7416D211CA0D27716A2A8D39A94DC939DFDE913D9D5
+
+Instalación
+-----------
+Misma firma que 1.0.7-TV; se instala como actualización normal y conserva
+datos, perfiles y emparejamientos. No desinstalar la versión anterior.
+
+Nota
+----
+El host Apollo debe ser 1.0.6 o posterior, con las correcciones de selección
+automática DS4 y `x360` ya desplegadas.

@@ -244,9 +244,75 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
         return hasGameController;
     }
 
+    /**
+     * Report one attached gamepad to the host before its first input event.
+     *
+     * The stock Android input path sends the controller arrival packet from
+     * the first button or stick event. Emulation frontends enumerate
+     * controllers while starting up, so a pad that only appears after the
+     * user presses a button may never be detected. This helper sends the
+     * arrival as soon as the control stream is ready.
+     *
+     * @param deviceId Android input device ID to report.
+     */
+    private void sendControllerArrivalForDevice(int deviceId) {
+        InputDevice device = InputDevice.getDevice(deviceId);
+        if (device == null) {
+            return;
+        }
+        if (!hasJoystickAxes(device) && !hasGamepadButtons(device)) {
+            return;
+        }
+
+        InputDeviceContext context = inputDeviceContexts.get(deviceId);
+        if (context == null) {
+            context = createInputDeviceContextForDevice(device);
+            inputDeviceContexts.put(deviceId, context);
+        }
+
+        if (context.assignedControllerNumber) {
+            // A resumed stream needs a fresh arrival even when the local
+            // controller number is unchanged.
+            context.sendControllerArrival();
+        }
+        else {
+            assignControllerNumberIfNeeded(context);
+        }
+    }
+
+    /**
+     * Report every attached gamepad to the host before the first input event.
+     *
+     * Called when the control stream becomes ready, so the host can create
+     * the virtual pads before an emulation frontend enumerates controllers.
+     */
+    public void sendInitialControllerArrivals() {
+        if (stopped) {
+            return;
+        }
+
+        for (int id : inputManager.getInputDeviceIds()) {
+            sendControllerArrivalForDevice(id);
+        }
+
+        // Controllers claimed by the USB driver are not Android InputDevices.
+        for (UsbDeviceContext context : usbDeviceContexts.values()) {
+            if (context.assignedControllerNumber) {
+                context.sendControllerArrival();
+            }
+            else {
+                assignControllerNumberIfNeeded(context);
+            }
+        }
+    }
+
     @Override
     public void onInputDeviceAdded(int deviceId) {
-        // Nothing happening here yet
+        if (stopped) {
+            return;
+        }
+
+        sendControllerArrivalForDevice(deviceId);
     }
 
     @Override
@@ -3176,6 +3242,9 @@ public class ControllerHandler implements InputManager.InputDeviceListener, UsbD
 
         UsbDeviceContext context = createUsbDeviceContextForDevice(controller);
         usbDeviceContexts.put(controller.getControllerId(), context);
+
+        // Announce the USB controller before its first input event.
+        assignControllerNumberIfNeeded(context);
     }
 
     class GenericControllerContext implements GameInputDevice{
