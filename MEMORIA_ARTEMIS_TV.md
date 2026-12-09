@@ -1,38 +1,37 @@
 # MEMORIA ARTEMIS TV 2026
 
 > Documento de trabajo de la **edición Android TV** de Artemis 2026.
-> Última actualización: **2026-12-06**.
+> Última actualización: **2026-12-08**.
 > Proyecto: `E:\ProyectoProgramacion\apolo_V2026\artemis_android_tv`
 > Repositorio: <https://github.com/leonidas10009/artemis_android_tv>
-> Versión en árbol: **Artemis TV 1.0.7-TV (versionCode 8, release publicada
-> el 2026-12-06; ID `471201259`)**
+> Versión en árbol: **Artemis TV 1.0.8-TV (versionCode 9, publicada el
+> 2026-12-08; tag `v1.0.8-TV`)**
 > Base: **Artemis 1.0.3** + **Moonlight v12.2** (`b48494c`).
 
 ---
 
 ## 0. Resumen ejecutivo
 
-- **Estado (2026-12-06):** **1.0.7-TV publicada** (tag `v1.0.7-TV`,
-  release ID `471201259`, **latest**), sobre la release **1.0.6-TV**.
-  Rediseña la interfaz de PC: fila de acciones única, panel por secciones,
-  submenú de energía con los comandos reales de Apollo y confirmaciones TV con
-  foco en Cancelar. Gates: **76 tests, 0 fallos; lint 0 errores (396 warnings);
-  debug y release correctos**.
-- **Release publicada:** `v1.0.7-TV` (release ID `471201259`, versionCode 8),
-  tag `v1.0.7-TV`.
-- **Release anterior:** `v1.0.6-TV` (release ID `469478019`, versionCode 7),
-  con los gatillos DualSense por Bluetooth experimentales.
-- **APK release:** `artemis-tv.apk` 1.0.7-TV (versionCode 8), 40.514.530 bytes,
+- **Estado (2026-12-08):** **1.0.8-TV publicada** (tag `v1.0.8-TV`,
+  versionCode 9), sobre la release **1.0.7-TV**. Anuncia todos los mandos al
+  conectar el stream y al reconectar, y anuncia los mandos USB en
+  `deviceAdded()`, para que RetroBat/EmulationStation detecten el pad virtual
+  desde el arranque. La UI y el pipeline de vídeo no cambian respecto a
+  1.0.7-TV.
+- **Release publicada:** `v1.0.8-TV` (versionCode 9), tag `v1.0.8-TV`.
+- **Release anterior:** `v1.0.7-TV` (release ID `471201259`, versionCode 8),
+  con el rediseño de la interfaz de PC.
+- **APK release:** `artemis-tv.apk` 1.0.8-TV (versionCode 9), 40.514.671 bytes,
   SHA-256
-  `33A7523735D1F00BDCEE784A3EC1368CF5179F123686FDC93B29B3B71D3D2ED8`.
-  Los hashes de las cuatro variantes están en `Release\SHA256SUMS.txt` y en la
-  sección 4.8.
+  `A283344B35CCDF081C5D6E6A44902642EBC161BFA877F4A90BAECAC3FE4A9492`.
+  Los hashes de las variantes están en `Release\SHA256SUMS-1.0.8-TV.txt` y en
+  la sección 4.8.
 - **Release:** `Release\artemis-tv.apk` (arm64-v8a, firmado con la keystore
   de Artemis 2026).
 - **Debug:** `Release\artemis-tv-debug.apk` (arm64-v8a, clave debug).
 - **APK recomendado para el Mi Box:** `artemis-tv-universal.apk`; alternativa
-  de 32 bits: `artemis-tv-armeabi-v7a.apk`. Las cuatro variantes están
-  regeneradas con `versionCode 8`.
+  de 32 bits: `artemis-tv-armeabi-v7a.apk`. Las variantes están regeneradas con
+  `versionCode 9`.
 - **Paquete:** `com.leonidas10009.artemis2026.tv` (`...tv.debug` en debug).
 - **Manifiesto:** TV-only (`android.software.leanback required=true`),
   landscape, banner propio, `CAPTURE_KEYBOARD` y `POST_NOTIFICATIONS`
@@ -44,7 +43,7 @@
 - **Entrada:** OK/Select por HDMI-CEC remapeado a Enter; PiP desactivado en TV.
 - **Defaults:** 1080p60 en instalaciones nuevas.
 - **Vídeo:** workaround Amlogic HEVC low-latency introducido en 1.0.2-TV y
-  validado con HEVC fluido en el Mi Box S 2.ª gen; 1.0.3-TV a 1.0.7-TV
+  validado con HEVC fluido en el Mi Box S 2.ª gen; 1.0.3-TV a 1.0.8-TV
   conservan el pipeline. Para otros boxes Amlogic que sigan en negro:
   **Ajustes → Change codec settings → Prefer H.264**.
 - **Validación:** build release/debug correctos, R8/lintVital correctos,
@@ -68,9 +67,10 @@
 | `v1.0.5-TV` | 2026-12-04 | Foco/selección, área segura 4K, margen de overscan del stream, codificación UTF-8 y traducciones TV a 10 idiomas. |
 | `v1.0.6-TV` | 2026-12-04 | Gatillos adaptativos DualSense por Bluetooth (experimental) y hardening. |
 | `v1.0.7-TV` | 2026-12-06 | Rediseño de la UI de PC: fila única, panel por secciones y menú de energía. |
+| `v1.0.8-TV` | 2026-12-08 | Anuncio de todos los mandos al conectar/reconectar y de los mandos USB; detección por RetroBat/ES desde el arranque. |
 
-**Última release:** <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.7-TV>
-**Release anterior:** <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.6-TV>
+**Última release:** <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.8-TV>
+**Release anterior:** <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.7-TV>
 
 > **Validación física (2026-11-29):** Xiaomi TV Box S 2.ª gen (MDZ-28-AA,
 > S905X4) con **1.0.2-TV** y `artemis-tv-universal.apk`: vídeo **HEVC fluido**.
@@ -85,9 +85,9 @@
 | Elemento | Valor |
 |---|---|
 | Producto | Artemis TV |
-| Versión | **1.0.7-TV** |
-| versionCode | **8** |
-| Estado | **Publicada (2026-12-06, latest)** |
+| Versión | **1.0.8-TV** |
+| versionCode | **9** |
+| Estado | **Publicada (2026-12-08, latest)** |
 | Paquete release | `com.leonidas10009.artemis2026.tv` |
 | Paquete debug | `com.leonidas10009.artemis2026.tv.debug` |
 | Label | **Artemis TV** |
@@ -141,7 +141,7 @@ El motor de streaming es el mismo: no se tocaron
 ### 3.1 Proyecto y manifiesto
 
 - Nuevo proyecto Gradle autónomo en `artemis_android_tv`.
-- `applicationId` `.tv`, label **Artemis TV**, versión `1.0.7-TV`.
+- `applicationId` `.tv`, label **Artemis TV**, versión `1.0.8-TV`.
 - Un solo flavor `nonRoot_game`; se eliminó el flavor `root`.
 - Exportación automática a `Release\artemis-tv.apk` y
   `Release\artemis-tv-debug.apk`.
@@ -746,7 +746,7 @@ Publicada como `v1.0.6-TV` (latest en su momento):
 
 ### 5.2 Pendiente en TV física, launcher y mandos
 
-- [ ] Instalar **1.0.7-TV** en el Mi Box S 2.ª gen y validar foco, fila única,
+- [ ] Instalar **1.0.8-TV** en el Mi Box S 2.ª gen y validar foco, fila única,
   panel del PC, submenú de energía, área segura del stream, idiomas y acceso
   **Support** en la TV física.
 - [ ] Validar con un host Apollo emparejado el submenú **Energía** (apagar,
@@ -875,8 +875,9 @@ Después se crea la release en GitHub con los seis assets:
 | `v1.0.5-TV` | `469211611` | <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.5-TV> |
 | `v1.0.6-TV` | `469478019` | <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.6-TV> |
 | `v1.0.7-TV` | `471201259` | <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.7-TV> |
+| `v1.0.8-TV` | — | <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.8-TV> |
 
-`v1.0.7-TV` es la release marcada como **latest**. `v1.0.6-TV` queda como
+`v1.0.8-TV` es la release marcada como **latest**. `v1.0.7-TV` queda como
 release anterior y `v1.0.5-TV` se conserva para la validación física.
 
 ---
@@ -922,17 +923,16 @@ release anterior y `v1.0.5-TV` se conserva para la validación física.
 
 ---
 
-## 10. Estado final (2026-12-06)
+## 10. Estado final (2026-12-08)
 
-La edición TV está **compilada, firmada y publicada** como **1.0.7-TV**
-(`versionCode 8`, release ID `471201259`). El motor de streaming se conserva
-sin cambios y el menú en juego sigue siendo el mismo que funcionaba
-correctamente. La pantalla de PCs se rediseñó con una fila única de acciones,
-un panel por secciones y un submenú de energía que lista los comandos reales
-del host con confirmación y foco TV.
+La edición TV está **compilada, firmada y publicada** como **1.0.8-TV**
+(`versionCode 9`). El motor de streaming, la UI y el menú en juego se conservan
+sin cambios respecto a 1.0.7-TV; 1.0.8-TV anuncia todos los mandos al conectar
+o reconectar el stream y anuncia los mandos USB en `deviceAdded()`, para que
+RetroBat/EmulationStation los detecten desde el arranque.
 
-- **Release publicada:** [v1.0.7-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.7-TV)
-  (release ID `471201259`, tag `v1.0.7-TV`, versionCode 8).
+- **Release publicada:** [v1.0.8-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.8-TV)
+  (tag `v1.0.8-TV`, versionCode 9).
 - **APK recomendado:** `artemis-tv.apk` (arm64); si la TV no lo acepta,
   `artemis-tv-universal.apk`; para boxes de 32 bits,
   `artemis-tv-armeabi-v7a.apk`.
