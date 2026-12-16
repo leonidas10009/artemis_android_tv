@@ -140,6 +140,18 @@ public class AppGridAdapter extends GenericGridAdapter<AppView.AppObject> {
         });
     }
 
+    public void applyAppChanges(List<AppView.AppObject> additions, Set<Integer> removals) {
+        if (!removals.isEmpty()) {
+            allApps.removeIf(app -> removals.contains(app.app.getAppId()));
+        }
+        for (AppView.AppObject app : additions) {
+            app.isHidden = hiddenAppIds.contains(app.app.getAppId());
+            allApps.add(app);
+            loader.queueCacheLoad(app.app);
+        }
+        rebuildItemList();
+    }
+
     public void addApp(AppView.AppObject app) {
         // Update hidden state
         app.isHidden = hiddenAppIds.contains(app.app.getAppId());

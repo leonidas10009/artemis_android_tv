@@ -5,6 +5,8 @@ import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 
 import com.google.android.material.appbar.MaterialToolbar;
 import com.limelight.computers.ComputerManagerListener;
@@ -81,6 +83,7 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
     private int lastRunningAppId;
     private boolean suspendGridUpdates;
     private boolean inForeground;
+    private boolean hostUnavailable;
     private boolean showHiddenApps;
     private volatile boolean appListLoaded;
     private AlertDialog appListTimeoutDialog;
@@ -253,19 +256,34 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
                 }
 
                 if (details.state == ComputerDetails.State.OFFLINE) {
-                    // The PC is unreachable now
-                    AppView.this.runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            // Display a toast to the user and quit the activity
+                    // Keep the cached cards available while the host is unreachable.
+                    runOnUiThread(() -> {
+                        if (!hostUnavailable && !isFinishing() && !isDestroyed()) {
+                            hostUnavailable = true;
+                            if (blockingLoadSpinner != null) {
+                                blockingLoadSpinner.dismiss();
+                                blockingLoadSpinner = null;
+                            }
+                            if (appGridAdapter != null) {
+                                appGridAdapter.setLoading(false);
+                                updateEmptyState();
+                            }
                             Toast.makeText(AppView.this, R.string.lost_connection, Toast.LENGTH_SHORT).show();
-                            finish();
                         }
                     });
-
                     return;
                 }
 
+                if (details.state == ComputerDetails.State.ONLINE) {
+                    runOnUiThread(() -> {
+                        if (hostUnavailable && !isFinishing() && !isDestroyed()) {
+                            hostUnavailable = false;
+                            if (appGridAdapter != null) {
+                                appGridAdapter.notifyDataSetChanged();
+                            }
+                        }
+                    });
+                }
                 // Close immediately if the PC is no longer paired
                 if (details.state == ComputerDetails.State.ONLINE && details.pairState != PairingManager.PairState.PAIRED) {
                     AppView.this.runOnUiThread(new Runnable() {
@@ -650,6 +668,9 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
 
         inForeground = true;
         startComputerUpdates();
+        if (appGridAdapter != null) {
+            appGridAdapter.notifyDataSetChanged();
+        }
         if (blockingLoadSpinner != null && !appListLoaded) {
             scheduleAppListTimeout();
         }
@@ -900,68 +921,43 @@ public class AppView extends AppCompatActivity implements AdapterFragmentCallbac
     }
 
     private void updateUiWithAppList(final List<NvApp> appList) {
-        AppView.this.runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-                boolean updated = false;
-
-                // First handle app updates and additions
-                for (NvApp app : appList) {
-                    boolean foundExistingApp = false;
-
-                    // Try to update an existing app in the list first
-                    for (AppObject existingApp : appGridAdapter.getAllApps()) {
-                        if (existingApp.app.getAppId() == app.getAppId()) {
-                            // Found the app; update its properties
-                            if (!existingApp.app.getAppName().equals(app.getAppName())) {
-                                existingApp.app.setAppName(app.getAppName());
-                                updated = true;
-                            }
-
-                            foundExistingApp = true;
-                            break;
-                        }
-                    }
-
-                    if (!foundExistingApp) {
-                        // This app must be new
-                        appGridAdapter.addApp(new AppObject(app));
-
-                        // We could have a leftover shortcut from last time this PC was paired
-                        // or if this app was removed then added again. Enable those shortcuts
-                        // again if present.
-                        shortcutHelper.enableAppShortcut(computer, app);
-
-                        updated = true;
-                    }
-                }
-
-                // Next handle app removals
-                for (AppObject existingApp : appGridAdapter.getAllApps()) {
-                    boolean foundExistingApp = false;
-
-                    // Check if this app is in the latest list
-                    for (NvApp app : appList) {
-                        if (existingApp.app.getAppId() == app.getAppId()) {
-                            foundExistingApp = true;
-                            break;
-                        }
-                    }
-
-                    // This app was removed in the latest app list
-                    if (!foundExistingApp) {
-                        shortcutHelper.disableAppShortcut(computer, existingApp.app, getString(R.string.app_removed_from_pc));
-                        appGridAdapter.removeApp(existingApp);
-                        updated = true;
-                    }
-                }
-
-                if (updated) {
-                    appGridAdapter.notifyDataSetChanged();
-                }
-                appGridAdapter.setLoading(false);
-                updateEmptyState();
+        runOnUiThread(() -> {
+            if (appGridAdapter == null || isFinishing() || isDestroyed()) {
+                return;
             }
+            Map<Integer, AppObject> existing = new HashMap<>();
+            for (AppObject app : appGridAdapter.getAllApps()) {
+                existing.put(app.app.getAppId(), app);
+            }
+            List<AppObject> additions = new ArrayList<>();
+            HashSet<Integer> present = new HashSet<>();
+            boolean namesChanged = false;
+            for (NvApp app : appList) {
+                if (!present.add(app.getAppId())) {
+                    continue;
+                }
+                AppObject old = existing.get(app.getAppId());
+                if (old == null) {
+                    additions.add(new AppObject(app));
+                    shortcutHelper.enableAppShortcut(computer, app);
+                } else if (!old.app.getAppName().equals(app.getAppName())) {
+                    old.app.setAppName(app.getAppName());
+                    namesChanged = true;
+                }
+            }
+            HashSet<Integer> removals = new HashSet<>();
+            for (Map.Entry<Integer, AppObject> entry : existing.entrySet()) {
+                if (!present.contains(entry.getKey())) {
+                    removals.add(entry.getKey());
+                    shortcutHelper.disableAppShortcut(computer, entry.getValue().app,
+                            getString(R.string.app_removed_from_pc));
+                }
+            }
+            if (namesChanged || !additions.isEmpty() || !removals.isEmpty()) {
+                appGridAdapter.applyAppChanges(additions, removals);
+            }
+            appGridAdapter.setLoading(false);
+            updateEmptyState();
         });
     }
 

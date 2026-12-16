@@ -1,11 +1,19 @@
 # Changelog — Artemis TV
 
-> **Última release:** [v1.0.8-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.8-TV)
-> (2026-12-08, versionCode 9), publicada y marcada como **latest**.
-> **Release anterior:** v1.0.7-TV (2026-12-06, ID `471201259`).
+> **Última release:** [v1.0.9-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.9-TV)
+> (2026-12-16, versionCode 10).
+> **Release anterior:** v1.0.8-TV (2026-12-08).
 > La validación de vídeo HEVC previa corresponde a 1.0.2-TV y queda cerrar la
 > checklist de entrada (confirmación de HEVC, touchpad, mando PS5/DualSense,
 > 4K real y audio). Ver `MEMORIA_ARTEMIS_TV.md`.
+
+## 1.0.9-TV (versionCode 10) — 2026-12-16
+
+- Recarga las carátulas al regresar de una sesión y al reconectar el host.
+- Conserva las tarjetas en caché mientras el host está desconectado.
+- Cancela las tareas descartadas y protege la caché ante descargas incompletas.
+- Agrupa las actualizaciones de la cuadrícula por ID.
+- 79 pruebas aprobadas, incluidas tres pruebas nuevas de caché.
 
 ## 1.0.8-TV (versionCode 9) — 2026-12-08
 

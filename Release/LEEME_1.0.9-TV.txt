@@ -1,0 +1,14 @@
+ARTEMIS TV — 1.0.9-TV (versionCode 10) — 2026-12-16
+
+- Recarga las carátulas al regresar de una sesión y al reconectar el host.
+- Conserva las tarjetas en caché mientras el host está desconectado.
+- Cancela las tareas descartadas y protege la caché ante descargas incompletas.
+- Agrupa las actualizaciones de la cuadrícula por ID.
+- 79 pruebas aprobadas. Pendiente la validación en una TV física.
+
+Instalación
+artemis-tv.apk: ARM64, Leanback obligatorio.
+artemis-tv-armeabi-v7a.apk: ARM de 32 bits, Leanback opcional.
+artemis-tv-universal.apk: ARM64, ARMv7, x86 y x86_64, Leanback opcional.
+Los APK están firmados con la misma clave que la versión anterior.
+Consulta SHA256SUMS-1.0.9-TV.txt para verificar los archivos.

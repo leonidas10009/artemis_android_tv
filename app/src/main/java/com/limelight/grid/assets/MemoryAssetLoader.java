@@ -5,7 +5,9 @@ import android.util.LruCache;
 import com.limelight.LimeLog;
 
 import java.lang.ref.SoftReference;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.Map;
 
 public class MemoryAssetLoader {
     private static final int maxMemory = (int) (Runtime.getRuntime().maxMemory() / 1024);
@@ -13,7 +15,7 @@ public class MemoryAssetLoader {
         @Override
         protected int sizeOf(String key, ScaledBitmap bitmap) {
             // Sizeof returns kilobytes
-            return bitmap.bitmap.getByteCount() / 1024;
+            return Math.max(1, bitmap.bitmap.getByteCount() / 1024);
         }
 
         @Override
@@ -26,7 +28,8 @@ public class MemoryAssetLoader {
             }
         }
     };
-    private static final HashMap<String, SoftReference<ScaledBitmap>> evictionCache = new HashMap<>();
+    private static final Map<String, SoftReference<ScaledBitmap>> evictionCache =
+            Collections.synchronizedMap(new HashMap<>());
 
     private static String constructKey(CachedAppAssetLoader.LoaderTuple tuple) {
         return tuple.computer.uuid+"-"+tuple.app.getAppId();

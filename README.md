@@ -8,7 +8,7 @@
 Edición **dedicada a Android TV** de **Artemis 2026**, el cliente de streaming
 para **Apollo/Sunshine** basado en **Moonlight**.
 
-> **Versión:** `1.0.8-TV` (versionCode `9`; release publicada)
+> **Versión:** `1.0.9-TV` (versionCode `10`; release publicada)
 > **Paquete release:** `com.leonidas10009.artemis2026.tv`
 > **Paquete debug:** `com.leonidas10009.artemis2026.tv.debug`
 > **Base:** Artemis `1.0.3` + Moonlight `v12.2` (`b48494c`)
@@ -37,6 +37,10 @@ Si Artemis TV te resulta útil, puedes [invitarme a un café](https://buymeacoff
 
 ## Estado actual
 
+- **1.0.9-TV (2026-12-16).** Corrige la recarga de carátulas al volver
+  de una sesión y al reconectar el host. Conserva las tarjetas en caché sin
+  conexión, cancela tareas descartadas y protege las descargas incompletas.
+  La cuadrícula agrupa las actualizaciones por ID. 79 pruebas aprobadas.
 - **1.0.8-TV publicada (2026-12-08).** Corrige el **anuncio automático de
   mandos al host**: el cliente envía la llegada de todos los mandos conectados
   en `connectionStarted()` y al reconectar, y anuncia los mandos del driver USB
@@ -61,10 +65,10 @@ Si Artemis TV te resulta útil, puedes [invitarme a un café](https://buymeacoff
   fallos; lint 0 errores; debug y release correctos**. Detalle en
   [`REVISION_2026-12-04.md`](REVISION_2026-12-04.md) y
   [`TRANSLATIONS.md`](TRANSLATIONS.md).
-- **Última release publicada:** [v1.0.8-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.8-TV)
-  (**latest**), tag `v1.0.8-TV`.
-- **Release anterior:** [v1.0.7-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.7-TV)
-  (2026-12-06), rediseño de la interfaz de PC.
+- **Última release publicada:** [v1.0.9-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.9-TV)
+  (**latest**), tag `v1.0.9-TV`.
+- **Release anterior:** [v1.0.8-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.8-TV)
+  (2026-12-08), anuncio de mandos al conectar.
 - **Release 1.0.5-TV:** [v1.0.5-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.5-TV)
   (2026-12-04), con foco/selección, área segura TV y traducciones.
 - **Release 1.0.4-TV:** [v1.0.4-TV](https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.4-TV)
@@ -75,7 +79,7 @@ Si Artemis TV te resulta útil, puedes [invitarme a un café](https://buymeacoff
 - **Validación de vídeo:** HEVC fluido en **1.0.2-TV** con
   `artemis-tv-universal.apk`; 1.0.3-TV a 1.0.8-TV conservan el pipeline
   Amlogic.
-- **Pendiente:** validar 1.0.8-TV en la TV física (foco del mando, panel del PC
+- **Pendiente:** validar 1.0.9-TV en la TV física (foco del mando, panel del PC
   y submenú de energía con un host Apollo emparejado) y cerrar la checklist
   5.2: confirmación de HEVC, touchpad, mando PS5/DualSense, 4K real y audio.
 - **Si otro box Amlogic sigue en negro:** en Ajustes → **Change codec

@@ -1,14 +1,33 @@
 # MEMORIA ARTEMIS TV 2026
 
 > Documento de trabajo de la **edición Android TV** de Artemis 2026.
-> Última actualización: **2026-12-08**.
+> Última actualización: **2026-12-16**.
 > Proyecto: `E:\ProyectoProgramacion\apolo_V2026\artemis_android_tv`
 > Repositorio: <https://github.com/leonidas10009/artemis_android_tv>
-> Versión en árbol: **Artemis TV 1.0.8-TV (versionCode 9, publicada el
-> 2026-12-08; tag `v1.0.8-TV`)**
+> Versión en árbol: **Artemis TV 1.0.9-TV (versionCode 10)**
 > Base: **Artemis 1.0.3** + **Moonlight v12.2** (`b48494c`).
 
 ---
+
+## Actualización 1.0.9-TV
+
+### APK firmados
+
+- `artemis-tv.apk` — 40515308 B — SHA-256 `5DF994156C93C722DE4E65DF84E9981C6B65A401D46A407ED6B456DC5EB5C614`
+- `artemis-tv-armeabi-v7a.apk` — 37717637 B — SHA-256 `994B2A964C5AACC7FB8AB80BD0E51AE63A5662C0E1764AA0DB6E09ECA41E7BD5`
+- `artemis-tv-universal.apk` — 104328486 B — SHA-256 `C7E0C7DD23CBF894C1102EF82D76C25B39A5A973DB5D407CBC21F4EE307B77A9`
+
+### Cambios
+
+Se portan las correcciones de carátulas de la edición móvil. Al reanudar la
+actividad se vuelven a enlazar las tarjetas visibles. Si el host queda fuera
+de línea se mantiene la lista en caché y se actualiza al reconectar.
+Las tareas descartadas se cancelan y las descargas se escriben en archivos
+temporales antes de sustituir la caché. Las actualizaciones de la lista se
+agrupan por ID. Se conservan el foco D-pad y el cierre de ejecutores de TV.
+
+La suite nonRoot pasó con 79 pruebas, incluidas tres de caché. Lint completó con 0 errores y 395 advertencias. Queda pendiente
+validar la reconexión en una TV física.
 
 ## 0. Resumen ejecutivo
 
@@ -67,10 +86,11 @@
 | `v1.0.5-TV` | 2026-12-04 | Foco/selección, área segura 4K, margen de overscan del stream, codificación UTF-8 y traducciones TV a 10 idiomas. |
 | `v1.0.6-TV` | 2026-12-04 | Gatillos adaptativos DualSense por Bluetooth (experimental) y hardening. |
 | `v1.0.7-TV` | 2026-12-06 | Rediseño de la UI de PC: fila única, panel por secciones y menú de energía. |
+| `v1.0.9-TV` | 2026-12-16 | Recarga de carátulas y optimización de la cuadrícula. |
 | `v1.0.8-TV` | 2026-12-08 | Anuncio de todos los mandos al conectar/reconectar y de los mandos USB; detección por RetroBat/ES desde el arranque. |
 
-**Última release:** <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.8-TV>
-**Release anterior:** <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.7-TV>
+**Última release:** <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.9-TV>
+**Release anterior:** <https://github.com/leonidas10009/artemis_android_tv/releases/tag/v1.0.8-TV>
 
 > **Validación física (2026-11-29):** Xiaomi TV Box S 2.ª gen (MDZ-28-AA,
 > S905X4) con **1.0.2-TV** y `artemis-tv-universal.apk`: vídeo **HEVC fluido**.
@@ -85,9 +105,9 @@
 | Elemento | Valor |
 |---|---|
 | Producto | Artemis TV |
-| Versión | **1.0.8-TV** |
-| versionCode | **9** |
-| Estado | **Publicada (2026-12-08, latest)** |
+| Versión | **1.0.9-TV** |
+| versionCode | **10** |
+| Estado | **Publicada (2026-12-16)** |
 | Paquete release | `com.leonidas10009.artemis2026.tv` |
 | Paquete debug | `com.leonidas10009.artemis2026.tv.debug` |
 | Label | **Artemis TV** |

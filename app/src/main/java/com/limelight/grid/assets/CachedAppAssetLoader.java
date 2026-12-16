@@ -18,6 +18,7 @@ import com.limelight.nvstream.http.NvApp;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.ref.WeakReference;
+import java.util.concurrent.Future;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
@@ -41,14 +42,43 @@ public class CachedAppAssetLoader {
             MAX_CONCURRENT_DISK_LOADS, MAX_CONCURRENT_DISK_LOADS,
             Long.MAX_VALUE, TimeUnit.DAYS,
             new LinkedBlockingQueue<Runnable>(MAX_PENDING_DISK_LOADS),
-            new ThreadPoolExecutor.DiscardOldestPolicy());
+            new CancelOldestTaskPolicy());
 
     private final ThreadPoolExecutor networkExecutor = new ThreadPoolExecutor(
             MAX_CONCURRENT_NETWORK_LOADS, MAX_CONCURRENT_NETWORK_LOADS,
             Long.MAX_VALUE, TimeUnit.DAYS,
             new LinkedBlockingQueue<Runnable>(MAX_PENDING_NETWORK_LOADS),
-            new ThreadPoolExecutor.DiscardOldestPolicy());
+            new CancelOldestTaskPolicy());
 
+    private static class CancelOldestTaskPolicy implements java.util.concurrent.RejectedExecutionHandler {
+        @Override
+        public void rejectedExecution(Runnable task, ThreadPoolExecutor executor) {
+            if (executor.isShutdown()) {
+                cancelQueuedTask(task);
+                return;
+            }
+            Runnable oldest = executor.getQueue().poll();
+            if (oldest != null) {
+                cancelQueuedTask(oldest);
+            }
+            executor.execute(task);
+        }
+    }
+
+    private static void cancelQueuedTask(Runnable task) {
+        if (task instanceof Future<?>) {
+            ((Future<?>) task).cancel(false);
+        }
+    }
+
+    private static void cancelQueue(ThreadPoolExecutor executor) {
+        Runnable task;
+        while ((task = executor.getQueue().poll()) != null) {
+            cancelQueuedTask(task);
+        }
+    }
+
+    private volatile int loadGeneration;
     private final ComputerDetails computer;
     private final double scalingDivider;
     private final NetworkAssetLoader networkLoader;
@@ -77,30 +107,25 @@ public class CachedAppAssetLoader {
     }
 
     public void cancelForegroundLoads() {
-        Runnable r;
-
-        while ((r = foregroundExecutor.getQueue().poll()) != null) {
-            foregroundExecutor.remove(r);
-        }
-
-        while ((r = networkExecutor.getQueue().poll()) != null) {
-            networkExecutor.remove(r);
-        }
+        loadGeneration++;
+        cancelQueue(foregroundExecutor);
+        cancelQueue(networkExecutor);
     }
 
-    public void freeCacheMemory() {
-        memoryLoader.clearCache();
-    }
-
-    /**
-     * Releases the loader worker threads. Safe to call more than once.
-     */
     public void shutdown() {
         cancelBackgroundLoads();
         cancelForegroundLoads();
         cacheExecutor.shutdownNow();
-        foregroundExecutor.shutdownNow();
-        networkExecutor.shutdownNow();
+        for (Runnable task : foregroundExecutor.shutdownNow()) {
+            cancelQueuedTask(task);
+        }
+        for (Runnable task : networkExecutor.shutdownNow()) {
+            cancelQueuedTask(task);
+        }
+        freeCacheMemory();
+    }
+
+    public void freeCacheMemory() {
         memoryLoader.clearCache();
     }
 
@@ -136,12 +161,14 @@ public class CachedAppAssetLoader {
                 }
             }
 
+            if (i == 2) {
+                break;
+            }
+
             // Wait 1 second with a bit of fuzz
             try {
                 Thread.sleep((int) (1000 + (Math.random() * 500)));
             } catch (InterruptedException e) {
-                e.printStackTrace();
-
                 // InterruptedException clears the thread's interrupt status. Since we can't
                 // handle that here, we will re-interrupt the thread to set the interrupt
                 // status back to true.
@@ -159,7 +186,12 @@ public class CachedAppAssetLoader {
         private final WeakReference<TextView> textViewRef;
         private final boolean diskOnly;
 
-        private LoaderTuple tuple;
+        private final int generation = loadGeneration;
+        private volatile LoaderTuple tuple;
+
+        private boolean isCurrentGeneration() {
+            return generation == loadGeneration;
+        }
 
         public LoaderTask(ImageView imageView, TextView textView, boolean diskOnly) {
             this.imageViewRef = new WeakReference<>(imageView);
@@ -199,7 +231,8 @@ public class CachedAppAssetLoader {
         @Override
         protected void onProgressUpdate(Void... nothing) {
             // Do nothing if cancelled
-            if (isCancelled()) {
+            if (isCancelled() || !isCurrentGeneration()) {
+                showFallback();
                 return;
             }
 
@@ -219,6 +252,22 @@ public class CachedAppAssetLoader {
             }
         }
 
+        private void showFallback() {
+            ImageView imageView = imageViewRef.get();
+            TextView textView = textViewRef.get();
+            if (imageView != null && textView != null && getLoaderTask(imageView) == this) {
+                imageView.clearAnimation();
+                imageView.setImageBitmap(noAppImageBitmap);
+                imageView.setVisibility(View.VISIBLE);
+                textView.setVisibility(View.VISIBLE);
+            }
+        }
+
+        @Override
+        protected void onCancelled(ScaledBitmap bitmap) {
+            showFallback();
+        }
+
         @Override
         protected void onPostExecute(final ScaledBitmap bitmap) {
             // Do nothing if cancelled
@@ -228,6 +277,10 @@ public class CachedAppAssetLoader {
 
             final ImageView imageView = imageViewRef.get();
             final TextView textView = textViewRef.get();
+            if (bitmap == null || !isCurrentGeneration()) {
+                showFallback();
+                return;
+            }
             if (getLoaderTask(imageView) == this) {
                 // Fade in the box art
                 if (bitmap != null) {
@@ -243,7 +296,10 @@ public class CachedAppAssetLoader {
 
                             @Override
                             public void onAnimationEnd(Animation animation) {
-                                // Fade in the new box art
+                                // A recycled view may now belong to another application.
+                                if (getLoaderTask(imageView) != LoaderTask.this) {
+                                    return;
+                                }
                                 imageView.setImageBitmap(bitmap.bitmap);
                                 imageView.startAnimation(AnimationUtils.loadAnimation(imageView.getContext(), R.anim.boxart_fadein));
                             }
@@ -298,7 +354,8 @@ public class CachedAppAssetLoader {
         final LoaderTask loaderTask = getLoaderTask(imageView);
 
         // Check if any task was pending for this image view
-        if (loaderTask != null && !loaderTask.isCancelled()) {
+        if (loaderTask != null && !loaderTask.isCancelled() && loaderTask.isCurrentGeneration() &&
+                loaderTask.getStatus() != AsyncTask.Status.FINISHED) {
             final LoaderTuple taskTuple = loaderTask.tuple;
 
             // Cancel the task if it's not already loading the same data

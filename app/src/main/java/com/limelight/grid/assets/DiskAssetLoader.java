@@ -10,6 +10,7 @@ import android.os.Build;
 import com.limelight.LimeLog;
 import com.limelight.utils.CacheHelper;
 
+import java.io.BufferedOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -158,18 +159,26 @@ public class DiskAssetLoader {
     }
 
     public void populateCacheWithStream(CachedAppAssetLoader.LoaderTuple tuple, InputStream input) {
-        boolean success = false;
-        try (final OutputStream out = CacheHelper.openCacheFileForOutput(
-                cacheDir, "boxart", tuple.computer.uuid, tuple.app.getAppId() + ".png")
-        ) {
-            CacheHelper.writeInputStreamToOutputStream(input, out, MAX_ASSET_SIZE);
-            success = true;
+        File destination = CacheHelper.openPath(true, cacheDir, "boxart",
+                tuple.computer.uuid, tuple.app.getAppId() + ".png");
+        File temporary = null;
+        try {
+            // Readers must never see a partially downloaded image.
+            temporary = File.createTempFile("art-", ".tmp", destination.getParentFile());
+            try (OutputStream out = new BufferedOutputStream(new java.io.FileOutputStream(temporary))) {
+                CacheHelper.writeInputStreamToOutputStream(input, out, MAX_ASSET_SIZE);
+            }
+            BitmapFactory.Options bounds = new BitmapFactory.Options();
+            bounds.inJustDecodeBounds = true;
+            BitmapFactory.decodeFile(temporary.getAbsolutePath(), bounds);
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0 || !temporary.renameTo(destination)) {
+                throw new IOException("Invalid artwork or unable to replace cache file");
+            }
         } catch (IOException e) {
-            e.printStackTrace();
+            LimeLog.warning("Unable to populate cache with tuple: " + tuple + ": " + e.getMessage());
         } finally {
-            if (!success) {
-                LimeLog.warning("Unable to populate cache with tuple: "+tuple);
-                CacheHelper.deleteCacheFile(cacheDir, "boxart", tuple.computer.uuid, tuple.app.getAppId() + ".png");
+            if (temporary != null && temporary.exists()) {
+                temporary.delete();
             }
         }
     }
